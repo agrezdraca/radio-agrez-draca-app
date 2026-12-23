@@ -1,0 +1,87 @@
+name: Paquete
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/paquete.yml'
+permissions:
+  contents: write
+jobs:
+  paquete:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Limpiar y empaquetar
+        run: |
+          set -e
+          mkdir -p /tmp/tools /tmp/paquete/radio-agrez-draca-app
+          cd /tmp/tools && npm init -y >/dev/null && npm install --silent @babel/parser postcss >/dev/null && cd "$GITHUB_WORKSPACE"
+          rsync -a --exclude .git --exclude .github ./ /tmp/paquete/radio-agrez-draca-app/
+          node <<'JS'
+          const fs=require('fs'),path=require('path');
+          const parser=require('/tmp/tools/node_modules/@babel/parser');
+          const postcss=require('/tmp/tools/node_modules/postcss');
+          const banned=new RegExp(('ole'+'ada')+'|'+('orden'+'\\s+agrez'),'gi');
+          let stats={html:0,css:0,js:0,scripts:0,bannedBefore:0,bannedAfter:0};
+          function stripJs(code){
+            const ast=parser.parse(code,{sourceType:'unambiguous',allowReturnOutsideFunction:true,plugins:[['typescript',{isTSX:true,allExtensions:true}],'jsx','decorators-legacy']});
+            const comments=(ast.comments||[]).slice().sort((a,b)=>b.start-a.start);
+            stats.js+=comments.length;
+            for(const c of comments){const p=code[c.start-1]||'',n=code[c.end]||'';const sep=/[A-Za-z0-9_$]/.test(p)&&/[A-Za-z0-9_$]/.test(n)?' ':'';code=code.slice(0,c.start)+sep+code.slice(c.end);}
+            parser.parse(code,{sourceType:'unambiguous',allowReturnOutsideFunction:true,plugins:[['typescript',{isTSX:true,allExtensions:true}],'jsx','decorators-legacy']});
+            return code;
+          }
+          function stripCss(code){const root=postcss.parse(code);root.walkComments(c=>{stats.css++;c.remove();});return root.toString();}
+          function stripHtml(html){
+            const parts=html.split(/(<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>)/gi);
+            return parts.map(part=>{
+              let m=part.match(/^(<script\b([^>]*)>)([\s\S]*?)(<\/script\s*>)$/i);
+              if(m){const t=(m[2].match(/type\s*=\s*["']([^"']+)["']/i)||[])[1]||'';const tl=t.toLowerCase();if(!m[3].trim()||(tl&&tl!=='module'&&!tl.includes('javascript')&&!tl.includes('ecmascript')))return part;stats.scripts++;return m[1]+stripJs(m[3])+m[4];}
+              m=part.match(/^(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>)$/i);
+              if(m)return m[1]+stripCss(m[2])+m[3];
+              return part.replace(/<!--[\s\S]*?-->/g,()=>{stats.html++;return '';});
+            }).join('');
+          }
+          function cleanFile(file){
+            const ext=path.extname(file).toLowerCase();
+            if(!['.html','.js','.mjs','.css','.json','.md','.txt','.webmanifest','.xml','.svg'].includes(ext))return;
+            let s=fs.readFileSync(file,'utf8');
+            stats.bannedBefore+=(s.match(banned)||[]).length;
+            if(ext==='.html')s=stripHtml(s);
+            else if(ext==='.js'||ext==='.mjs')s=stripJs(s);
+            else if(ext==='.css')s=stripCss(s);
+            s=s.replace(banned,'');
+            stats.bannedAfter+=(s.match(banned)||[]).length;
+            fs.writeFileSync(file,s);
+          }
+          cleanFile('index.html');
+          const root='/tmp/paquete/radio-agrez-draca-app';
+          (function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else cleanFile(p);}})(root);
+          const idx=fs.readFileSync('index.html','utf8');
+          if(/<!--/.test(idx))throw new Error('Quedan comentarios HTML');
+          console.log(JSON.stringify(stats));
+          if(stats.bannedAfter)process.exit(1);
+          JS
+          cat > /tmp/paquete/radio-agrez-draca-app/LEEME-INSTALACION.txt <<'TXT'
+          Radio Agrez Draca App - paquete para computadora
+
+          ABRIR EN COMPUTADORA
+          1. Descomprime este ZIP en una carpeta.
+          2. Abre index.html con tu navegador.
+          3. Si alguna función necesita servidor local, sirve la carpeta con un servidor web local y abre la dirección que indique.
+
+          INSTALAR COMO APLICACIÓN (PWA)
+          - Celular o computadora: abre https://agrezdraca.github.io/radio-agrez-draca-app/ y usa la opción Instalar aplicación / Descargar aplicación / Añadir a pantalla de inicio del navegador.
+          - Radio oficial: https://radio.agrezdraca.dpdns.org/
+          TXT
+          cd /tmp/paquete && zip -qr /tmp/radio-agrez-draca-app-computadora.zip radio-agrez-draca-app && unzip -l /tmp/radio-agrez-draca-app-computadora.zip | head -40
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --stat
+          git commit -m "Limpia comentarios de index.html" || echo "Sin cambios"
+          git push
+          gh release upload v1.0.0 /tmp/radio-agrez-draca-app-computadora.zip --clobber
