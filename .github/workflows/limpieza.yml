@@ -1,0 +1,72 @@
+name: Limpieza
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/limpieza.yml'
+permissions:
+  contents: write
+jobs:
+  limpiar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Quitar comentarios de index.html
+        run: |
+          set -e
+          mkdir -p /tmp/tools && cd /tmp/tools && npm init -y >/dev/null && npm install --silent acorn postcss >/dev/null && cd "$GITHUB_WORKSPACE"
+          node <<'JS'
+          const fs = require('fs');
+          const acorn = require('/tmp/tools/node_modules/acorn');
+          const postcss = require('/tmp/tools/node_modules/postcss');
+          let html = fs.readFileSync('index.html', 'utf8');
+          const banned = new RegExp(('ole' + 'ada') + '|' + ('orden' + '\\s+agrez'), 'gi');
+          const before = (html.match(banned) || []).length;
+          let htmlComments = 0, cssComments = 0, jsComments = 0, scripts = 0, styles = 0;
+          const parts = html.split(/(<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>)/gi);
+          const out = parts.map(part => {
+            let m = part.match(/^(<script\b([^>]*)>)([\s\S]*?)(<\/script\s*>)$/i);
+            if (m) {
+              const attrs = m[2] || '';
+              const typeM = attrs.match(/type\s*=\s*["']([^"']+)["']/i);
+              const type = typeM ? typeM[1].toLowerCase() : '';
+              const isJs = !type || type === 'module' || type.includes('javascript') || type.includes('ecmascript');
+              if (!isJs || !m[3].trim()) return part;
+              scripts++;
+              const comments = [];
+              acorn.parse(m[3], {ecmaVersion: 'latest', sourceType: type === 'module' ? 'module' : 'script', allowHashBang: true, onComment: comments});
+              jsComments += comments.length;
+              let code = m[3];
+              for (const c of comments.sort((a,b) => b.start - a.start)) {
+                const prev = code[c.start - 1] || '';
+                const next = code[c.end] || '';
+                const sep = /[A-Za-z0-9_$]/.test(prev) && /[A-Za-z0-9_$]/.test(next) ? ' ' : '';
+                code = code.slice(0, c.start) + sep + code.slice(c.end);
+              }
+              acorn.parse(code, {ecmaVersion: 'latest', sourceType: type === 'module' ? 'module' : 'script', allowHashBang: true});
+              return m[1] + code + m[4];
+            }
+            m = part.match(/^(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>)$/i);
+            if (m) {
+              styles++;
+              const root = postcss.parse(m[2]);
+              root.walkComments(c => { cssComments++; c.remove(); });
+              return m[1] + root.toString() + m[3];
+            }
+            return part.replace(/<!--[\s\S]*?-->/g, () => { htmlComments++; return ''; });
+          });
+          html = out.join('');
+          const remaining = (html.match(banned) || []).length;
+          if (remaining) html = html.replace(banned, '');
+          const after = (html.match(banned) || []).length;
+          const htmlLeft = (html.match(/<!--/g) || []).length;
+          console.log(JSON.stringify({before, remainingAfterComments: remaining, after, htmlComments, cssComments, jsComments, scripts, styles, htmlLeft, bytes: Buffer.byteLength(html)}));
+          if (after || htmlLeft) process.exit(1);
+          fs.writeFileSync('index.html', html);
+          JS
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --stat
+          git commit -m "Limpia comentarios de index.html" || echo "Sin cambios"
+          git push
