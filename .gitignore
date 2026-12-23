@@ -1,0 +1,14 @@
+.env
+.env.*
+*.env
+credentials*
+*secret*
+*.pem
+*.key
+id_rsa*
+.wrangler/
+node_modules/
+dist/
+*.map
+.DS_Store
+Thumbs.db

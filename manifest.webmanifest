@@ -1,0 +1,78 @@
+{
+ "name": "Radio Agrez Draca",
+ "short_name": "Radio Agrez",
+ "id": "/?source=app",
+ "start_url": "/?source=app",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#070102",
+ "theme_color": "#070102",
+ "lang": "es-MX",
+ "dir": "ltr",
+ "categories": [
+  "music",
+  "entertainment"
+ ],
+ "description": "Radio Agrez Draca, micrófono abierto 24/7. Tu voz, tu arte, tu momento.",
+ "icons": [
+  {
+   "src": "/assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Radio en vivo",
+   "short_name": "Radio en vivo",
+   "url": "/?source=app",
+   "icons": [
+    {
+     "src": "/assets/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "widgets": [
+  {
+   "name": "Radio Agrez Draca en vivo",
+   "short_name": "Radio Agrez",
+   "description": "Abre Radio Agrez Draca, micrófono abierto 24/7.",
+   "tag": "radio-agrez-live",
+   "template": "radio-live",
+   "ms_ac_template": "widgets/radio-live.json",
+   "data": "widgets/radio-live-data.json",
+   "type": "application/json",
+   "screenshots": [
+    {
+     "src": "/assets/icon-512.png",
+     "sizes": "512x512",
+     "label": "Radio Agrez Draca"
+    }
+   ],
+   "icons": [
+    {
+     "src": "/assets/icon-192.png",
+     "sizes": "192x192"
+    }
+   ],
+   "auth": false,
+   "update": 86400
+  }
+ ]
+}
