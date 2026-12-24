@@ -4,6 +4,7 @@
 import http from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import worker from "./worker.mjs";
+import { initProcesos, arrancarProcesos, estadoProcesos, correrTrabajo, TRABAJOS, actualizarCasoBounty } from "./procesos.mjs";
 
 const db = new DatabaseSync(process.env.DB_PATH || "./agrez-radio.sqlite");
 db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;");
@@ -72,6 +73,39 @@ const server = http.createServer(async (req, res) => {
       : {};
     if (req.method === "OPTIONS") { res.writeHead(204, cors); return res.end(); }
 
+    // Procesos deterministas del servidor (2026-12-24): estado publico de
+    // solo lectura y corrida manual protegida por token de entorno.
+    const rutaProcesos = (req.url || "").split("?")[0];
+    if (req.method === "GET" && (rutaProcesos === "/api/procesos/estado" || rutaProcesos === "/proxy/health")) {
+      res.writeHead(200, { "content-type": "application/json", ...cors });
+      return res.end(JSON.stringify(estadoProcesos()));
+    }
+    if (req.method === "POST" && rutaProcesos === "/api/procesos/correr") {
+      const token = process.env.PROCESOS_TOKEN || "";
+      if (!token || req.headers["x-procesos-token"] !== token) {
+        res.writeHead(403, { "content-type": "application/json", ...cors });
+        return res.end(JSON.stringify({ ok: false, error: "procesos_token" }));
+      }
+      const jobId = new URL(req.url, "https://api.agrezdraca.dpdns.org").searchParams.get("job") || "";
+      const job = TRABAJOS.find((j) => j.id === jobId);
+      if (!job) { res.writeHead(404, { "content-type": "application/json", ...cors });
+        return res.end(JSON.stringify({ ok: false, error: "job_no_existe" })); }
+      const r = await correrTrabajo(job, { forzar: true });
+      res.writeHead(200, { "content-type": "application/json", ...cors });
+      return res.end(JSON.stringify(r));
+    }
+
+    if (req.method === "POST" && rutaProcesos === "/api/procesos/bounty/caso") {
+      const token = process.env.PROCESOS_TOKEN || "";
+      if (!token || req.headers["x-procesos-token"] !== token) {
+        res.writeHead(403, { "content-type": "application/json", ...cors });
+        return res.end(JSON.stringify({ ok: false, error: "procesos_token" }));
+      }
+      const u = new URL(req.url, "https://api.agrezdraca.dpdns.org");
+      const r = actualizarCasoBounty(u.searchParams.get("clave") || "", u.searchParams.get("estado") || "");
+      res.writeHead(r.ok ? 200 : 404, { "content-type": "application/json", ...cors });
+      return res.end(JSON.stringify(r));
+    }
     const chunks = [];
     for await (const c of req) chunks.push(c);
     const body = Buffer.concat(chunks);
@@ -107,4 +141,13 @@ try {
   await worker.fetch(new Request("https://api.agrezdraca.dpdns.org/api/queue"), env, ctx);
   await worker.fetch(new Request("https://api.agrezdraca.dpdns.org/api/chat/messages?limit=1"), env, ctx);
 } catch (e) { console.error("warmup", e); }
+// Procesos complejos en el servidor, no en el modelo (orden 2026-12-24 08:53).
+// La senal maestra se revisa en proceso contra el worker: sin llamada de red
+// a si mismo y sin tocar el contador.
+try {
+  initProcesos({ database: db, fetchInterno: (ruta) =>
+    worker.fetch(new Request(`https://api.agrezdraca.dpdns.org${ruta}`,
+      { headers: { "user-agent": "AgaresHealthCheck/1.0 (interno)" } }), env, ctx) });
+  console.log("procesos", JSON.stringify(arrancarProcesos()));
+} catch (e) { console.error("procesos", e); }
 server.listen(port, () => console.log(`agrez-radio-api en :${port}`));

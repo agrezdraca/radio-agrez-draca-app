@@ -2651,7 +2651,10 @@ const VISITS_SEED = 1089;
    Piso anterior 2445 (maximo verificado 2026-12-23 23:31-23:36 CST).
    Piso persistido: restaura el maximo ya mostrado, no inventa ni suma
    visitas nuevas; desde ahi solo llegadas reales. */
-const VISITS_FLOOR = 2596;
+/* Piso elevado 2026-12-24: contador verificado en auditoria de cola
+   08:23-08:34 CST llego a 3584; si el disco efimero de Render se pierde,
+   el contador nunca baja de lo ya mostrado. Solo sube el piso, no suma. */
+const VISITS_FLOOR = 3584;
 let __counterHigh = VISITS_FLOOR;
 let __breakdownCache = { at: 0, data: null };
 const VISITS_CORS = {
@@ -2804,6 +2807,10 @@ async function handleCounterEvent(request, env, method) {
   try {
     await ensureCounter(env);
     if (method === "GET") return json({ ...(await counterSnapshot(env)), serverNowMs: Date.now() }, 200, VISITS_CORS);
+    /* Procesos del servidor (2026-12-24): las revisiones internas declaradas
+       nunca cuentan como visita ni contaminan el contador. */
+    if ((request.headers.get("user-agent") || "").includes("AgaresHealthCheck"))
+      return json({ ...(await counterSnapshot(env)), counted: 0, internal: true, serverNowMs: Date.now() }, 200, VISITS_CORS);
     let body = {};
     try { body = await request.json(); } catch (e) {}
     if (body.aggregate && typeof body.aggregate === "object") {

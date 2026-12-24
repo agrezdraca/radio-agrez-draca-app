@@ -1,0 +1,473 @@
+{
+  "version": 1,
+  "generado": "2026-12-24",
+  "orden": "Agrez 2026-12-24 08:53 CST: procesos complejos en servidor, no en el modelo.",
+  "reglas_globales": {
+    "solo_get_publico_a_urls_listadas": true,
+    "sin_credenciales": true,
+    "sin_cookies": true,
+    "sin_escaneo_agresivo": true,
+    "sin_pruebas_activas_automaticas_contra_cuentas_o_apis": true,
+    "pruebas_con_cuenta_propia": "Cola para modelo o navegador autorizado, nunca para este servidor.",
+    "nunca_envia_reportes_ni_contacta_empresas": true,
+    "user_agent_declarado": "AgaresBugBountyWatch/1.0 (+https://radio.agrezdraca.dpdns.org/; vigilancia pasiva de alcance publico)",
+    "concurrencia_maxima": 2,
+    "timeout_ms": 10000,
+    "pausa_entre_peticiones_ms": 1500,
+    "bytes_maximos_por_respuesta": 524288,
+    "reserva_unica": "programa+chequeo+ventana_de_cadencia",
+    "ante_429_o_403": "Emitir error, pausar ese programa 24 h y no reintentar en la corrida."
+  },
+  "programas": [
+    {
+      "id": "meta",
+      "nombre": "Meta Bug Bounty",
+      "flanco": "plataforma-social",
+      "url_alcance": "https://bugbounty.meta.com/scope/",
+      "url_canal": "https://bugbounty.meta.com/scope/",
+      "estado": "activo",
+      "cadencia_horas": 12,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Alcance oficial Meta.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "okx",
+      "nombre": "OKX",
+      "flanco": "cripto-exchange",
+      "url_alcance": "https://www.okx.com/en-gb/help/bug-bounty-learn-more",
+      "url_canal": "https://www.okx.com/en-gb/help/bug-bounty-learn-more",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Página oficial del programa.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "coinbase",
+      "nombre": "Coinbase",
+      "flanco": "cripto-exchange",
+      "url_alcance": "https://hackerone.com/coinbase",
+      "url_canal": "https://hackerone.com/coinbase",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Programa público en HackerOne.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "bybit",
+      "nombre": "Bybit",
+      "flanco": "cripto-exchange",
+      "url_alcance": "https://www.bybit.com/en/help-center/article/Bybit-Bug-Bounty-Program-T-C",
+      "url_canal": "https://www.bybit.com/en/help-center/article/Bybit-Bug-Bounty-Program-T-C",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Términos oficiales Bybit.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "binance",
+      "nombre": "Binance",
+      "flanco": "cripto-exchange",
+      "url_alcance": "https://bugcrowd.com/binance",
+      "url_canal": "https://bugcrowd.com/binance",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Programa público en Bugcrowd.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "trezor",
+      "nombre": "Trezor",
+      "flanco": "billeteras-hardware",
+      "url_alcance": "https://trezor.io/other/partner-portal/for-developers/trezor-bug-bounty-program-scope-rules-and-rewards",
+      "url_canal": "https://trezor.io/other/partner-portal/for-developers/trezor-bug-bounty-program-scope-rules-and-rewards",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Alcance, reglas y recompensas oficiales.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "ledger",
+      "nombre": "Ledger",
+      "flanco": "billeteras-hardware",
+      "url_alcance": "https://donjon.ledger.com/bounty/",
+      "url_canal": "https://donjon.ledger.com/bounty/",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Donjon bounty oficial.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "tiktok",
+      "nombre": "TikTok",
+      "flanco": "social-creadores",
+      "url_alcance": "https://hackerone.com/tiktok",
+      "url_canal": "https://hackerone.com/tiktok",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Programa público en HackerOne.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "spotify",
+      "nombre": "Spotify",
+      "flanco": "musica-creadores",
+      "url_alcance": "https://hackerone.com/spotify",
+      "url_canal": "https://hackerone.com/spotify",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Programa público en HackerOne.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "soundcloud",
+      "nombre": "SoundCloud",
+      "flanco": "musica-creadores",
+      "url_alcance": "https://bugcrowd.com/engagements/soundcloud",
+      "url_canal": "https://bugcrowd.com/engagements/soundcloud",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Engagement público en Bugcrowd.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "deezer",
+      "nombre": "Deezer",
+      "flanco": "musica-creadores",
+      "url_alcance": "https://vdp.deezer.com/",
+      "url_canal": "https://vdp.deezer.com/",
+      "estado": "reserva",
+      "cadencia_horas": 72,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "VDP; vigilar si abre recompensa o cambia canal.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "fourthwall",
+      "nombre": "Fourthwall",
+      "flanco": "comercio-creadores",
+      "url_alcance": "https://vdp.fourthwall.com/",
+      "url_canal": "https://vdp.fourthwall.com/",
+      "estado": "reserva",
+      "cadencia_horas": 72,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "VDP; vigilar si abre recompensa o cambia canal.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "audiomack",
+      "nombre": "Audiomack",
+      "flanco": "musica-creadores",
+      "url_alcance": "https://dcf.aws.audiomack.com/responsible-disclosure",
+      "url_canal": "https://dcf.aws.audiomack.com/responsible-disclosure",
+      "estado": "reserva",
+      "cadencia_horas": 72,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Divulgación responsable; sin recompensa confirmada en inventario.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "patreon",
+      "nombre": "Patreon",
+      "flanco": "musica-creadores",
+      "url_alcance": "https://www.patreon.com/policy/security",
+      "url_canal": "https://www.patreon.com/policy/security",
+      "estado": "reserva",
+      "cadencia_horas": 72,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Política de seguridad; vigilar canal y alcance.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "vercel",
+      "nombre": "Vercel",
+      "flanco": "infraestructura-dev",
+      "url_alcance": "https://hackerone.com/vercel",
+      "url_canal": "https://hackerone.com/vercel",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Programa público en HackerOne.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "cloudflare",
+      "nombre": "Cloudflare",
+      "flanco": "infraestructura-dev",
+      "url_alcance": "https://hackerone.com/cloudflare",
+      "url_canal": "https://hackerone.com/cloudflare",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Programa público en HackerOne.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "gitlab",
+      "nombre": "GitLab",
+      "flanco": "infraestructura-dev",
+      "url_alcance": "https://hackerone.com/gitlab",
+      "url_canal": "https://hackerone.com/gitlab",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Programa público en HackerOne.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "github",
+      "nombre": "GitHub",
+      "flanco": "infraestructura-dev",
+      "url_alcance": "https://hackerone.com/github",
+      "url_canal": "https://hackerone.com/github",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Programa público en HackerOne.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "ovhcloud",
+      "nombre": "OVHcloud",
+      "flanco": "infraestructura-dev",
+      "url_alcance": "https://yeswehack.com/programs/ovh",
+      "url_canal": "https://yeswehack.com/programs/ovh",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Programa público en YesWeHack.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "netlify",
+      "nombre": "Netlify",
+      "flanco": "infraestructura-dev",
+      "url_alcance": "https://www.netlify.com/bug-bounty/",
+      "url_canal": null,
+      "estado": "condicionado",
+      "cadencia_horas": 168,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Condicionado a confirmar canal vigente antes de cualquier prueba o reporte; el servidor NO lo consulta hasta cambiar estado a activo/reserva.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "openai",
+      "nombre": "OpenAI",
+      "flanco": "ia",
+      "url_alcance": "https://bugcrowd.com/engagements/openai",
+      "url_canal": "https://bugcrowd.com/engagements/openai",
+      "estado": "activo",
+      "cadencia_horas": 12,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Engagement público en Bugcrowd.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "anthropic",
+      "nombre": "Anthropic",
+      "flanco": "ia",
+      "url_alcance": "https://hackerone.com/anthropic",
+      "url_canal": "https://hackerone.com/anthropic",
+      "estado": "activo",
+      "cadencia_horas": 12,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Programa público en HackerOne.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "microsoft-copilot",
+      "nombre": "Microsoft Copilot",
+      "flanco": "ia",
+      "url_alcance": "https://www.microsoft.com/en-us/msrc/bounty-ai",
+      "url_canal": "https://www.microsoft.com/en-us/msrc/bounty-ai",
+      "estado": "activo",
+      "cadencia_horas": 24,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Bounty IA de MSRC.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "xai",
+      "nombre": "xAI",
+      "flanco": "ia",
+      "url_alcance": "https://x.ai/.well-known/security.txt",
+      "url_canal": "https://x.ai/.well-known/security.txt",
+      "estado": "reserva",
+      "cadencia_horas": 72,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "Solo security.txt verificado; sin programa de recompensa confirmado en inventario.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    },
+    {
+      "id": "perplexity",
+      "nombre": "Perplexity",
+      "flanco": "ia",
+      "url_alcance": "https://www.perplexity.ai/hub/security-vdp",
+      "url_canal": "https://www.perplexity.ai/hub/security-vdp",
+      "estado": "reserva",
+      "cadencia_horas": 72,
+      "chequeos_permitidos": [
+        "leer_alcance_publico",
+        "leer_security_txt_si_esta_listado",
+        "hash_contenido_normalizado",
+        "detectar_cambio_reglas_recompensa_canal_estado",
+        "registrar_evento"
+      ],
+      "nota": "VDP; vigilar si abre recompensa o cambia canal.",
+      "fuente_verificacion": "Inventario verificado por otros flancos el 2026-12-24; este paquete no contactó a la empresa."
+    }
+  ]
+}
