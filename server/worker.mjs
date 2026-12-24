@@ -2654,7 +2654,10 @@ const VISITS_SEED = 1089;
 /* Piso elevado 2026-12-24: contador verificado en auditoria de cola
    08:23-08:34 CST llego a 3584; si el disco efimero de Render se pierde,
    el contador nunca baja de lo ya mostrado. Solo sube el piso, no suma. */
-const VISITS_FLOOR = 3584;
+/* Piso elevado 2026-12-24 09:22 CST: maximo verificado LIVE VIEWS 3710
+   en auditoria radio 09:07-09:22 CST; tras deploy el contador cayo a
+   3586 por disco efimero. Restaura lo ya mostrado, no inventa visitas. */
+const VISITS_FLOOR = 3710;
 let __counterHigh = VISITS_FLOOR;
 let __breakdownCache = { at: 0, data: null };
 const VISITS_CORS = {
