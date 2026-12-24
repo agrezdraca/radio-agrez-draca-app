@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: agrez-radio-api
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SKULL_SALT
+        generateValue: true
