@@ -2651,7 +2651,7 @@ const VISITS_SEED = 1089;
    Piso anterior 2445 (maximo verificado 2026-12-23 23:31-23:36 CST).
    Piso persistido: restaura el maximo ya mostrado, no inventa ni suma
    visitas nuevas; desde ahi solo llegadas reales. */
-const VISITS_FLOOR = 2525;
+const VISITS_FLOOR = 2596;
 let __counterHigh = VISITS_FLOOR;
 let __breakdownCache = { at: 0, data: null };
 const VISITS_CORS = {
