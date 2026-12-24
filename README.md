@@ -54,6 +54,6 @@ La página, la aplicación instalada y el widget usan la misma radio oficial y s
 
 ## Aplicación directa y paquete para computadora
 
-- App directa instalable (celular y computadora): https://agrezdraca.github.io/radio-agrez-draca-app/
+- App directa instalable (celular y computadora): https://github.com/agrezdraca/radio-agrez-draca-app/releases/download/v1.0.0/radio-agrez-draca-app-celular.zip
 - Paquete ZIP para computadora e instrucciones: https://github.com/agrezdraca/radio-agrez-draca-app/releases/tag/v1.0.0
 - Radio oficial: https://radio.agrezdraca.dpdns.org/

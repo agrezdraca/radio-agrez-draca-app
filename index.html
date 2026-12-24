@@ -464,7 +464,7 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}
 <h2 id="userTitle">👤 Mi perfil</h2>
 <div id="userGuest">
 <p id="userBonusNote" style="border:1px solid #ffd34d;border-radius:10px;padding:9px 11px;color:#ffd34d;font-weight:800;font-size:13.5px;line-height:1.45;margin:4px 0 10px">💀 Bienvenida: 20 calaveras gratis. Crea tu usuario y califica un video para +30 y llegar a 50 calaveras en total.</p>
-<form id="userAuthForm" method="post" action="./api/user/auth" autocomplete="on">
+<form id="userAuthForm" method="post" action="https://radio.agrezdraca.dpdns.org/api/user/auth" autocomplete="on">
 <input id="userName" name="name" autocomplete="name" placeholder="Tu nombre">
 <input id="userEmail" name="username" type="email" autocomplete="username" inputmode="email" required placeholder="Correo">
 <input id="userPass" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Contraseña (8+)">
@@ -771,7 +771,7 @@ function localDisplayPosition(){
  return expectedPosition(localInfo(),current().duration);
 }
 function ensureNormalSpeed(){if(!ready||!player||!player.setPlaybackRate)return;try{const r=player.getPlaybackRate?player.getPlaybackRate():1;if(r!==1)player.setPlaybackRate(1)}catch(e){}}
-async function syncClock(){if(!/^https?:$/.test(location.protocol))return false;try{const p0=performance.now(),r=await fetch("./api/live",{cache:"no-store"}),data=await r.json(),p1=performance.now();if(!r.ok||!data||!data.current)return false;const before=serverLive&&serverLive.current&&serverLive.current.id;serverLive=data;serverBaseMs=data.serverNowMs+(p1-p0)/2;serverBasePerf=p1;clockOffsetMs=serverBaseMs-Date.now();if(manualIndex===null&&!localOverride&&(before!==data.current.id||!userPaused))syncLive(before!==data.current.id);renderQueue();scheduleBoundary();return true}catch(e){return false}}
+async function syncClock(){if(!/^https?:$/.test(location.protocol))return false;try{const p0=performance.now(),r=await fetch("https://radio.agrezdraca.dpdns.org/api/live",{cache:"no-store"}),data=await r.json(),p1=performance.now();if(!r.ok||!data||!data.current)return false;const before=serverLive&&serverLive.current&&serverLive.current.id;serverLive=data;serverBaseMs=data.serverNowMs+(p1-p0)/2;serverBasePerf=p1;clockOffsetMs=serverBaseMs-Date.now();if(manualIndex===null&&!localOverride&&(before!==data.current.id||!userPaused))syncLive(before!==data.current.id);renderQueue();scheduleBoundary();return true}catch(e){return false}}
 function current(){return manualIndex===null?playingVideo():ROTATION[manualIndex]}
 
 const EYE_BPM_RULES=[
@@ -922,7 +922,7 @@ function renderCatalog(filter=""){
 }
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
-let CLABE_CACHE="";async function await clabeValue(){if(CLABE_CACHE)return CLABE_CACHE;try{const r=await fetch("./api/donate-info",{headers:{"Accept":"application/json"}});if(!r.ok)return "";const d=await r.json();CLABE_CACHE=d.clabe||"";return CLABE_CACHE}catch(e){return ""}}catch(e){return ""}}
+let CLABE_CACHE="";async function await clabeValue(){if(CLABE_CACHE)return CLABE_CACHE;try{const r=await fetch("https://radio.agrezdraca.dpdns.org/api/donate-info",{headers:{"Accept":"application/json"}});if(!r.ok)return "";const d=await r.json();CLABE_CACHE=d.clabe||"";return CLABE_CACHE}catch(e){return ""}}catch(e){return ""}}
 function bindDonate(){const b=$("copyClabe");if(!b)return;b.onclick=async()=>{const v=await clabeValue();const msg=$("donateMsg");try{await navigator.clipboard.writeText(v);if(msg)msg.textContent=I18N[lang].copied}catch(e){const ta=document.createElement("textarea");ta.value=v;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");if(msg)msg.textContent=I18N[lang].copied}catch(_ ){if(msg)msg.textContent=I18N[lang].copyFail}ta.remove()}}}
 let donateHtml="";function openDonate(){const p=$("donatePanel");if(!p)return;p.innerHTML=donateHtml;p.hidden=false;showClabe()}function closeDonate(){const p=$("donatePanel");if(!p)return;p.hidden=true;p.innerHTML=""}function showClabe(){const c=$("clabeValue");if(c)c.textContent=await clabeValue();bindDonate()}
 function hideClabe(){const c=$("clabeValue");if(c)c.textContent=""}
@@ -1369,7 +1369,7 @@ $("mineSend").onclick=async()=>{
  $("mineMsg").textContent="…";
  let item=null,errCode="unsupported";
  try{
-  const r=await fetch("./api/resolve-video",{method:"POST",
+  const r=await fetch("https://radio.agrezdraca.dpdns.org/api/resolve-video",{method:"POST",
    headers:{"content-type":"application/json"},
    body:JSON.stringify({url:raw})});
   const d=await r.json().catch(()=>null);
@@ -1516,7 +1516,7 @@ let skullSyncChain=Promise.resolve(),skullSyncDirty=false;
 function syncSkulls(op,amount){
  skullSyncChain=skullSyncChain.then(async()=>{
   try{
-   const r=await fetch("./api/skulls",{method:"POST",headers:skullHeaders(),cache:"no-store",
+   const r=await fetch("https://radio.agrezdraca.dpdns.org/api/skulls",{method:"POST",headers:skullHeaders(),cache:"no-store",
     body:JSON.stringify({op:op,local:skullBalance,amount:amount||SKULL_COST}),keepalive:true});
    const d=await r.json().catch(()=>null);
    if(d&&Number.isInteger(d.balance)){
@@ -1689,7 +1689,7 @@ function skullPositionClick(offset,cost){
 async function buySkulls(amount){
  const t=skullShopText(),msg=$("skullShopMsg");
  try{
-  const r=await fetch("./api/skulls",{method:"POST",headers:skullHeaders(),
+  const r=await fetch("https://radio.agrezdraca.dpdns.org/api/skulls",{method:"POST",headers:skullHeaders(),
    body:JSON.stringify({op:"secure-checkout",package:"custom",skulls:amount,market:skullMarket()})});
   const d=await r.json().catch(()=>null);
   if(!d||!d.ok||!d.code)throw new Error("order");
@@ -1904,7 +1904,7 @@ syncClock();setInterval(syncClock,3000);scheduleBoundary();updateMediaSession();
 async function applyRemoteCatalog(){
  try{
   const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),2500);
-  const r=await fetch("./api/tracks",{signal:ctrl.signal,cache:"no-store"});clearTimeout(timer);
+  const r=await fetch("https://radio.agrezdraca.dpdns.org/api/tracks",{signal:ctrl.signal,cache:"no-store"});clearTimeout(timer);
   if(!r.ok)return;
   const data=await r.json();
   const tracks=(data&&data.tracks||[]).filter(v=>v&&/^[A-Za-z0-9_-]{11}$/.test(v.id)&&v.title&&+v.duration>0);
@@ -2189,7 +2189,7 @@ function currentTrackId(){
 async function donateSkulls(amount){
  var track=currentTrackId();if(!track)return;
  try{
-  var r=await fetch("./api/skulls",{method:"POST",headers:devHeaders(),
+  var r=await fetch("https://radio.agrezdraca.dpdns.org/api/skulls",{method:"POST",headers:devHeaders(),
    body:JSON.stringify({op:"donate",amount:amount,track:track})});
   var d=await r.json().catch(function(){return null});
   if(d&&d.ok){
@@ -2225,14 +2225,14 @@ function paintRating(d){
 }
 async function loadRating(){
  var track=currentTrackId();if(!track||track===lastRatedTrack)return;lastRatedTrack=track;
- try{var r=await fetch("./api/ratings?track="+encodeURIComponent(track));
+ try{var r=await fetch("https://radio.agrezdraca.dpdns.org/api/ratings?track="+encodeURIComponent(track));
   var d=await r.json().catch(function(){return null});
   if(d&&d.ok&&currentTrackId()===track)paintRating(d)}catch(e){}
 }
 document.querySelectorAll("#stars button").forEach(function(b){
  b.addEventListener("click",async function(){
   var track=currentTrackId(),n=+b.getAttribute("data-n");if(!track||!n)return;
-  try{var r=await fetch("./api/ratings",{method:"POST",headers:devHeaders(),
+  try{var r=await fetch("https://radio.agrezdraca.dpdns.org/api/ratings",{method:"POST",headers:devHeaders(),
    body:JSON.stringify({track:track,stars:n})});
    var d=await r.json().catch(function(){return null});
    if(d&&d.ok){lastRatedTrack=track;paintRating(d);
@@ -2283,7 +2283,7 @@ function paint(d){
   return "★".repeat(x.stars)+" "+esc(x.title||x.track_id)}).join("<br>");
  document.getElementById("userHistory").innerHTML=h||"Tu historial aparecerá aquí: calaveras, estrellas, donaciones y compras.";
 }
-async function refresh(){paint(await api("/api/user/me"))}
+async function refresh(){paint(await api("https://radio.agrezdraca.dpdns.org/api/user/me"))}
 btn.onclick=function(){sheet.classList.add("open");refresh()};
 document.getElementById("userClose").onclick=function(){sheet.classList.remove("open")};
 sheet.addEventListener("click",function(e){if(e.target===sheet)sheet.classList.remove("open")});
@@ -2300,7 +2300,7 @@ async function auth(op){
   email:document.getElementById("userEmail").value,
   password:document.getElementById("userPass").value,
   totp:document.getElementById("userTotp").value};
- var d=await api("/api/user/auth",body);
+ var d=await api("https://radio.agrezdraca.dpdns.org/api/user/auth",body);
  if(d&&d.ok){
   msg("");paint(d);
   document.getElementById("userTotpWrap").hidden=true;
@@ -2324,7 +2324,7 @@ document.getElementById("userAuthForm").addEventListener("submit",function(e){
  auth(op);
 });
 document.getElementById("userTotpStart").onclick=async function(){
- var d=await api("/api/user/totp",{op:"setup"});
+ var d=await api("https://radio.agrezdraca.dpdns.org/api/user/totp",{op:"setup"});
  if(d&&d.ok){
   document.getElementById("userTotpSetup").hidden=false;
   document.getElementById("userTotpSecret").textContent=
@@ -2337,7 +2337,7 @@ document.getElementById("userTotpStart").onclick=async function(){
  }else msg(d&&d.error?d.error:"No se pudo preparar Authenticator.");
 };
 document.getElementById("userTotpEnable").onclick=async function(){
- var d=await api("/api/user/totp",{op:"enable",
+ var d=await api("https://radio.agrezdraca.dpdns.org/api/user/totp",{op:"enable",
   code:document.getElementById("userTotpCode").value});
  if(d&&d.ok){paint(d);msg("Google Authenticator activado ✓")}
  else msg(d&&d.error?d.error:"Código no válido. Revisa Authenticator.");
@@ -2349,14 +2349,14 @@ document.getElementById("userTotpDisable").onclick=function(){
  msg("Escribe tu código actual de Authenticator para desactivarlo.");
 };
 document.getElementById("userTotpDisableConfirm").onclick=async function(){
- var d=await api("/api/user/totp",{op:"disable",
+ var d=await api("https://radio.agrezdraca.dpdns.org/api/user/totp",{op:"disable",
   code:document.getElementById("userTotpCode").value});
  if(d&&d.ok){paint(d);msg("Google Authenticator desactivado.")}
  else msg(d&&d.error?d.error:"Código no válido. Revisa Authenticator.");
 };
-document.getElementById("userLogout").onclick=async function(){await api("/api/user/auth",{op:"logout"});paint(null)};
+document.getElementById("userLogout").onclick=async function(){await api("https://radio.agrezdraca.dpdns.org/api/user/auth",{op:"logout"});paint(null)};
 document.getElementById("userSaveName").onclick=async function(){
- var d=await api("/api/user/profile",{name:document.getElementById("userNewName").value});
+ var d=await api("https://radio.agrezdraca.dpdns.org/api/user/profile",{name:document.getElementById("userNewName").value});
  if(d&&d.ok){paint(d);msg("Nombre guardado ✓")}else msg("No se pudo guardar.")};
 document.getElementById("userDonate").onclick=function(){
  sheet.classList.remove("open");var b=document.getElementById("bottomDonate");if(b)b.click()};
@@ -2560,7 +2560,7 @@ function afterTikTok(cb){
 async function welcomeCall(){
  try{
   var ref=new URLSearchParams(location.search).get("ref")||"";
-  var r=await fetch("./api/skulls",{method:"POST",headers:devHeaders(),cache:"no-store",
+  var r=await fetch("https://radio.agrezdraca.dpdns.org/api/skulls",{method:"POST",headers:devHeaders(),cache:"no-store",
    body:JSON.stringify({op:"welcome",ref:ref})});
   var d=await r.json().catch(function(){return null});
   if(!d||!d.ok)return null;
@@ -2656,7 +2656,7 @@ var lastCommentTrack=null;
 async function loadComments(){
  var track=currentTrack();if(!track||track===lastCommentTrack)return;lastCommentTrack=track;
  try{
-  var r=await fetch("./api/comments?track="+encodeURIComponent(track));
+  var r=await fetch("https://radio.agrezdraca.dpdns.org/api/comments?track="+encodeURIComponent(track));
   var d=await r.json().catch(function(){return null});
   if(!d||!d.ok||currentTrack()!==track)return;
   commentsEl.innerHTML=(d.comments||[]).slice(0,3).map(function(c){
@@ -2701,7 +2701,7 @@ document.getElementById("commentSend").addEventListener("click",async function()
  if(!commentTrack||comment.length<2){msg.textContent=x[16];return}
  this.disabled=true;
  try{
-  var r=await fetch("./api/comments",{method:"POST",headers:devHeaders(),
+  var r=await fetch("https://radio.agrezdraca.dpdns.org/api/comments",{method:"POST",headers:devHeaders(),
    body:JSON.stringify({track:commentTrack,name:name,comment:comment})});
   var d=await r.json().catch(function(){return null});
   if(d&&d.ok){
@@ -2806,7 +2806,7 @@ document.getElementById("exitSend").addEventListener("click",async function(){
  if(place.length<2){document.getElementById("exitPlace").focus();return}
  this.disabled=true;
  try{
-  var r=await fetch("./api/origin",{method:"POST",headers:{"content-type":"application/json","x-agrez-device":(function(){try{return localStorage.getItem("agrezDeviceId")||""}catch(e){return ""}})()},
+  var r=await fetch("https://radio.agrezdraca.dpdns.org/api/origin",{method:"POST",headers:{"content-type":"application/json","x-agrez-device":(function(){try{return localStorage.getItem("agrezDeviceId")||""}catch(e){return ""}})()},
    body:JSON.stringify({place:place}),keepalive:true});
   var d=await r.json().catch(function(){return null});
   if(d&&d.ok){msg.textContent=T[lang()][6];setTimeout(close,1400)}
@@ -3048,7 +3048,7 @@ window.__AGREZ_POP_COUNTER__={sync:sync,isOpen:isOpen};
  function device(){var id="";try{id=localStorage.getItem("agrezDeviceId")||""}catch(e){}
    if(!/^[A-Za-z0-9_-]{16,80}$/.test(id)){var m=document.cookie.match(/(?:^|; )agrez_device=([^;]+)/);id=m?decodeURIComponent(m[1]):""}
    return id}
- function api(body){return fetch("./api/skulls",{method:"POST",cache:"no-store",headers:{"content-type":"application/json","x-agrez-device":device()},body:JSON.stringify(body)}).then(function(r){return r.json()})}
+ function api(body){return fetch("https://radio.agrezdraca.dpdns.org/api/skulls",{method:"POST",cache:"no-store",headers:{"content-type":"application/json","x-agrez-device":device()},body:JSON.stringify(body)}).then(function(r){return r.json()})}
  function msg(s){document.getElementById("skullValueMsg").textContent=s}
  function render(d){
    if(!d||!Number.isInteger(d.paidBalance)||!Number.isInteger(d.freeBalance))return;
@@ -3214,7 +3214,7 @@ button.show-btn{cursor:pointer;font:inherit}
  async function pay(method){
   var msg=$("classBookMsg");msg.textContent=t.wait;
   try{
-   var r=await fetch("./api/skulls",{method:"POST",headers:deviceHeaders(),
+   var r=await fetch("https://radio.agrezdraca.dpdns.org/api/skulls",{method:"POST",headers:deviceHeaders(),
     body:JSON.stringify({op:"secure-checkout",package:selected,
                          market:market(),payMethod:method})});
    var d=await r.json().catch(function(){return null});
@@ -3457,5 +3457,5 @@ button.show-btn{cursor:pointer;font:inherit}
     }
   });
 </script>
-</body>
+<script>document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&!t.dataset.fallbackImg){t.dataset.fallbackImg="1";t.src="./assets/icon-512.png";}},true);</script></body>
 </html>

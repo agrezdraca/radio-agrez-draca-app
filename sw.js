@@ -1,5 +1,5 @@
 
-var CACHE = "agrez-radio-5aa-v2";
+var CACHE = "agrez-radio-5aa-v3";
 var CORE = ["./manifest.webmanifest", "./assets/icon-192.png",
             "./assets/icon-512.png", "./assets/icon-maskable-512.png"];
 self.addEventListener("install", function (e) {
@@ -19,7 +19,7 @@ self.addEventListener("fetch", function (e) {
   var url;
   try { url = new URL(req.url); } catch (_) { return; }
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.indexOf("/api/") === 0 ||
+  if (url.pathname.indexOf("https://radio.agrezdraca.dpdns.org/api/") === 0 ||
       url.pathname.indexOf("/panel") === 0) return;
   var accept = req.headers.get("accept") || "";
   if (req.mode === "navigate" || accept.indexOf("text/html") !== -1) {
@@ -64,7 +64,7 @@ self.addEventListener('fetch', function (e) {
           var end = m && m[2] ? Number(m[2]) + 1 : buf.byteLength;
           return new Response(buf.slice(start, end), { status: 206, headers: {
             'Content-Type': 'audio/mpeg',
-            'Content-Range': 'bytes ' + start + '-' + (end - 1) + '/' + buf.byteLength,
+            'Content-Range': 'bytes ' + start + '-' + (end - 1) + './index.html' + buf.byteLength,
             'Accept-Ranges': 'bytes' } });
         });
       });

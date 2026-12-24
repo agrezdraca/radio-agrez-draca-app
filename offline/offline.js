@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var CACHE = 'agrez-radio-offline-v1';
-  var MANIFEST_URL = '/offline/offline-manifest.json';
+  var MANIFEST_URL = './offline/offline-manifest.json';
   var state = { manifest: null, offlineTrack: null, offlineSecond: 0,
                 reconnecting: false, skullTimer: null, onlineSince: null };
 
@@ -96,7 +96,7 @@
     var last;
     for (var i = 0; i < (retries || 5); i++) {
       try {
-        var r = await fetch('/api/live?t=' + Date.now(), { cache: 'no-store' });
+        var r = await fetch('https://radio.agrezdraca.dpdns.org/api/live?t=' + Date.now(), { cache: 'no-store' });
         if (!r.ok) throw new Error('live ' + r.status);
         return await r.json();
       } catch (e) {

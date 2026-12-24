@@ -1,8 +1,8 @@
 {
  "name": "Radio Agrez Draca",
  "short_name": "Radio Agrez",
- "id": "./?source=app",
- "start_url": "./?source=app",
+ "id": "./index.html?source=app",
+ "start_url": "./index.html?source=app",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
