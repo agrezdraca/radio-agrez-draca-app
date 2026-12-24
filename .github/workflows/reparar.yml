@@ -1,0 +1,91 @@
+name: Reparar
+on:
+  push:
+    paths:
+      - '.github/workflows/reparar.yml'
+permissions:
+  contents: write
+jobs:
+  reparar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reparar rutas y empaquetar descargas
+        run: |
+          set -e
+          mkdir -p /tmp/tools /tmp/paquete/radio-agrez-draca-app
+          cd /tmp/tools && npm init -y >/dev/null && npm install --silent acorn-loose postcss >/dev/null && cd "$GITHUB_WORKSPACE"
+          node <<'JS'
+          const fs=require('fs'),path=require('path');
+          const OFFICIAL='https://radio.agrezdraca.dpdns.org';
+          const DL='https://github.com/agrezdraca/radio-agrez-draca-app/releases/download/v1.0.0/radio-agrez-draca-app-celular.zip';
+          const exts=['.html','.js','.mjs','.css','.json','.webmanifest','.xml','.svg','.md','.txt'];
+          let changed=[],audit={abs:0,api:0,pages:0,avatar:0};
+          function walk(d,base){for(const e of fs.readdirSync(d,{withFileTypes:true})){if(e.name==='.git'||e.name==='.github')continue;const p=path.join(d,e.name);if(e.isDirectory())walk(p,base);else if(exts.includes(path.extname(e.name).toLowerCase()))patch(p,base);}}
+          function patch(file,base){
+            const rel=path.relative(base,file);const ext=path.extname(file).toLowerCase();const depth=path.dirname(rel)==='.'?0:path.dirname(rel).split(path.sep).length;
+            const rootPrefix=depth?'../'.repeat(depth):'./';
+            const prefix=(ext==='.css'||ext==='.html'||ext==='.json'||ext==='.webmanifest'||ext==='.svg')?rootPrefix:'./';
+            let s=fs.readFileSync(file,'utf8'),orig=s;
+            audit.pages+=(s.match(/agrezdraca\.github\.io/g)||[]).length;
+            s=s.replace(/https:\/\/agrezdraca\.github\.io\/radio-agrez-draca-app\/?/g,DL);
+            if(ext==='.html'||ext==='.js'||ext==='.mjs'){
+              audit.api+=(s.match(/\/?api\//g)||[]).length;
+              s=s.replace(/\$\{location\.origin\}(\/api\/)/g,OFFICIAL+'$1');
+              s=s.replace(/location\.origin\s*\+\s*(["'`])\/api\//g,'"'+OFFICIAL+'"+$1/api/');
+              s=s.replace(/(["'`])\/?api\//g,'$1'+OFFICIAL+'/api/');
+              s=s.replace(/(["'`])\.\/api\//g,'$1'+OFFICIAL+'/api/');
+            }
+            audit.abs+=(s.match(/\/(assets|offline|widgets|images|img|icons)\//g)||[]).length;
+            s=s.replace(/(["'`(,=\s])\/(assets|offline|widgets|images|img|icons|manifest\.webmanifest|sw\.js|index\.html|og-[^"'`\s),]+|portada-[^"'`\s),]+|favicon[^"'`\s),]*)/g,'$1'+prefix+'$2');
+            audit.avatar+=(s.match(/(tiktokcdn|unavatar\.io\/tiktok|p16-sign|p19-sign)/gi)||[]).length;
+            s=s.replace(/https?:\/\/[^"'`\s)]*(tiktokcdn|unavatar\.io\/tiktok)[^"'`\s)]*/gi,prefix+'assets/icon-512.png');
+            if(path.basename(file)==='manifest.webmanifest'){const o=JSON.parse(s);o.id='./index.html?source=app';o.start_url='./index.html?source=app';o.scope='./';o.display='standalone';(function w(v){if(Array.isArray(v))v.forEach(w);else if(v&&typeof v==='object')for(const k of Object.keys(v)){if(typeof v[k]==='string'&&v[k].startsWith('/')&&!v[k].startsWith('//'))v[k]=v[k].slice(1);else w(v[k]);}})(o);s=JSON.stringify(o,null,1)+'\n';}
+            if(path.basename(file)==='sw.js'){s=s.replace(/(["'])\/(["'])/g,'$1./index.html$2');s=s.replace(/agrez-radio-5aa-v\d+/g,'agrez-radio-5aa-v3');}
+            if(rel==='index.html'&&!s.includes('data-fallback-img')){const fb='<script>document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&!t.dataset.fallbackImg){t.dataset.fallbackImg="1";t.src="./assets/icon-512.png";}},true);</'+'script>';s=s.includes('</body>')?s.replace('</body>',fb+'</body>'):s+fb;}
+            if(s!==orig){fs.writeFileSync(file,s);changed.push(rel);}
+          }
+          walk(process.cwd(),process.cwd());
+          console.log(JSON.stringify({audit,changed}));
+          JS
+          rsync -a --exclude .git --exclude .github ./ /tmp/paquete/radio-agrez-draca-app/
+          node <<'JS'
+          const fs=require('fs'),path=require('path');
+          const loose=require('/tmp/tools/node_modules/acorn-loose');const postcss=require('/tmp/tools/node_modules/postcss');
+          const banned=new RegExp(('ole'+'ada')+'|'+('orden'+'\\s+agrez'),'gi');
+          function stripJs(c,m){const cm=[];loose.parse(c,{ecmaVersion:'latest',sourceType:m?'module':'script',onComment:cm});for(const x of cm.sort((a,b)=>b.start-a.start)){const p=c[x.start-1]||'',n=c[x.end]||'';c=c.slice(0,x.start)+(/[A-Za-z0-9_$]/.test(p)&&/[A-Za-z0-9_$]/.test(n)?' ':'')+c.slice(x.end);}return c;}
+          function stripCss(c){const r=postcss.parse(c);r.walkComments(x=>x.remove());return r.toString();}
+          function stripHtml(h){return h.split(/(<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>)/gi).map(part=>{let m=part.match(/^(<script\b([^>]*)>)([\s\S]*?)(<\/script\s*>)$/i);if(m){const tl=((m[2].match(/type\s*=\s*["']([^"']+)["']/i)||[])[1]||'').toLowerCase();if(!m[3].trim()||(tl&&tl!=='module'&&!tl.includes('javascript')))return part;return m[1]+stripJs(m[3],tl==='module')+m[4];}m=part.match(/^(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>)$/i);if(m)return m[1]+stripCss(m[2])+m[3];return part.replace(/<!--[\s\S]*?-->/g,'');}).join('');}
+          function clean(f){const ext=path.extname(f).toLowerCase();if(!['.html','.js','.mjs','.css','.json','.md','.txt','.webmanifest','.xml','.svg'].includes(ext))return;let s=fs.readFileSync(f,'utf8');if(ext==='.html')s=stripHtml(s);else if(ext==='.js'||ext==='.mjs')s=stripJs(s,ext==='.mjs');else if(ext==='.css')s=stripCss(s);s=s.replace(banned,'');fs.writeFileSync(f,s);}
+          (function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else clean(p);}})('/tmp/paquete/radio-agrez-draca-app');
+          JS
+          cat > /tmp/paquete/radio-agrez-draca-app/LEEME-INSTALACION.txt <<'TXT'
+          Radio Agrez Draca App - descarga para celular y computadora
+
+          CELULAR
+          1. Descarga radio-agrez-draca-app-celular.zip.
+          2. Descomprímelo en una carpeta del celular.
+          3. Abre index.html con el navegador del celular y usa Añadir a pantalla de inicio / Instalar aplicación si el navegador lo ofrece.
+
+          COMPUTADORA
+          1. Descarga radio-agrez-draca-app-computadora.zip.
+          2. Descomprímelo en una carpeta.
+          3. Abre index.html con tu navegador.
+
+          La aplicación usa assets locales incluidos en el paquete. El audio y la API en vivo se conectan a https://radio.agrezdraca.dpdns.org/
+          TXT
+          cd /tmp/paquete && zip -qr /tmp/radio-agrez-draca-app-celular.zip radio-agrez-draca-app && cp /tmp/radio-agrez-draca-app-celular.zip /tmp/radio-agrez-draca-app-computadora.zip && unzip -l /tmp/radio-agrez-draca-app-celular.zip | head -30
+          cd "$GITHUB_WORKSPACE"
+          echo "--- rutas absolutas locales restantes ---"
+          grep -RInE '["'"'"'`(=]/(assets|offline|widgets|api)/' --exclude-dir=.git --exclude-dir=.github . | head -50 || true
+          echo "--- referencias Pages restantes ---"
+          grep -RIn 'agrezdraca.github.io' --exclude-dir=.git --exclude-dir=.github . | head -20 || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          git diff --cached --stat
+          git commit -m "Repara rutas locales y API en vivo" || echo "Sin cambios"
+          git push
+          gh release upload v1.0.0 /tmp/radio-agrez-draca-app-celular.zip /tmp/radio-agrez-draca-app-computadora.zip --clobber
