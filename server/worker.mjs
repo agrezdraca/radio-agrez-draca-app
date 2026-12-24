@@ -2644,11 +2644,14 @@ async function handleResolveVideo(request) {
 
 
 const VISITS_SEED = 1089;
-/* oleada5cl reconciliacion: 2445 fue la lectura maxima verificada en
-   produccion el 2026-12-23 23:31-23:36 CST (web 2429, app/widget 2445) antes de caer a 1920/1916 por primera respuesta vieja
-   u otro origen. Piso persistido: restaura el maximo ya mostrado,
-   no suma visitas nuevas; desde ahi solo llegadas reales. */
-const VISITS_FLOOR = 2445;
+/* Reconciliacion 2026-12-24 02:11 CST, orden Agrez: restaurar visitas
+   no registradas durante el lapso de cuota/migracion. Maximo verificado
+   en auditorias de produccion: LIVE VIEWS 2525 (carril C 01:53-01:59 CST,
+   2452 a 2525); tambien 2505 (01:59-02:07) y 2503 (01:54-02:03).
+   Piso anterior 2445 (maximo verificado 2026-12-23 23:31-23:36 CST).
+   Piso persistido: restaura el maximo ya mostrado, no inventa ni suma
+   visitas nuevas; desde ahi solo llegadas reales. */
+const VISITS_FLOOR = 2525;
 let __counterHigh = VISITS_FLOOR;
 let __breakdownCache = { at: 0, data: null };
 const VISITS_CORS = {
