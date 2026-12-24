@@ -1,7 +1,7 @@
 
-var CACHE = "agrez-radio-5aa-v1";
-var CORE = ["/manifest.webmanifest", "/assets/icon-192.png",
-            "/assets/icon-512.png", "/assets/icon-maskable-512.png"];
+var CACHE = "agrez-radio-5aa-v2";
+var CORE = ["./manifest.webmanifest", "./assets/icon-192.png",
+            "./assets/icon-512.png", "./assets/icon-maskable-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return c.addAll(CORE);
@@ -29,7 +29,7 @@ self.addEventListener("fetch", function (e) {
       return res;
     }).catch(function () {
       return caches.match(req).then(function (hit) {
-        return hit || caches.match("/");
+        return hit || caches.match("./");
       });
     }));
     return;
@@ -52,7 +52,7 @@ self.addEventListener('fetch', function (e) {
   var url;
   try { url = new URL(e.request.url); } catch (_) { return; }
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.indexOf('/offline/audio/') === 0) {
+  if (url.pathname.indexOf('./offline/audio/') === 0) {
     e.respondWith(caches.open(OFFLINE_CACHE).then(function (cache) {
       return cache.match(url.pathname).then(function (hit) {
         if (!hit) return fetch(e.request);
@@ -71,7 +71,7 @@ self.addEventListener('fetch', function (e) {
     }));
     return;
   }
-  if (url.pathname === '/offline/offline-manifest.json') {
+  if (url.pathname === './offline/offline-manifest.json') {
     e.respondWith(fetch(e.request).then(function (res) {
       var copy = res.clone();
       caches.open(OFFLINE_CACHE).then(function (c) { c.put(url.pathname, copy); });
