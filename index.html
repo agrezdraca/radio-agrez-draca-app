@@ -6,13 +6,13 @@
 <title>Radio Agrez Draca | Radio de rock y metal 24/7</title>
 <meta name="description" content="Radio Agrez Draca, radio en línea de rock, metal y deathcore en español 24/7, micrófono abierto y exposición para artistas independientes.">
 <link rel="canonical" href="https://radio.agrezdraca.dpdns.org/">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#070102">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Radio Agrez">
-<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Radio Agrez Draca">
 <meta property="og:locale" content="es_MX">
@@ -74,7 +74,6 @@ h1 span{display:block}
 .langs button{background:rgba(30,0,6,.78);color:#eecfa8;border:1px solid #9a6428;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:900}
 .langs button.on{background:#8f0f1d;color:#fff;border-color:#ffb36b}
 .stage{position:relative;height:196px;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 50% 50%,rgba(190,10,25,.32),transparent 58%)}
-/* Lluvia sagrada: solo dentro del rectángulo exacto del disco */
 .rune-rain{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;opacity:.4;pointer-events:none}
 .stage>*:not(.rune-rain){z-index:1}
 .stage .needle{z-index:3}
@@ -155,8 +154,6 @@ h2{text-align:center;margin:4px 0 3px;font-size:19px;letter-spacing:.18em;color:
 #audit{white-space:pre-wrap;font-size:11px;padding:10px;color:#9f9}
 @media(max-width:699px){.dock{display:none}}@media(max-width:359px){.controls{grid-template-columns:44px 1fr 44px}.prev{width:44px;flex-basis:44px}.play{width:92px;flex-basis:92px}}
 @media(min-width:700px){:root{--banner:140px}h1{font-size:92px}.stage{height:300px}.vinyl{width:190px;height:190px}.mandala{width:340px;height:340px}.banner .vtext{font-size:24px;top:170px;height:300px;left:50%;transform:translateX(-50%)}.banner .vsmall{font-size:10px}}
-
-/* Escritorio: solo redimensionado proporcional; móvil intacto. */
 @media(min-width:1024px){
  :root{--banner:170px}
  .banner .vtext{font-size:27px;top:150px;height:330px;width:42px;left:50%;transform:translateX(-50%)}
@@ -192,7 +189,6 @@ h2{text-align:center;margin:4px 0 3px;font-size:19px;letter-spacing:.18em;color:
 }
 @media(min-width:1440px){:root{--banner:210px}}
 @media(min-width:1800px){:root{--banner:300px}.catalog{grid-template-columns:repeat(4,minmax(0,1fr))}.queue{grid-template-columns:repeat(2,minmax(0,1fr))}.barwrap,.controls,.actions,.row2,.ads,.panel,section{width:min(1240px,calc(100% - 64px))}}
-/* Ojo fijo en el centro del disco */
 .stage>.eye-fixed{z-index:4}.eye-fixed{position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);z-index:4;pointer-events:none;filter:drop-shadow(0 0 7px rgba(255,35,45,.9))}
 .eye-fixed svg{width:100%;height:100%;display:block;overflow:visible}
 .eye-gaze{transform-origin:50px 50px;will-change:transform}
@@ -203,7 +199,6 @@ h2{text-align:center;margin:4px 0 3px;font-size:19px;letter-spacing:.18em;color:
 @media(prefers-reduced-motion:reduce){.eye-gaze,.eye-pupil,.eye-lid-top,.eye-lid-bottom{transition:none}}
 .support-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:14px auto 0}.support-grid .show-btn{margin:0;min-height:56px;padding:10px 12px;line-height:1.3;box-sizing:border-box}.support-grid .support-call{grid-column:1/-1;font-size:16px;background:linear-gradient(90deg,#7a0d1a,#2a040c)}.support-note{max-width:640px;margin:12px auto 0;text-align:center;font-size:13px;line-height:1.5;color:#f4d7b8}@media(max-width:520px){.support-grid{grid-template-columns:1fr}}</style>
 <style>
-/* Oleada4i calaveras: solo tarjeta Quedate y barra inferior aprobadas, radio intacta */
 .stay-card{margin:8px;border:1px solid #c9974f;border-radius:14px;padding:12px;background:linear-gradient(180deg,rgba(70,8,24,.92),rgba(18,3,10,.97));box-shadow:0 0 18px rgba(255,20,40,.28);text-align:left}
 .stay-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .stay-title{color:#ff5a7a;font-weight:900;letter-spacing:.06em;line-height:1.25;text-transform:uppercase;font-size:15px}
@@ -212,7 +207,6 @@ h2{text-align:center;margin:4px 0 3px;font-size:19px;letter-spacing:.18em;color:
 .stay-card .stay-sub{color:#f0c98f;font-size:12px}
 .skull-spend{margin-top:9px;width:100%;min-height:44px;border-radius:10px;border:1px solid #ffb36b;background:linear-gradient(180deg,#8f0f1d,#3a0712);color:#fff;font-weight:900;font-size:13px;cursor:pointer}
 .skull-spend:disabled{opacity:.45;cursor:not-allowed}
-/* Oleada5a: selector de canción al gastar 3 calaveras (orden Agrez 2026-12-23 13:49) */
 .skull-choose{margin-top:9px;text-align:left}
 .skull-choose p{margin:0 0 8px;font-size:13px;line-height:1.45}
 .skull-choose input{width:100%;box-sizing:border-box;min-height:44px;border-radius:10px;border:1px solid #ffb36b;background:#1a050a;color:#fff;padding:9px 11px;font-size:14px;margin-top:8px}
@@ -224,11 +218,6 @@ h2{text-align:center;margin:4px 0 3px;font-size:19px;letter-spacing:.18em;color:
 .skull-choose-send{margin-top:8px;width:100%;min-height:44px;border-radius:10px;border:1px solid #ffb36b;background:linear-gradient(180deg,#8f0f1d,#3a0712);color:#fff;font-weight:900;font-size:13px;cursor:pointer}
 .skull-choose-msg{margin-top:8px;font-size:13px;line-height:1.45}
 .bottom-bar{position:fixed;left:var(--banner,0px);right:var(--banner,0px);bottom:0;z-index:9990;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(12,1,6,.25),rgba(12,1,6,.97) 35%)}
-/* Oleada5g: emergentes por encima de todo (orden Agrez 2026-12-23
-   14:06 CST). Estas reglas van FUERA de .bottom-bar: dentro de su
-   llave nunca se aplicaban y Donar/Poner la tuya tapaban el perfil.
-   Perfil, TikTok, bienvenida, comentario, salida y aviso de cola
-   sobre barra (9990), contador Visitas (9998) y calaveras (9995). */
 #queueToast{z-index:10018!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 .user-sheet{z-index:10019!important}
 #ttCard{z-index:10020!important}
@@ -244,8 +233,6 @@ h2{text-align:center;margin:4px 0 3px;font-size:19px;letter-spacing:.18em;color:
 @media(prefers-reduced-motion:reduce){.bottom-bar button{animation:none}}
 body{padding-bottom:104px}
 #queueToast{bottom:104px}
-
-/* Oleada4n: recompensa calavera tipo Temu, suave, sin destellos */
 #skullRewardLayer{position:fixed;inset:0;z-index:9995;pointer-events:none;overflow:hidden}
 .skull-reward-badge{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;
  padding:8px 14px;border-radius:999px;border:1px solid #ffd34d;color:#fff;font-weight:900;font-size:20px;
@@ -257,23 +244,17 @@ body{padding-bottom:104px}
 .skull-pill.skull-pulse{animation:skullPillPulse 900ms ease-in-out 1}
 @keyframes skullPillPulse{0%{transform:scale(1)}35%{transform:scale(1.18);box-shadow:0 0 0 6px rgba(255,211,77,.35),0 0 26px rgba(255,150,20,.65)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.skull-pill.skull-pulse{animation:none}}
-
-/* Oleada4o: saldo de calaveras claro y siempre visible en la tarjeta Quédate */
 .stay-head{flex-wrap:wrap}
 .skull-pill{font-size:14px;padding:7px 12px}
-/* Oleada4z: pastilla de calaveras en dos renglones, sin salirse (orden Agrez 2026-12-23 13:48) */
 .skull-pill{white-space:normal;text-align:center;line-height:1.4;max-width:100%;flex:1 1 100%;border-radius:18px;box-sizing:border-box;overflow-wrap:break-word}
 .skull-balance{margin-top:8px;border:1px solid #ffd34d;border-radius:10px;padding:8px 10px;
  color:#ffd34d;font-weight:900;font-size:15px;background:rgba(0,0,0,.45);text-align:center}
-
-/* Oleada4p: calaveras moneda, costes y paquetes dentro de Quédate */
 .skull-shop{margin-top:10px;border-top:1px solid rgba(255,211,77,.35);padding-top:10px}
 .skull-shop-title{color:#ffd34d;font-weight:900;font-size:14px;text-align:center}
 .skull-costs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .skull-packs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
 .skull-costs button,.skull-packs button{border:1px solid #c9974f;border-radius:10px;background:rgba(35,4,12,.92);
  color:#fff;font-weight:900;font-size:12px;padding:9px 3px;cursor:pointer;min-height:52px}
-/* Oleada5i: top 3 y siguiente siempre cliqueables y opacos */
 .skull-costs button{opacity:1;cursor:pointer}
 .skull-costs button:disabled{opacity:1;cursor:pointer}
 .skull-packs b{display:block;font-size:16px;color:#ffd34d}
@@ -282,7 +263,7 @@ body{padding-bottom:104px}
 @media(min-width:700px){.bottom-bar{bottom:48px}.stay-card{width:min(1180px,calc(100% - 48px));margin-left:auto;margin-right:auto}body{padding-bottom:150px}#queueToast{bottom:150px}}
 </style>
 <script type="application/ld+json" id="agrez-radio-oficial-schema">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://agrezdraca.dpdns.org/#website","url":"https://agrezdraca.dpdns.org/","name":"Agrez Draca","inLanguage":["es-MX","en","pt"]},{"@type":"Organization","@id":"https://agrezdraca.dpdns.org/#organization","url":"https://agrezdraca.dpdns.org/","name":"Agrez Draca","logo":"https://agrezdraca.dpdns.org/og-radio-agrez-draca.jpg"},{"@type":"RadioStation","@id":"https://radio.agrezdraca.dpdns.org/#radio","url":"https://radio.agrezdraca.dpdns.org/","name":"Radio Agrez Draca","slogan":"Tu voz, tu vida, tu momento","broadcastDisplayName":"Radio Agrez Draca","inLanguage":["es-MX","en","pt"],"parentOrganization":{"@id":"https://agrezdraca.dpdns.org/#organization"},"publisher":{"@id":"https://agrezdraca.dpdns.org/#organization"}},{"@type":"BroadcastService","@id":"https://radio.agrezdraca.dpdns.org/#broadcast","url":"https://radio.agrezdraca.dpdns.org/","name":"Radio Agrez Draca","broadcastDisplayName":"Radio Agrez Draca","broadcaster":{"@id":"https://agrezdraca.dpdns.org/#organization"}}]}</script>
-<style id="oleada4q-css">
+<style id="4q-css">
 .catalog-box{max-height:min(58vh,540px);min-height:260px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:1px solid #c9974f;border-radius:12px;background:rgba(10,1,5,.92);box-shadow:inset 0 0 24px rgba(0,0,0,.75);scrollbar-width:thin;scrollbar-color:#c9974f #1a0207}
 .catalog-box::-webkit-scrollbar{width:9px}.catalog-box::-webkit-scrollbar-track{background:#1a0207}.catalog-box::-webkit-scrollbar-thumb{background:linear-gradient(#8f0f1d,#c9974f);border-radius:99px}
 .catalog-box .catalog{border:0;border-radius:0;overflow:visible}
@@ -303,7 +284,7 @@ body{padding-bottom:104px}
 .process{max-width:760px;margin:12px auto 0;text-align:left;color:#e9c9a8;font-size:13px;line-height:1.6}
 .show-note{max-width:760px;margin:10px auto 0;text-align:center;color:#cdb49a;font-size:12px;line-height:1.5}
 </style>
-<style id="oleada4r-user-css">
+<style id="4r-user-css">
 .user-btn{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:34px;height:26px;border:1px solid #c9974f;border-radius:5px;background:rgba(20,0,5,.72);color:#ffd9a0;z-index:6;display:grid;place-items:center;padding:0;cursor:pointer}
 .user-btn:focus-visible{outline:3px solid #ffd9a0;outline-offset:2px}
 .user-sheet{position:fixed;inset:0;z-index:60;background:rgba(5,0,3,.72);display:none;align-items:flex-end;justify-content:center}
@@ -318,8 +299,7 @@ body{padding-bottom:104px}
 .thanks-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:10px}
 .thanks-chips a,.thanks-chips span{display:inline-flex;gap:5px;align-items:center;border:1px solid rgba(201,151,79,.55);border-radius:999px;padding:5px 11px;color:#f4d7b8;text-decoration:none;font-size:12px;background:rgba(12,2,6,.85)}
 </style>
-<style id="oleada5r-video">.yt-hidden-note{cursor:pointer}</style><style id="oleada5m-perf">.mandala,.vinyl{will-change:transform}.stage{contain:layout paint}.show-card{content-visibility:auto;contain-intrinsic-size:auto 320px}</style><style id="oleada5v-css">
-/* Oleada5v reparaciones: nada se sale entre banners en celular. */
+<style id="5r-video">.yt-hidden-note{cursor:pointer}</style><style id="5m-perf">.mandala,.vinyl{will-change:transform}.stage{contain:layout paint}.show-card{content-visibility:auto;contain-intrinsic-size:auto 320px}</style><style id="5v-css">
 .showcase,.show-grid,.show-card,.merch-card,.merch-actions{box-sizing:border-box;min-width:0;max-width:100%}
 .show-grid{grid-template-columns:minmax(0,1fr)}
 @media(min-width:700px){.show-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.show-grid.merch-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -335,7 +315,7 @@ body{padding-bottom:104px}
 body{padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}
 @media(min-width:700px){body{padding-bottom:150px}}
 </style>
-<style id="oleada5w-merch-css">.merch-thumb{display:block;width:88px;height:50px;object-fit:cover;margin:0 auto 8px;border-radius:7px;border:1px solid #7a2b18;background:#20030a;max-width:100%}.merch-price{display:block;text-align:center;color:#ffd9a0;font-weight:900;font-size:15px;margin:6px auto 2px;max-width:100%;overflow-wrap:break-word}.merch-preview-img{display:block;width:min(320px,100%);height:auto;aspect-ratio:16/9;object-fit:cover;margin:0 auto 10px;border-radius:10px;border:1px solid #7a2b18;background:#20030a}.merch-preview-price{text-align:center;color:#ffd9a0;font-weight:900;font-size:17px;margin:4px auto 10px}#mineMsg img{display:block;width:88px;height:50px;object-fit:cover;margin:8px auto;border-radius:7px;border:1px solid #7a2b18}.tiktok-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}.tiktok-skip{position:absolute;top:6px;right:6px;z-index:3;min-height:40px;padding:8px 12px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,179,107,.7);color:#ffe9c9;font-weight:800;background:rgba(18,3,10,.88);font-family:inherit}</style></head>
+<style id="5w-merch-css">.merch-thumb{display:block;width:88px;height:50px;object-fit:cover;margin:0 auto 8px;border-radius:7px;border:1px solid #7a2b18;background:#20030a;max-width:100%}.merch-price{display:block;text-align:center;color:#ffd9a0;font-weight:900;font-size:15px;margin:6px auto 2px;max-width:100%;overflow-wrap:break-word}.merch-preview-img{display:block;width:min(320px,100%);height:auto;aspect-ratio:16/9;object-fit:cover;margin:0 auto 10px;border-radius:10px;border:1px solid #7a2b18;background:#20030a}.merch-preview-price{text-align:center;color:#ffd9a0;font-weight:900;font-size:17px;margin:4px auto 10px}#mineMsg img{display:block;width:88px;height:50px;object-fit:cover;margin:8px auto;border-radius:7px;border:1px solid #7a2b18}.tiktok-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}.tiktok-skip{position:absolute;top:6px;right:6px;z-index:3;min-height:40px;padding:8px 12px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,179,107,.7);color:#ffe9c9;font-weight:800;background:rgba(18,3,10,.88);font-family:inherit}</style></head>
 <body>
 <aside class="banner left" aria-hidden="true"><img src="assets/banner-izquierdo.webp" alt="" decoding="async"><div class="shade"></div><div class="vstack"><span class="vitem">AGREZ DRACA</span><span class="vitem sigilo">𝔄ᚨ𝔊ᚷ𝔄ᚨℜᚱ𝔈ᛖ𝔖ᛊ</span><span class="vitem">RUGE FUERTE</span><span class="vitem sigilo">𝔄ᚨ𝔊ᚷ𝔄ᚨℜᚱ𝔈ᛖ𝔖ᛊ</span><span class="vitem">AGREZ DRACA</span></div></aside>
 <aside class="banner right" aria-hidden="true"><img src="assets/banner-derecho.webp" alt="" decoding="async"><div class="shade"></div><div class="vstack"><span class="vitem">AGREZ DRACA</span><span class="vitem sigilo">𝔄ᚨ𝔊ᚷ𝔄ᚨℜᚱ𝔈ᛖ𝔖ᛊ</span><span class="vitem">RUGE FUERTE</span><span class="vitem sigilo">𝔄ᚨ𝔊ᚷ𝔄ᚨℜᚱ𝔈ᛖ𝔖ᛊ</span><span class="vitem">AGREZ DRACA</span></div></aside>
@@ -443,17 +423,17 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}
 <section class="showcase" id="abajo">
 <h2 data-i18n="pressTitle"></h2><p class="sub" data-i18n="pressSub"></p>
 <div class="show-grid"><article class="show-card">
-<img class="cover" loading="lazy" src="/og-radio-cuadrada.jpg" alt="Presskit Agrez Draca">
+<img class="cover" loading="lazy" src="./og-radio-cuadrada.jpg" alt="Presskit Agrez Draca">
 <h3>Angel Gabriel Aguirrez Andraca · Agrez Draca</h3>
 <a class="show-btn" data-i18n="pressView" href="https://radio.agrezdraca.dpdns.org/presskit"></a>
-<a class="show-btn alt" data-i18n="pressPdf" target="_blank" rel="noopener" href="/Angel%20Gabriel%20Aguirrez%20Andraca%20Presskit%2C%20CV%2C%20Portafolio.pdf"></a>
+<a class="show-btn alt" data-i18n="pressPdf" target="_blank" rel="noopener" href="./Angel%20Gabriel%20Aguirrez%20Andraca%20Presskit%2C%20CV%2C%20Portafolio.pdf"></a>
 </article></div>
 <h2 data-i18n="booksTitle"></h2><p class="sub" data-i18n="booksSub"></p>
 <div class="show-grid">
-<article class="show-card"><img class="cover" loading="lazy" src="/portada-arquitectura-del-gutural.webp" alt="Arquitectura del Gutural">
+<article class="show-card"><img class="cover" loading="lazy" src="./portada-arquitectura-del-gutural.webp" alt="Arquitectura del Gutural">
 <h3>Arquitectura del Gutural</h3><span class="show-price" data-price="book0"></span>
 <a class="show-btn" data-i18n="buyBook" href="https://radio.agrezdraca.dpdns.org/libros-agrez-draca"></a><a class="show-btn" target="_blank" rel="noopener" href="https://vt.tiktok.com/ZS9aupQ9LR2hE-JVfP7/">TikTok Shop</a><a class="show-btn alt" target="_blank" rel="noopener" href="https://www.facebook.com/marketplace/item/1893067048787699">Marketplace</a></article>
-<article class="show-card"><img class="cover" loading="lazy" src="/portada-premoniciones.webp" alt="Premoniciones de arte y voces fantásticas">
+<article class="show-card"><img class="cover" loading="lazy" src="./portada-premoniciones.webp" alt="Premoniciones de arte y voces fantásticas">
 <h3>Premoniciones de arte y voces fantásticas</h3><span class="show-price" data-price="book1"></span>
 <a class="show-btn" data-i18n="buyBook" href="https://radio.agrezdraca.dpdns.org/libros-agrez-draca"></a><a class="show-btn" target="_blank" rel="noopener" href="https://vt.tiktok.com/ZS9aupXXFbkhq-fzFEH/">TikTok Shop</a><a class="show-btn alt" target="_blank" rel="noopener" href="https://www.facebook.com/marketplace/item/1848433639641755">Marketplace</a></article>
 </div>
@@ -484,7 +464,7 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}
 <h2 id="userTitle">👤 Mi perfil</h2>
 <div id="userGuest">
 <p id="userBonusNote" style="border:1px solid #ffd34d;border-radius:10px;padding:9px 11px;color:#ffd34d;font-weight:800;font-size:13.5px;line-height:1.45;margin:4px 0 10px">💀 Bienvenida: 20 calaveras gratis. Crea tu usuario y califica un video para +30 y llegar a 50 calaveras en total.</p>
-<form id="userAuthForm" method="post" action="/api/user/auth" autocomplete="on">
+<form id="userAuthForm" method="post" action="./api/user/auth" autocomplete="on">
 <input id="userName" name="name" autocomplete="name" placeholder="Tu nombre">
 <input id="userEmail" name="username" type="email" autocomplete="username" inputmode="email" required placeholder="Correo">
 <input id="userPass" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Contraseña (8+)">
@@ -539,10 +519,10 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}
 "use strict";
 let CATALOG=[{"id":"ZeSfMcegfqE","title":"Antarabhūt Prakṛiti ESPAÑOL VOCAL COVER BY AGREZ DRACA INF4NT ANNIHILATOR","duration":388},{"id":"gS7_LCQfVmk","title":"THE TALE OF THE SPICE BEGINS INFANT ANNIHILATOR COVER","duration":542},{"id":"3LJRMTViTFo","title":"PARANATELLON EN ESPAÑOL INFANT ANNIHILATOR COVER BY AGREZ DRACA","duration":579},{"id":"NRPKVb8DmwM","title":"INFANT ANNIHILATOR PARANATELLON ESPAÑOL VERSION","duration":588},{"id":"CJ61mEwloUs","title":"CRUCIFILTH INFANT ANNIHILATOR EN ESPAÑOL COVER BY AGREZ DRACA","duration":299},{"id":"iqVZDArHiBk","title":"KUMARI KANDAMNED #metal #INFANTANNIHILATOR @Agrez_draca @InfantAnnihilator","duration":153},{"id":"dSS7qJp8n0M","title":"INFANT ANNIHILATOR -CHILDCHEWER- (DEVORA NIÑOS) BY AGREZ DRACA","duration":167},{"id":"UOzwM63dYh8","title":"INFANT ANNIHILATOR CHILDCHEWER EN ESPAÑOL BY AGREZ DRACA","duration":170},{"id":"BoK2N2bYmZw","title":"Childchewer En Español Infant Annihilator Vocal Cover by Agrez Draca #deathcore #infantannihilator","duration":123},{"id":"iDCdRDiDaVk","title":"INFANT ANNIHILATOR NILIS VISAPIN COVER  BY AGREZ DRACA","duration":489},{"id":"c6WWnocVklM","title":"INFANT ANNIHILATOR - A RAPE OF SIREN ESPAÑOL EL ULTRAJE DE LA SIRENA BY AGREZ DRACA","duration":276},{"id":"QWo011uyIak","title":"INFANT ANNIHILATOR - A RAPE OF SIRENS - VOCAL COVER BY AGREZ DRACA","duration":280},{"id":"OUbwvGdhOM4","title":"A Rape Of Sirens - Infant annihilator -  Agrez Draca - Cover","duration":280},{"id":"iHGl3cCp0FE","title":"INFANT ANNIHILATOR - PELT OF INOCENT FLESH - ESPAÑOL  COVER PIEL DE CARNE INOCENTE  BY AGREZ DRACA","duration":426},{"id":"Y9anAN-6d9Q","title":"BLASPHEMIAN  INFANT ANNIHILATOR ESPAÑOL COVER VERSION BY AGREZ DRACA","duration":437},{"id":"oZxGlOwXajE","title":"Eeshvarah and the Path to Dhat BadanINFANT ANNIHILATOR COVER by AGREZ DRACA","duration":413},{"id":"FtEWRM0xaUg","title":"THE KINGDOM SITTETH LONELY  BENEATH THINE HOLLOWED HEAVENS INFANT ANNIHILATOR ESPAÑOL BY AGREZ DRACA","duration":430},{"id":"QJNTSDfOmfs","title":"The Kingdom Sitteth Lonely Beneath Thine Hollowed Heavens - Infant Annihilator Cover by Agrez Draca","duration":419},{"id":"3lRGHPRRVEo","title":"INFANT ANNIHILATOR CUNTCRUSHER EN ESPAÑOL VOCAL COVER BY AGREZ DRACA","duration":312},{"id":"UvAx3bUbHpg","title":"CIRCUNSACIADO (INFANT ANNIHILATOR CUNTCRUSHER INTRUMENTAL ) ADAPTED SPANISH SONG BY AGREZ DRACA","duration":304},{"id":"-innmvprnnA","title":"Cuntcrusher - infant annihilator - Vocal Cover Playtrough - By Agrez Draca LYRICS ON VIDEO","duration":299},{"id":"2kdrI3IMHmQ","title":"SOIL THE STILLBORN INFANT ANNIHILATOR ESPAÑOL VOCAL COVER","duration":242},{"id":"TeX4ygcGFHg","title":"SOIL THE STILLBORN - INFANT ANNIHILATOR VOCAL COVER","duration":240},{"id":"WzFe6ITHOBM","title":"DECAPITATION FORNICATION  by Agrez Draca Vocal Playtrough","duration":216},{"id":"NbU_dshcL5g","title":"DECAPITATION FORNICATION ESPAÑOL COVER AGREZ DRACA","duration":210},{"id":"jlG-rcunHQM","title":"Plaguebearer - Infant Annihilator Vocal Cover By Agrez Draca","duration":306},{"id":"o_7HXmdWZ2Y","title":"Neutered in Utero - Infant Annihilator Vocal Cover by Agrez Draca","duration":285},{"id":"KeyphAbWOLc","title":"OV SACRAMENT -  INFANT ANNIHILATOR VOCAL COVER BY AGREZ DRACA","duration":201},{"id":"gTWeM4486fc","title":"UNHOLY GRAVEBIRH//INFANT ANNIHILATOR by Agrez Draca","duration":288},{"id":"6ognNOYa0iw","title":"SWINAECOLOGIST - Infant Annihilator by Agrez Draca","duration":217},{"id":"MAF9zWZY42g","title":"THY FAITH THY OBLIVION INFANT ANNIHILATOR EN ESPAÑOL   BY AGREZ DRACA","duration":213},{"id":"V8v05WIdeFI","title":"INFANT ANNIHILATOR ESPAÑOL LA BATALLA DE YALDABAOTH   COVER BY AGREZ  DRACA","duration":366},{"id":"pRpckkwJlSU","title":"TRES BASTARDOS  INFANT ANNIHILATOR  ESPAÑOL VERSION BY AGREZ DRACA","duration":261},{"id":"ruGpF7SYcqE","title":"MOTHERLESS MISCARRIAGE INFANT ANNIHILATOR ESPAÑOL COVER BY AGREZ DRACA","duration":122},{"id":"f8o88J3EVRg","title":"INFANT ANNIHILATOR  THE TALE O THE SPICE BEGINS  BY AGREZ DRACA","duration":543},{"id":"oL7Mo_uYkSA","title":"INFANT ANNIHILATOR VERSIÓN ESPAÑOL","duration":293},{"id":"eoX29pA3ZuA","title":"ANTICONCEPTUAL (INFANT ANNIHILATOR INTRUMENTAL) BY AGREZ DRACA","duration":167},{"id":"wp9AKBAaOaM","title":"ANIQUILACION EN FRENESI (INFANT ANNIHILATOR INTRUMENTAL) BY AGREZ DRACA","duration":184},{"id":"XM1S2FFnsD4","title":"DEMIURGO  BY AGREZ DRACA (TORN FROM THE WOMB INSTRUMENTAL INFANT ANNIHILATOR)","duration":249},{"id":"AM9TCZifsv8","title":"I. INFANT ANNIHILATOR COVER by Agrez Draca #vocals #metalcore #metal #infantannihilator #gutural#mex","duration":176},{"id":"oBydA4PP62Q","title":"INFANT ANNIHILATOR - I .INFANT ANNIHILATOR ESPAÑOL VOCAL COVER BY AGREZ DRACA","duration":175},{"id":"1vnfEVteJXs","title":"Delapitation Pornication Cover ( Infant Annihilator ) Agrez Draca.","duration":210},{"id":"g-LHxM-hi48","title":"20 COVERS DE INFANT ANNIHILATOR (ADAPTADOS/TRADUCIDOS) by Agrez Draca","duration":6327},{"id":"hffEGkMRTds","title":"COMO HACER TUNEL THROAT CANTA COMO DICKIE ALLEN DE INFANT ANNIHILATOR","duration":361},{"id":"R56JBwLbgwg","title":"VOCALS ONLY GUTURAL SESSION-Infant Annihilator - Eeshvarah and the Path to Dhat","duration":402},{"id":"vAbdGpwcgWc","title":"ALA SALVAME  SALVAMENTO VOCAL AGREZ DRACA","duration":183},{"id":"3Ej4Vc0_Stc","title":"LECTER SALVAMENTO COVER BY AGREZ DRACA","duration":183},{"id":"YRJ0LYSoZrQ","title":"A MI ME VALE V   // SALVAMENTO BY AGREZ  DRACA","duration":144},{"id":"cqByugjZyQs","title":"PICK UP /// SALVAMENTO  BY AGREZ  DRACA","duration":142},{"id":"T0Dap_kaN_E","title":"ME ANDO YENDO POR LA BANQUETA // SALVAMENTO BY AGREZ  DRACA","duration":121},{"id":"hfGzCCqLiWQ","title":"DESDE EL BARRIO  SALVAMENTO BY AGREZ  DRACA","duration":151},{"id":"HfnPP7AOjJ0","title":"VICENTE FOX  // SALVAMENTO COVER BY AGREZ  DRACA","duration":183},{"id":"2on8B8T3HOQ","title":"INDEPENDIENTE  // SALVAMENTO COVER BY AGREZ  DRACA","duration":142},{"id":"rl7WyrHcX5Q","title":"CARLOS TREJO//SALVAMENTO COVER AGREZ  DRACA","duration":133},{"id":"Jrmhn-aLvVE","title":"ORIGAMI // SALVAMENTO COVER AGREZ  DRACA","duration":174},{"id":"f_hD5Fta8pA","title":"SOBREDOSIS // SALVAMENTO AGREZ  DRACA","duration":176},{"id":"89Fkzi8AAEY","title":"EL PATRON // SALVAMENTO COVER BY AGREZ  DRACA","duration":156},{"id":"Y6fOl9w7XMg","title":"VERGOLINI // SALVAMENTO AGREZ  DRACA","duration":114},{"id":"ouCxeL1QHS8","title":"EL MAS MERO MERO // SALVAMENTO COVER AGREZ  DRACA","duration":145},{"id":"OuutL_nJu_I","title":"SOFT  MOTIONLESS IN WHITE Agrez Draca","duration":212},{"id":"LU9GZzo_5JE","title":"KNIVES AND PENS  BLACK VEIL BRIDES Agrez Draca","duration":238},{"id":"UXSuPg0PSs4","title":"IMMACULATE MISCONCEPTION  MOTIONLESS IN WHITE BY Agrez Draca","duration":229},{"id":"LOd1-g8UAWw","title":"ABIGAIL MOTIONLESS IN WHITE BY Agrez Draca","duration":173},{"id":"n_5V3lCNnD8","title":"CIRCLE // SLIPKNOT VOCAL COVER by Agrez Draca","duration":265},{"id":"09QxwWSfrAA","title":"Smells like teen spirit // Nirvana Vocal Cover by Agrez Draca","duration":276},{"id":"ZpyX-raN41c","title":"BOHEMIAN RAPSOBREE QUEEN VOCAL MEME COVER by Agrez Draca","duration":357},{"id":"nXtpnQEJ01E","title":"BEFORE I FORGET SLIPKNOT  by Agrez Draca","duration":228},{"id":"cbEHCOn4S5Y","title":"Reincarnate // Motionless In White //  by Agrez Draca","duration":222},{"id":"mA5hZyFZ6c8","title":"Salvamento - Sacate el fon  Cover by Agrez Draca","duration":194},{"id":"E4k3pUDztsk","title":"HOOLIGAN - SALVAMENTO by Agrez Draca","duration":126},{"id":"SFzwa5tT7WA","title":"XIX DE SLIPKNOT  by Agrez Draca","duration":191},{"id":"i2LOqS-Wnh0","title":"DUALITY DE SLIPKNOT  by Agrez Draca","duration":217},{"id":"TnjWGGnTSTg","title":"VERMILLION DE SLIPKNOT  by Agrez Draca","duration":257},{"id":"3tgbCgOtoUE","title":"AMERICA - MOTIONLESS IN WHITE COVER by Agrez Draca","duration":301},{"id":"LFxBL5mIKRY","title":"The devil in i slipknot cover by Agrez Draca","duration":315},{"id":"xRHFDQJr7zA","title":"SIC SLIPKNOT  by Agrez Draca","duration":201},{"id":"acVuIgQ3hjc","title":"TO THE HELLFIRE LORNA SHORE ONE TAKE VOCAL COVER","duration":366},{"id":"qQYdXLIfONE","title":"AOV Slipknot Cover by Agrez Draca","duration":333},{"id":"AGW6xUAY_8Q","title":"GEHENNA SLIPKNOT  by Agrez Draca","duration":387},{"id":"WbINwYvIES4","title":"PSYCHOSOCIAL SLIPKNOT  by Agrez Draca","duration":298},{"id":"nHotXGRBWhA","title":"slipknot The Burden by Agrez Draca #metal#metalcore #slipknot #slipknotcover #burden #cover#vocals","duration":325},{"id":"0wWllRv-CzM","title":"Holy War - Thy Art Is Murder - Vocal Cover by Agrez Draca","duration":239},{"id":"9jaat5ZK3EQ","title":"Reign Of Darkness - Thy Art Is Murder vocal Cover by Agrez Draca","duration":205},{"id":"KAob__PqEow","title":"Snuff- Slipknot - Agrez Draca","duration":276},{"id":"5E85pEMdSOc","title":"KILLPOP - SLIPKNOT - Agrez Draca","duration":226},{"id":"TMsROJkWbSA","title":"THE BURDEN - SLIPKNOT [COVER DEATH METAL]","duration":318},{"id":"A_dHxi8zcvU","title":"Slipknot -  Gehenna [VOCAL COVER]","duration":351},{"id":"LDrn6n-kt0I","title":"COMO HACER GUTURALES EN ESPAÑOL TUTORIAL MEXICANO BY AGREZ DRACA","duration":267},{"id":"cZEZ_Ua13iA","title":"COMO HACER GUTURALES SIN MORIR EN EL INTENTO BY AGREZ DRACA","duration":367},{"id":"ZKf7dYKicuc","title":"LA FALSA MEDIDA DEL ARTE COVER BY AGREZ DRACA","duration":646},{"id":"6tRUq0vxi6U","title":"ASUNTO PENDIENTE  COVER BY AGREZ DRACA","duration":125},{"id":"kqBgzw6AodM","title":"LOS HOMBRES NO LLORAN CAPELINE VICARIO  COVER BY AGREZ DRACA","duration":139},{"id":"S3nnFTHAyoM","title":"JEFF THE KILLER  COVER BY AGREZ DRACA","duration":145},{"id":"6VfST5DV0yw","title":"VITILIGO  DANI FLOW  COVER BY AGREZ DRACA","duration":332},{"id":"G2jrgjYk4cA","title":"ABRE LAS PATOTAS DANI FLOW  COVER BY AGREZ DRACA","duration":168},{"id":"zvHtjduJBHM","title":"ONDEADOOCAPELINE VICARIO AGREZ DRACA COVER BY AGREZ DRACA","duration":133},{"id":"siMPKmMHz5w","title":"ESTOY CANSADO CAPELINE VICARIO VOCAL COVER BY AGREZ DRACA","duration":150},{"id":"W8o5_G5gQ9M","title":"MARTILLAZO CHAMPAGNE DANI FLOW COVER AGREZ DRACA","duration":159},{"id":"8yM5mSGVoUE","title":"RAGGETON CHAMPAGNE DE DANI FLOW VOCAL COVER BY AGREZ DRACA","duration":160},{"id":"gN_HxeQX3z0","title":"BURBUJA SUCIA CAPELINE VICARIO VOCAL COVER BY AGREZ DRACA","duration":154},{"id":"N--iSVEXrjw","title":"dr doctor  DANI FLOW VOCAL COVER #VIRAL AGREZ  DRACA","duration":164},{"id":"ZY2LJaq3K2Q","title":"LAS QUE  NO TIENEN PAPA DANI FLOW COVER BY AGREZ DRACA","duration":201},{"id":"exh2DhHT7vM","title":"CHICA GAMER CAPELINE COVER BY AGREZ  DRACA","duration":129},{"id":"0LGXcLIGTv4","title":"MENTAL KCHU COVER BY AGREZ  DRACA","duration":143},{"id":"DixKr3FQxz4","title":"CREEPER VS ZOMBIE // ZARCOT RAP COVER BY AGREZ  DRACA","duration":226},{"id":"Vg8yHhphMAE","title":"FUFCK THAT SHIT // KECHU & NICHE VOCAL COVER BY  AGREZ  DRACA","duration":153},{"id":"ghb4iWZvhBY","title":"AERIALS // SYSTEM OF A DOWN VOCAL COVER by Agrez Draca","duration":245},{"id":"qy36rxhbB3Q","title":"THE FINAL EPISODE // Asking Alexandria // Vocal Cover by Agrez Draca","duration":270},{"id":"_dDhBopVtFc","title":"TOXICITY // SYSTEM OF A DOWN  VOCAL COVER by Agrez Draca","duration":224},{"id":"kMV5mOsBKpI","title":"AYAHUASCA KECHU & NICHE COVER by Agrez Draca","duration":167},{"id":"O_pX2jj7Nvk","title":"Overpass Enterprise Earth Vocal Cover by Agrez Draca","duration":468},{"id":"XpbrAKCPgWc","title":"Lake Shore Drive Ghostemane Cover by Agrez Draca","duration":187},{"id":"8Jm7VGTQjeA","title":"Fothcrah - Hungry Lights Español Cover by Agrez Draca","duration":301},{"id":"-SXnc2U726I","title":"to the hellfire  by Agrez Draca","duration":368},{"id":"t5V0BnfbU_c","title":"Ghostemane - Plagues Vocal Cover Agrez Draca","duration":201},{"id":"v7GWKUyhzvk","title":"Infernal Suffering Enterprise Earth Vocal Cover by Agrez Draca","duration":244},{"id":"ZrnYhyRma5k","title":"Infernal Suffering Enterprise Earth Vocal Cover by Agrez Draca","duration":244},{"id":"H_4f9Z3r1vc","title":"We Are Inmortal de Enterprise Earth Vocal Cover by Agrez Draca #reels #metal #deathcore #gutural","duration":300},{"id":"oPHr2LKZEMs","title":"LUCIFEROUS ENTERPRISE EARTH ESPAÑOL VOCAL COVER BY AGREZ DRACA","duration":282},{"id":"zNCu6o4vgqM","title":"HE EXIST by Agrez Draca COVER ESPAÑOL","duration":199},{"id":"J0Y-gZAgyhM","title":"PRAY FOR PLAGUES BRING ME THE HORIZON COVER","duration":257},{"id":"YPIdLB3Uf7g","title":"Ashamed to be human - Enterprise earth vocal cover by Agrez draca","duration":170},{"id":"jh0rdATx6m4","title":"There Is No Tomorrow - Enterprise Earth Vocal Cover by Agrez Draca","duration":232},{"id":"ivx8wBjFpQA","title":"The End Is Near - Mire Lore -  Vocal Cover","duration":161},{"id":"lkHuwqBC_lg","title":"REANIMATE // DESINTEGRATE - VOCAL COVER (ENTERPRISE EARTH) BY AGREZ DRACA","duration":365},{"id":"sp7_PoWIOH0","title":"Sleep Is for the Dead - (Enterprise Earth) - vocal cover by Agrez Draca","duration":214},{"id":"DsSaDW_hsa0","title":"ARCADIA LIBRE ILUMINACIÓN  VOCAL COVER BY AGREZ DRACA (PLAYTROUGHT)","duration":202},{"id":"0AXpikP9GNo","title":"BIOS HD - Arcadia libre VOCAL COVER PLAYTROUGHT By Agrez Draca","duration":167},{"id":"IUMTVGh8B8k","title":"Rag'nBone Man - Human Vocal Cover by Agrez Draca (Alex terrible versión)","duration":188},{"id":"S6G2xJ0vA5M","title":"BEHOLD MALEVOLENCE - ENTERPRISE EARTH - VOCAL COVER BY AGREZ DRACA","duration":247},{"id":"D3Z_OlG_yEg","title":"THE FAILSAFE FALLACY - ENTERPRISE EARTH COVER BY AGREZ DRACA","duration":286},{"id":"K_5EK4LwQbA","title":"SCARS OF MY PAST- ENTERPRISE EARTH COVER","duration":352},{"id":"1YZv8kt0RfE","title":"SHUSH  dollar signs lies - Cover Demo Agrez Draca","duration":41},{"id":"G3neoL3GF60","title":"SHUSH   DEMON WALKING IN DISGUISE COVER BY AGREZ DRACA","duration":59},{"id":"1SJtOOuWI3Q","title":"SHUSH - EXTERMINATED THE LIBERATED (Vocal Cover By Agrez Draca)","duration":171},{"id":"ptZH6l5Knh8","title":"the singularity ghostemane    Agrez Draca   Cover","duration":137},{"id":"SFVUE1DmV1w","title":"Necropocalypse   Infant anihilator -  Agrez Draca - (Demo) Cover","duration":260},{"id":"8UoId_2-Yus","title":"Dirty Stitches - Shush - Agrez Draca Cover","duration":154},{"id":"PRu-_BituLQ","title":"Pain - Boy Harsher - Agrez Draca - Metal Vocal Cover","duration":443},{"id":"W9VhyM-5e2Q","title":"SHUSH - DIRTY STITCHES - Agrez Draca Cover (Demo)","duration":73},{"id":"o_nC_bLrzvM","title":"THE RUMBLING   SHINGEKI NO KYOJIN - THE FINAL SEASON - DEATHCORE COVER- AGREZ DRACA.","duration":90},{"id":"2lJs1hZkhU4","title":"JEFF THE KILLER - DEATHCORE RAP (Cover #ZarcotGame)","duration":174},{"id":"OReahj-lizA","title":"Dame mas Gasolina - Daddy Yankee AMV -  DeathCore Cover - Agrez Draca","duration":71},{"id":"6DtciCcy_fg","title":"To The Hellfire  - Vocal Cover - Agrez Draca #LornaShore #ToTheHellfire #Deathcore #Metal #BlessYou","duration":369},{"id":"7AGciET7Y18","title":"Las Personas - Quiero mi galleta - Cover - Agrez Draca.","duration":166},{"id":"bUlxOq5doMY","title":"ORO NEGRO- Arcadia Libre - Agrez Draca Vocal Cover","duration":171},{"id":"TzjNrU__Ns0","title":"Fothcrah - Hungry Lights - Cover Español Agrez & Ly jiji","duration":310},{"id":"J8J8uvqcSak","title":"Arraigo -  Zamba Para Los Huerfanos Vocal cagado cover","duration":184},{"id":"HFnLggPpS14","title":"Poppy - Fill the crown - Vocal Cover - Soundash & Agrez","duration":223},{"id":"Zy0dXI0VQjw","title":"ARCADIA LIBRE - EL CREDO DE DARWIN (COVER)","duration":268},{"id":"GgrVM8r3Zhg","title":"Arcadia Libre - Malicia Dub Remix - Vocal Cover - Agrez & Salvador","duration":174},{"id":"sG4tpevjX58","title":"Andromeda Ghostemane Cover","duration":115},{"id":"zTqyoPR0ZFY","title":"HE EXIS- ENTERPRISE EARTH Cover Metal Español ESPECIAL 100 suscriptores","duration":199},{"id":"XvYIPOUppAQ","title":"SCYTHE GANG 666 - AK47 COVER","duration":140},{"id":"gQZHiPBdJPM","title":"EE - 'He Exists' (One Take Vocal Metal Play Through) + Lyrics In Description","duration":199},{"id":"d0SrouJwsz4","title":"SAVE MY SOUL - Big Bad Voodoo Daddy - Vocal Cover","duration":265},{"id":"qEbs-c-HSsY","title":"ANDROMEDA- Ghostemane  (Vocal Cover)","duration":126},{"id":"w63rxeomXX8","title":"Mercury - Ghostemane Metal Cover [[Español]]","duration":126},{"id":"sFBczPzKmxg","title":"Tu nombre y el mío - Arraigo (cover)","duration":164},{"id":"DZq3ESwgWp4","title":"GHOSTEMANE  DROWN   METAL VOCAL COVER","duration":109},{"id":"cW_2C7QahZs","title":"#metal #deathcore #metalhead #trap #vocal #vocal #rap #gutural #rock #parati #deathmetal #blackmetal","duration":165},{"id":"1j08vOnIQy0","title":"el final de tu secta #metal #deathcore #deathmetal #vocals","duration":104},{"id":"gFckiyQHsD0","title":"condena asco46661 cover #metal #vocals #trap","duration":112},{"id":"ZHR7WO0YdbA","title":"Asco46661 - XBLANCOXNEGROX cover #metal #vocals","duration":176},{"id":"eYArYQMWt9M","title":"John dee ghostemane #metal #vocals #gutural #blackmetal #trap #ghostemane","duration":166},{"id":"Z3DLTTl56wY","title":"TO THE HELLFIRE BREAKDOWN #metal #vocals #deathcore #lornashore #metalhead #deathmetal #gutural","duration":57},{"id":"wjF1TTt1Rss","title":"Tempestad by Agrez Draca #metal #deathcore #vocals #blackmetal","duration":160},{"id":"Fw-achJ5fUw","title":"Infernal Suffering Enterprise Earth Vocal Cover by Agrez Draca #metal #vocals #deathcore #metalcore","duration":180},{"id":"ogbfhToetkk","title":"Impío by Agrez Draca #metal #deathcore #deathmetal #vocals #blackmetal #metalhead #vocal#music #rock","duration":112},{"id":"Zg2sz-ryEiw","title":"Inhumano - Agrez Draca #metal #deathcore #vocals #metalhead #metalcore","duration":136},{"id":"Gk8qDx1uzxI","title":"gutural demonstration #metal #deathcore #deathmetal #metalhead","duration":50},{"id":"RRIh1j7mMJU","title":"NECROMANTE BY AGREZ DRACA #metal #deathcore #vocals #blackmetal #deathmetal #metalhead #metalcore","duration":165},{"id":"hajmWf_UXK4","title":"We Are Inmortal Enterprise Earth Vocal Cover by Agrez Draca #metal #deathcore #vocals #deathmetal","duration":61},{"id":"H4NlDwYoUDc","title":"EXPIACIÓN BY Agrez Draca #metal #vocals #deathcore #deathmetal","duration":169},{"id":"cWRFVWQHPpw","title":"GUARDIAN BY AGREZ DRACA #metal #deathcore #vocals","duration":180},{"id":"JoJwE_Q0GzY","title":"HE EXIST ESPAÑOL VOCAL COVER BY AGREZ DRACA #metal #deathcore #deathmetal #vocals #blackmetal #metaL","duration":180},{"id":"5LM6JuCDU7M","title":"DEMIURGO DIOS FALSO BY AGREZ DRACA #musica #metal #rock #seguimi","duration":164},{"id":"mn_0XuLYBLo","title":"PUTREFACTO BY AGREZ DRACA #metal #deathcore #deathmetal","duration":172},{"id":"AUmhLV2zfq8","title":"Ashamed To Be Human - Enterprise Earth Vocal Cover by Agrez Draca","duration":170},{"id":"33T1Z9vvTAo","title":"Inquisidor - ASCO46661 - Vocal Cover by Agrez Draca","duration":90},{"id":"JZI7OuM5GlA","title":"Cover Gutural De La Canción; (The End Is Near - Mire Lore ) #metal #music #cover #rock #metalcore","duration":60},{"id":"6jcM2XFYN7s","title":"Tarde de práctica vocal!! #metal #cover #music #song","duration":19},{"id":"oWIOkTtTChc","title":"BISUTERIA ANSESTRAL  BY AGREZ DRACA","duration":183},{"id":"atCVkfmvGRg","title":"PRISION DE HUESOS  BY AGREZ DRACA CANCION ORIGINAL","duration":156},{"id":"56wd9xSvZA8","title":"MI PIEL PUTREFACTA ESPAÑOL  BY AGREZ DRACA (CANCION PROPIA ORIGINAL)","duration":165},{"id":"bBKOn8mynXc","title":"FETUS ABERNUS BY AGREZ DRACA","duration":249},{"id":"y86kyxW8SHI","title":"VOLUNTAD  BY AGREZ DRACA","duration":360},{"id":"GFIXQUL7v9k","title":"IM HAPPY FARAON LOVE SHAYDI VOCAL COVR BY AGREZ DRACA","duration":143},{"id":"ArYjk0Hxh7I","title":"SUGAR MOMMY  CAPELINE BY AGREZ  DRACA","duration":120},{"id":"ttOam0OFMWo","title":"CABEZA DE PUERCO  BY AGREZ  DRACA","duration":157},{"id":"KhUaY_1UMBE","title":"EMO BELLAKEO CAPELINE  BY AGREZ  DRACA","duration":135},{"id":"Sn7TvtSf3Ts","title":"AURON LEONARDO DICAPRIO BY AGREZ  DRACA","duration":206},{"id":"ubN0_BZT1Fs","title":"KECHU GUERRA ESPIRITUAL AGREZ  DRACA","duration":155},{"id":"UQHp808UpCc","title":"SOLITARIO ENTREVISTA AGREZ  DRACA","duration":586},{"id":"zvtRSNvGFbQ","title":"PERFECT WEAPON AGREZ  DRACA","duration":261},{"id":"lfAZisiYoro","title":"THE LEGACY AGREZ  DRACA","duration":301},{"id":"lf2YLHCH_dk","title":"MY NAME IS MURDERED AGREZ  DRACA","duration":198},{"id":"r8lnU0VWwDM","title":"CRUDO AGREZ  DRACA","duration":197},{"id":"uuiT5cxrouU","title":"STEVE VS HEROBRINE AGREZ  DRACA","duration":146},{"id":"CtjhVdp3GA4","title":"BASADO AGREZ  DRACA","duration":159},{"id":"G3xBwW4ylws","title":"GANGNAM STYLE AGREZ  DRACA","duration":246},{"id":"3cD4gcfUsNU","title":"GHOSTEMANE VENOM  BY  AGREZ  DRACA","duration":123},{"id":"DMSL_gt_YJk","title":"BROKEN BONES BY  AGREZ  DRACA","duration":198},{"id":"mEm-ePpaz1o","title":"A LITTLE PIECE OF HEAVEN Agrez Draca","duration":467},{"id":"v-KvnHxpb4Q","title":"MURMAIDER DETHLOCK Agrez Draca","duration":204},{"id":"HqFlMMvUkMY","title":"Atroz Agrez Draca","duration":155},{"id":"M82gNUSjrvw","title":"EXPIACIÓN  Agrez Draca","duration":169},{"id":"53jXUQtqtA8","title":"OVERPASS // Enterprise Earth Agrez Draca","duration":464},{"id":"19l4Gp_bg2Y","title":"NOW YOUVE GOT SOMETHING TO DIE FOR //  BY Agrez Draca","duration":226},{"id":"u1HKyEbzObc","title":"YOUR BETRAYAL // BULLET FOR MY VALENTINE // BY Agrez Draca","duration":293},{"id":"GHS8bf6Mxv4","title":"POLARIS // GHOSTEMANE // BY Agrez Draca","duration":136},{"id":"yC4Fsegay24","title":"KING FOR A DAY // PIERCE THE EVIL // BY Agrez Draca","duration":236},{"id":"vURiNlmaZV4","title":"CUSTODIOS MALDITOS  by Agrez Draca","duration":180},{"id":"GK7KxV0uRsc","title":"CAUSA Y EFECTO by Agrez Draca","duration":282},{"id":"ljoR2JCtU4M","title":"WAKING THE DEMON // BULLET FOR MY VALENTINE by Agrez Draca","duration":248},{"id":"OY79Bxwl8xs","title":"NECROMANTE  by Agrez Draca","duration":168},{"id":"nYfbNoKxhqs","title":"Daddy Yankee Dame más gasolina  by Agrez Draca","duration":124},{"id":"Q61Tbc3GFZ4","title":"Ghostemane Squeeze by Agrez Draca","duration":103},{"id":"V4ny6uPJsqA","title":"Toxic  - A static lullaby by Agrez Draca","duration":202},{"id":"KzbcaSMpv1w","title":"Eyeless by Agrez Draca","duration":239},{"id":"MdQzfwUBdY8","title":"wait and bleed by Agrez Draca","duration":153},{"id":"K_riSZU0caQ","title":"AOV by Agrez Draca","duration":337},{"id":"uUfIPVu48Xg","title":"carniceria  by Agrez Draca","duration":220},{"id":"GRqBuWEP_I0","title":"luciferous nterprise Earth by Agrez Draca","duration":335},{"id":"vzWzGNfjsFU","title":"Scars of my past  nterprise Earth by Agrez Draca","duration":340},{"id":"Xjg98lx7JPM","title":"Nightffallen Enterprise Earth by Agrez Draca","duration":171},{"id":"Zx1yYXc8HQo","title":"We are inmortal  by Agrez Draca","duration":286},{"id":"QF_6T5WGILk","title":"We Are inmortal by Agrez Draca","duration":291},{"id":"yYhW3O4aWNI","title":"Carnicería BY Agrez Draca","duration":220},{"id":"_pAt-bZ8ac0","title":"Guardián - Agrez Draca","duration":185},{"id":"Si2J5TCuxng","title":"demiurgo falso dios by Agrez Draca","duration":215},{"id":"woLbqsKKaZE","title":"DECADENCIA by Agrez Draca","duration":199},{"id":"I1XK4FAzjoo","title":"CARNICERÍA - Agrez Draca","duration":220},{"id":"AOzkq4d4ozQ","title":"There is no Tomorrow Enterprise Earth acoustic versión by Agrez Draca","duration":244},{"id":"Fv7z9vj1IYw","title":"Agrez Draca - Biceral Spatiotemporal Fluctuation.","duration":156},{"id":"XYRHC9U_niY","title":"[Agrez Draca] \"Es Raro Soportar\" (trap type beat FREE)","duration":135},{"id":"Zg_uOt8dLVA","title":"Agrez Draca  -  INSOMNIO - Dark Hard Trap Beat (Prod . Davisbeats)","duration":154},{"id":"MgqqhJtsEiE","title":"Devastation  - Dark Hard Trap Beats 2021 -  Agrez Draca - Original","duration":163},{"id":"35qBbUVkGqc","title":"Divinidad Mortal  -  Agrez Draca  - BEAT By (Prod. Blunt Christ).","duration":172},{"id":"8IOQH9zWVtw","title":"CajetaRap  -  Agrez Draca  - Flow Dark (Pista de uso libre) #celaya","duration":198},{"id":"Pyuuh-_kZnQ","title":"Destripando La Historia - Odín -  Hermanos Agrez","duration":192},{"id":"BLYzuTRQ4ow","title":"En el rio - Arcadia Libre - Agrez Draca","duration":286},{"id":"pfjfTQ6racg","title":"Hungry Lights - Fothcrah","duration":274}];
 const RESTRICTED_IDS=new Set(["Vg8yHhphMAE"]);const TUTORIAL_IDS=new Set(["hffEGkMRTds","LDrn6n-kt0I","cZEZ_Ua13iA"]);let RADIO_CATALOG=CATALOG.filter(v=>!TUTORIAL_IDS.has(v.id));let ROTATION=RADIO_CATALOG.filter(v=>!RESTRICTED_IDS.has(v.id));
-// Aspecto verificado localmente en los 3 frames originales hq de cada video:
-// vertical/pillarbox = barras negras laterales en al menos 2 de 3 frames.
-// El contenedor 9:16 elimina esas barras sin escalar ni deformar el iframe
-// y sin tapar controles. Sin evidencia, fallback horizontal 16:9.
+
+
+
+
 let VERTICAL_IDS=new Set(["-SXnc2U726I", "09QxwWSfrAA", "0AXpikP9GNo", "0wWllRv-CzM", "19l4Gp_bg2Y", "1j08vOnIQy0", "1vnfEVteJXs", "2lJs1hZkhU4", "3Ej4Vc0_Stc", "3cD4gcfUsNU", "53jXUQtqtA8", "5LM6JuCDU7M", "6ognNOYa0iw", "8Jm7VGTQjeA", "AGW6xUAY_8Q", "BLYzuTRQ4ow", "CtjhVdp3GA4", "DMSL_gt_YJk", "DZq3ESwgWp4", "DixKr3FQxz4", "E4k3pUDztsk", "Fw-achJ5fUw", "G3xBwW4ylws", "GHS8bf6Mxv4", "GK7KxV0uRsc", "GRqBuWEP_I0", "H_4f9Z3r1vc", "HqFlMMvUkMY", "I1XK4FAzjoo", "J8J8uvqcSak", "KAob__PqEow", "K_riSZU0caQ", "KzbcaSMpv1w", "LOd1-g8UAWw", "M82gNUSjrvw", "MdQzfwUBdY8", "O_pX2jj7Nvk", "OuutL_nJu_I", "PRu-_BituLQ", "Q61Tbc3GFZ4", "RRIh1j7mMJU", "SFzwa5tT7WA", "Si2J5TCuxng", "TnjWGGnTSTg", "TzjNrU__Ns0", "UOzwM63dYh8", "UXSuPg0PSs4", "V4ny6uPJsqA", "Vg8yHhphMAE", "WbINwYvIES4", "WzFe6ITHOBM", "Xjg98lx7JPM", "XpbrAKCPgWc", "Z3DLTTl56wY", "ZHR7WO0YdbA", "Zg2sz-ryEiw", "ZpyX-raN41c", "ZrnYhyRma5k", "Zx1yYXc8HQo", "Zy0dXI0VQjw", "_dDhBopVtFc", "_pAt-bZ8ac0", "acVuIgQ3hjc", "bUlxOq5doMY", "cWRFVWQHPpw", "cW_2C7QahZs", "cbEHCOn4S5Y", "d0SrouJwsz4", "eYArYQMWt9M", "f_hD5Fta8pA", "gFckiyQHsD0", "ghb4iWZvhBY", "hajmWf_UXK4", "i2LOqS-Wnh0", "kMV5mOsBKpI", "lf2YLHCH_dk", "ljoR2JCtU4M", "mA5hZyFZ6c8", "mEm-ePpaz1o", "nXtpnQEJ01E", "oL7Mo_uYkSA", "ogbfhToetkk", "pfjfTQ6racg", "qQYdXLIfONE", "qy36rxhbB3Q", "t5V0BnfbU_c", "u1HKyEbzObc", "uUfIPVu48Xg", "uuiT5cxrouU", "v-KvnHxpb4Q", "v7GWKUyhzvk", "vzWzGNfjsFU", "w63rxeomXX8", "wjF1TTt1Rss", "woLbqsKKaZE", "xRHFDQJr7zA", "yC4Fsegay24", "yYhW3O4aWNI", "zNCu6o4vgqM", "zTqyoPR0ZFY"]);
 const aspectCache=new Map();
 function applyAspect(id,vertical){const w=document.getElementById("ytWindow");if(!w)return;w.classList.toggle("is-vertical",!!vertical);w.dataset.aspect=vertical?"9:16":"16:9";w.dataset.videoId=id||""}
@@ -550,7 +530,7 @@ function detectAspect(id){
  if(!id){applyAspect(id,false);return}
  if(VERTICAL_IDS.has(id)){aspectCache.set(id,true);applyAspect(id,true);return}
  if(aspectCache.has(id)){applyAspect(id,aspectCache.get(id));return}
- applyAspect(id,false); // fallback horizontal mientras se verifica un externo
+ applyAspect(id,false); 
  try{
   const img=new Image();img.crossOrigin="anonymous";
   img.onload=()=>{try{
@@ -596,20 +576,14 @@ const PRICES={mx:{cur:"MXN",plans:[100,200,400,700],adv:10,skip:50},latam:{cur:"
 let lang=detectLang();
 const IS_TIKTOK_WEBVIEW=/musical_ly|BytedanceWebview|TikTok/i.test(navigator.userAgent||"");
 let player=null,ready=false,firstGestureDone=false,intentionalPause=false,mutedSync=false,soundFallbackTimer=null,userStarted=false,userPaused=false,pausedDisplay=null,actualPlayingId=null,manualIndex=null,mineCount=0,localRequests=[],localOverride=null,lastPlayingId=null,queueToastTimer=null,localLagMs=0,localPausedAtMs=null,lastFutureGuardAt=0,barScrubbing=false,barPointerActive=false,seekPreviewTarget=null,seekCommitTimer=null;
-let clockOffsetMs=0,lastSyncSeekAt=0,syncSeekCount=0;const perf={scriptStart:performance.now(),playerReadyAt:null,firstPlayAt:null};try{performance.mark("agrez-radio-script")}catch(e){}try{if(window.YT&&window.YT.Player){/* API precargada en head */}else{const api=document.createElement("script");api.src="https://www.youtube.com/iframe_api";api.async=true;api.onerror=()=>{const r=document.createElement("script");r.src="https://www.youtube.com/iframe_api?retry=1";r.async=true;document.head.appendChild(r)};document.head.appendChild(api)}window.__agrezCreateYtFallback=function(forceAutoplay){if(ready&&player)return false;if(document.getElementById("ytFallback"))return true;const f=document.createElement("iframe");f.id="ytFallback";f.src="https://www.youtube-nocookie.com/embed/"+current().id+"?autoplay="+((forceAutoplay||mutedSync||(userStarted&&!userPaused))?1:0)+"&mute="+((mutedSync&&!firstGestureDone)?1:0)+"&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&start="+Math.floor(expectedPosition(localInfo(),current().duration))+"&enablejsapi=1&origin="+encodeURIComponent(location.origin);f.onload=()=>{f.dataset.ready="1"};f.allow="autoplay; encrypted-media; picture-in-picture";f.setAttribute("playsinline","");f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");f.style.cssText="width:100%;height:100%;opacity:1;pointer-events:none;border:0;display:block";$("ytWindow").replaceChildren(f);const sh=document.createElement("div");sh.className="yt-shield";sh.id="ytShield";sh.setAttribute("aria-hidden","true");$("ytWindow").appendChild(sh);perf.fallbackAt=performance.now();return true};setTimeout(()=>{if(!ready&&!player)window.__agrezCreateYtFallback(false)},IS_TIKTOK_WEBVIEW?1800:3500)}catch(e){}
+let clockOffsetMs=0,lastSyncSeekAt=0,syncSeekCount=0;const perf={scriptStart:performance.now(),playerReadyAt:null,firstPlayAt:null};try{performance.mark("agrez-radio-script")}catch(e){}try{if(window.YT&&window.YT.Player){}else{const api=document.createElement("script");api.src="https://www.youtube.com/iframe_api";api.async=true;api.onerror=()=>{const r=document.createElement("script");r.src="https://www.youtube.com/iframe_api?retry=1";r.async=true;document.head.appendChild(r)};document.head.appendChild(api)}window.__agrezCreateYtFallback=function(forceAutoplay){if(ready&&player)return false;if(document.getElementById("ytFallback"))return true;const f=document.createElement("iframe");f.id="ytFallback";f.src="https://www.youtube-nocookie.com/embed/"+current().id+"?autoplay="+((forceAutoplay||mutedSync||(userStarted&&!userPaused))?1:0)+"&mute="+((mutedSync&&!firstGestureDone)?1:0)+"&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&start="+Math.floor(expectedPosition(localInfo(),current().duration))+"&enablejsapi=1&origin="+encodeURIComponent(location.origin);f.onload=()=>{f.dataset.ready="1"};f.allow="autoplay; encrypted-media; picture-in-picture";f.setAttribute("playsinline","");f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");f.style.cssText="width:100%;height:100%;opacity:1;pointer-events:none;border:0;display:block";$("ytWindow").replaceChildren(f);const sh=document.createElement("div");sh.className="yt-shield";sh.id="ytShield";sh.setAttribute("aria-hidden","true");$("ytWindow").appendChild(sh);perf.fallbackAt=performance.now();return true};setTimeout(()=>{if(!ready&&!player)window.__agrezCreateYtFallback(false)},IS_TIKTOK_WEBVIEW?1800:3500)}catch(e){}
 let serverLive=null,serverBaseMs=0,serverBasePerf=0;
 function nowMs(){return serverLive?serverBaseMs+(performance.now()-serverBasePerf):Date.now()+clockOffsetMs}
 let ROTATION_STARTS=[],CYCLE_SECONDS=0;
 const SEQ_CACHE=new Map();
 function rebuildTimeline(){ROTATION_STARTS=[];let acc=0;for(const v of ROTATION){ROTATION_STARTS.push(acc);acc+=Math.max(1,+v.duration||0)}CYCLE_SECONDS=acc;SEQ_CACHE.clear();return CYCLE_SECONDS}
 rebuildTimeline();
-/* Oleada4r: rotación ponderada aleatoria determinista por ciclo global.
-   Peso por impresión real (estrellas promedio/conteo y calaveras donadas
-   por canción, desde el servidor) y prioridad Infant Annihilator vigente.
-   Mejor rating aparece antes y una vez extra por ciclo. La duración total
-   del ciclo no cambia: la aparición extra sustituye a una canción de bajo
-   peso con la misma duración. Todos los visitantes con los mismos pesos
-   calculan el mismo orden para el mismo ciclo: sincronía intacta. */
+
 function trackWeight(v){
  let w=1;const t=String(v&&v.title||"").toUpperCase();
  if(t.includes("INFANT ANNIHILATOR")||t.includes("INF4NT"))w+=0.3;
@@ -681,8 +655,8 @@ function slotInfo(){return liveInfo()}
 function computeQueue(atMs=nowMs()){const info=liveInfo(atMs);if(serverLive&&Math.abs(atMs-nowMs())<1000&&Array.isArray(serverLive.queue)&&serverLive.queue.length)return serverLive.queue.slice(0,10);return Array.from({length:10},(_,i)=>slotVideo(info.cycle,info.index+i))}
 let queue=computeQueue();
 function pruneLocalRequests(atMs=nowMs()){
- // Las peticiones vencidas no se pierden: se activan en orden local al volver
- // el reproductor al vivo, sin alterar la línea de tiempo global de los demás.
+ 
+ 
  localRequests=localRequests.filter(r=>r&&r.id&&(r.source==="tiktok"||(!RESTRICTED_IDS.has(r.id)&&!TUTORIAL_IDS.has(r.id))));
 }
 function activateDueLocalRequest(info=localInfo()){
@@ -694,9 +668,7 @@ function activateDueLocalRequest(info=localInfo()){
  return true;
 }
 
-/* Oleada5w: cancion externa TikTok con reproductor oficial embed.
-   Una sola reproduccion local; no entra al catalogo permanente ni
-   altera la linea sincronizada de los demas. */
+
 let tiktokFrame=null,tiktokTimer=null,tiktokStartedAt=0;
 function tiktokPost(type,value){
  if(tiktokFrame&&tiktokFrame.contentWindow){
@@ -799,14 +771,9 @@ function localDisplayPosition(){
  return expectedPosition(localInfo(),current().duration);
 }
 function ensureNormalSpeed(){if(!ready||!player||!player.setPlaybackRate)return;try{const r=player.getPlaybackRate?player.getPlaybackRate():1;if(r!==1)player.setPlaybackRate(1)}catch(e){}}
-async function syncClock(){if(!/^https?:$/.test(location.protocol))return false;try{const p0=performance.now(),r=await fetch("/api/live",{cache:"no-store"}),data=await r.json(),p1=performance.now();if(!r.ok||!data||!data.current)return false;const before=serverLive&&serverLive.current&&serverLive.current.id;serverLive=data;serverBaseMs=data.serverNowMs+(p1-p0)/2;serverBasePerf=p1;clockOffsetMs=serverBaseMs-Date.now();if(manualIndex===null&&!localOverride&&(before!==data.current.id||!userPaused))syncLive(before!==data.current.id);renderQueue();scheduleBoundary();return true}catch(e){return false}}
+async function syncClock(){if(!/^https?:$/.test(location.protocol))return false;try{const p0=performance.now(),r=await fetch("./api/live",{cache:"no-store"}),data=await r.json(),p1=performance.now();if(!r.ok||!data||!data.current)return false;const before=serverLive&&serverLive.current&&serverLive.current.id;serverLive=data;serverBaseMs=data.serverNowMs+(p1-p0)/2;serverBasePerf=p1;clockOffsetMs=serverBaseMs-Date.now();if(manualIndex===null&&!localOverride&&(before!==data.current.id||!userPaused))syncLive(before!==data.current.id);renderQueue();scheduleBoundary();return true}catch(e){return false}}
 function current(){return manualIndex===null?playingVideo():ROTATION[manualIndex]}
-/* Ojo reactivo al BPM (oleada3o).
-   YouTube se reproduce en un iframe de otro origen: el navegador no permite
-   leer su audio con Web Audio, así que no se finge una detección acústica.
-   Si el catálogo trae bpm/tempo real se usa ese valor; si no, se estima por
-   metadatos del título (artista/género) y queda marcado como estimado.
-   Respuesta suave: sin destellos, parpadeo lento y amplitud limitada. */
+
 const EYE_BPM_RULES=[
  [/INFANT\s*ANNIHILATOR|INFANTANNIHILATOR|INF4NT|CHILDCHEWER|CUNTCRUSHER|PARANATELLON|CRUCIFILTH|BLASPHEMIAN|EESHVARAH|KUMARI|NILIS|SWINAECOLOGIST|DECAPITATION|PLAGUEBEARER|NEUTERED|UNHOLY GRAVE|MOTHERLESS|ANTICONCEPTUAL|ANTOCONCEPTUAL|CIRCUNSACIADO|DEMIURGO.*TORN FROM/,205],
  [/LORNA SHORE|TO THE HELLFIRE|THY ART IS MURDER|ENTERPRISE EARTH|NTERPRISE EARTH|MIRE LORE|SHUSH|DEATHCORE|DEATHMETAL|BLACKMETAL/,178],
@@ -822,7 +789,7 @@ function estimateEyeBpm(video){
  const title=String(video&&video.title||'').toUpperCase();
  let base=138;
  for(const [pattern,bpm] of EYE_BPM_RULES){if(pattern.test(title)){base=bpm;break}}
- // Variación estable por canción, sin inventar precisión: mismo video, mismo pulso.
+ 
  const seed=String(video&&video.id||title);let hash=0;
  for(let i=0;i<seed.length;i++)hash=((hash<<5)-hash+seed.charCodeAt(i))|0;
  const variation=(Math.abs(hash)%17)-8;
@@ -852,7 +819,7 @@ function animateEyeBpm(now){
  const energy=paused?.12:eyeBpmState.energy;
  const beatMs=60000/bpm;
  eyeBpmState.phase=(eyeBpmState.phase+dt/beatMs)%1;
- // Mirada: cambia cada 4 tiempos, nunca más rápido que 1.6 s.
+ 
  if(now>=eyeBpmState.nextGazeAt){
   eyeBpmState.gazeIndex=(eyeBpmState.gazeIndex+1)%EYE_GAZES.length;
   const amp=4.5+energy*7;
@@ -860,16 +827,16 @@ function animateEyeBpm(now){
   eyeBpmState.ty=EYE_GAZES[eyeBpmState.gazeIndex][1]*amp;
   eyeBpmState.nextGazeAt=now+Math.max(1600,beatMs*4);
  }
- // Interpolación exponencial: a más BPM responde antes, sin saltos.
+ 
  const follow=1-Math.exp(-dt/(paused?520:360-energy*210));
  eyeBpmState.x+=(eyeBpmState.tx-eyeBpmState.x)*follow;
  eyeBpmState.y+=(eyeBpmState.ty-eyeBpmState.y)*follow;
  gaze.style.transform='translate('+eyeBpmState.x.toFixed(2)+'px,'+eyeBpmState.y.toFixed(2)+'px)';
- // Pupila: pulso senoidal de medio tiempo, escala máxima +10% en BPM alto.
+ 
  const pulse=(Math.sin(eyeBpmState.phase*Math.PI*2-Math.PI/2)+1)/2;
  const scale=1+(pulse-.5)*(0.035+energy*0.13);
  pupil.style.transform='scale('+scale.toFixed(4)+')';
- // Parpadeo: 5.8 s en lento a 3.1 s en rápido; cierre suave de 340 ms.
+ 
  if(now>=eyeBpmState.nextBlinkAt){
   eyeBpmState.blinkStartedAt=now;
   eyeBpmState.nextBlinkAt=now+(5800-energy*2700)+(Math.random()*700-350);
@@ -883,8 +850,8 @@ function animateEyeBpm(now){
 }
 requestAnimationFrame(animateEyeBpm);
 
-// Display-only title cleanup: the catalog/YouTube source titles stay untouched,
-// but "Agrez Draca" is shown at most once in any title rendered on this page.
+
+
 function cleanTitle(title,keepFirst=true){
  let seen=keepFirst?0:1;
  let out=String(title||"").replace(/@?Agrez[\s_-]+Draca\b/gi,m=>{
@@ -924,8 +891,8 @@ function enqueueVideo(video,preferredOffset=9,opts={}){
   showQueueToast(t.alreadyQueued+pos);flashRow(video.id);return false;
  }
  let dueSequence=info.sequence+(opts.free?9:Math.max(1,Math.min(9,preferredOffset)));
- // Keep quick successive picks visible at the end of the 10, in click order,
- // by shifting only the colliding tail earlier; never move the live song.
+ 
+ 
  while(localRequests.some(r=>r.dueSequence===dueSequence)){
   const chain=[];let d=dueSequence;
   while(localRequests.some(r=>r.dueSequence===d)){chain.push(localRequests.find(r=>r.dueSequence===d));d--}
@@ -955,7 +922,7 @@ function renderCatalog(filter=""){
 }
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
-let CLABE_CACHE="";async function await clabeValue(){if(CLABE_CACHE)return CLABE_CACHE;try{const r=await fetch("/api/donate-info",{headers:{"Accept":"application/json"}});if(!r.ok)return "";const d=await r.json();CLABE_CACHE=d.clabe||"";return CLABE_CACHE}catch(e){return ""}}catch(e){return ""}}
+let CLABE_CACHE="";async function await clabeValue(){if(CLABE_CACHE)return CLABE_CACHE;try{const r=await fetch("./api/donate-info",{headers:{"Accept":"application/json"}});if(!r.ok)return "";const d=await r.json();CLABE_CACHE=d.clabe||"";return CLABE_CACHE}catch(e){return ""}}catch(e){return ""}}
 function bindDonate(){const b=$("copyClabe");if(!b)return;b.onclick=async()=>{const v=await clabeValue();const msg=$("donateMsg");try{await navigator.clipboard.writeText(v);if(msg)msg.textContent=I18N[lang].copied}catch(e){const ta=document.createElement("textarea");ta.value=v;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");if(msg)msg.textContent=I18N[lang].copied}catch(_ ){if(msg)msg.textContent=I18N[lang].copyFail}ta.remove()}}}
 let donateHtml="";function openDonate(){const p=$("donatePanel");if(!p)return;p.innerHTML=donateHtml;p.hidden=false;showClabe()}function closeDonate(){const p=$("donatePanel");if(!p)return;p.hidden=true;p.innerHTML=""}function showClabe(){const c=$("clabeValue");if(c)c.textContent=await clabeValue();bindDonate()}
 function hideClabe(){const c=$("clabeValue");if(c)c.textContent=""}
@@ -1003,8 +970,8 @@ function syncLive(force=false){
  const expected=expectedPosition(info,duration),drift=actual-expected;
  if(state===0&&!localOverride)return true;
  ensureNormalSpeed();
- // Nunca futuro: si el reproductor se pasa del borde real del vivo, regresa
- // al punto local correcto. Velocidad siempre 1x, sin efecto de cinta.
+ 
+ 
  const maxPos=maxSeekPosition(info,global,duration);
  if(!userPaused&&state===1&&actual>maxPos+1.25&&Date.now()-lastFutureGuardAt>=1000){lastFutureGuardAt=Date.now();lastSyncSeekAt=Date.now();syncSeekCount++;try{player.seekTo(expected,true)}catch(e){}return true}
  if(!userPaused&&state===1&&Math.abs(drift)>4&&Date.now()-lastSyncSeekAt>=5000){lastSyncSeekAt=Date.now();syncSeekCount++;try{player.seekTo(expected,true)}catch(e){}}
@@ -1056,8 +1023,8 @@ function runWatchdog(){if(localOverride&&localOverride.source==="tiktok")return;
   if(localOverride){finishLocalOverride();return}
   if(manualIndex===null){const info=localInfo();if(info.nextBoundaryMs-localNowMs()<1800)syncLive(true);return}
  }
- // Buffering is normal briefly; every other non-playing state while the user
- // has not paused is a stall (paused/cued/unstarted/ended without onError).
+ 
+ 
  if(state===3&&now-watchdog.stateSince<2200)return;
  recoverPlayback(state,actual,duration);
 }
@@ -1098,10 +1065,7 @@ function resolveSoundUi(){
  try{var v=$("vinyl");v.setAttribute("aria-label",I18N[lang].pause);v.title=I18N[lang].pause}catch(_){}
  try{$("play").textContent="⏸";$("play").dataset.state="pause";$("play").setAttribute("aria-label",I18N[lang].pause)}catch(_){}
 }
-/* Precarga silenciada sincronizada: solo cuando el navegador bloqueo
-   el autoplay con sonido y aun no hay gesto. El reproductor queda
-   sonando en silencio en el punto vivo, listo para que el primer
-   clic quite el silencio al instante. Nunca se finge sonido. */
+
 function startMutedSync(){
  if(soundConfirmed||firstGestureDone||intentionalPause)return;
  autoplayBlocked=true;mutedSync=true;userStarted=true;userPaused=false;
@@ -1137,11 +1101,7 @@ function checkAutoplay(attempt){
  if(st===3&&attempt<2){soundFallbackTimer=setTimeout(function(){checkAutoplay(attempt+1)},1600);return}
  startMutedSync();
 }
-/* Primer gesto en cualquier parte, incluido cerrar TikTok o
-   calaveras: activa audio en el mismo evento, sincrono, antes de
-   cualquier animacion de cierre. Si el sonido ya suena o el usuario
-   pauso a proposito, no hace nada: cerrar el segundo emergente no
-   pausa, no reinicia y no pide otro clic en la radio. */
+
 function activateAudioFromGesture(){
  if(soundConfirmed||intentionalPause)return false;
  if(firstGestureDone&&pendingRadioPlay&&Date.now()-lastRadioStartAt<1500)return false;
@@ -1151,8 +1111,7 @@ function activateAudioFromGesture(){
  return true;
 }
 
-/* Oleada5w webview TikTok: si el embed queda bloqueado, salida clara
-   al navegador sin emergente invasivo ni rediseno. */
+
 function showOpenBrowserBtn(){
  const b=document.getElementById("openBrowserBtn");
  if(b)b.hidden=false;
@@ -1174,12 +1133,9 @@ function armTikTokWebview(){
    });
    location.href=intent;
   }
-  /* iOS: el enlace https directo es la salida segura; TikTok puede
-     ofrecer abrir en Safari desde su menu. */
+  
  });
- /* Si tras el ingreso no hay sonido confirmado, el embed esta
-    bloqueado o esperando gesto: se muestra la salida y el primer
-    toque sigue activando el audio en el mismo evento. */
+ 
  setTimeout(function(){if(!soundConfirmed)showOpenBrowserBtn()},3500);
  setTimeout(function(){
   if(firstGestureDone&&!soundConfirmed)showOpenBrowserBtn();
@@ -1273,12 +1229,7 @@ $("ytHiddenNote").onclick=toggleVideo;
 setVideoVisible(false);
 function activateSound(){startRadioVideo()}
 function tryAutoplayRadio(){
- /* Intento real de autoplay CON sonido, sincronizado, al ingresar.
-    Chrome lo permite con interaccion previa con el dominio, MEI alto
-    en escritorio o PWA instalada/agregada a pantalla de inicio;
-    Safari exige gesto salvo ajuste por sitio en macOS. Si el
-    navegador lo bloquea, checkAutoplay deja precarga silenciada
-    sincronizada y el primer gesto activa el sonido al instante. */
+ 
  autoplayAttempted=true;userStarted=true;userPaused=false;pendingRadioPlay=true;lastRadioStartAt=Date.now();
  $("play").textContent="⏸";$("play").dataset.state="pause";$("play").setAttribute("aria-label",I18N[lang].pause);
  if(ready&&player)startRadioVideo(true);
@@ -1344,8 +1295,8 @@ function seekLocalPosition(target){
  const max=maxSeekPosition(info,global,duration);
  target=Number.isFinite(+target)?+target:0;
  target=Math.max(0,Math.min(target,max));
- // Al final de una canción ya emitida se queda justo antes del límite para
- // que la transición local cargue la siguiente sin saltar de canción al buscar.
+ 
+ 
  if(duration>0&&target>=duration)target=Math.max(0,duration-0.05);
  if(localOverride){
   localOverride.startedAtMs=localNowMs()-target*1000;
@@ -1418,7 +1369,7 @@ $("mineSend").onclick=async()=>{
  $("mineMsg").textContent="…";
  let item=null,errCode="unsupported";
  try{
-  const r=await fetch("/api/resolve-video",{method:"POST",
+  const r=await fetch("./api/resolve-video",{method:"POST",
    headers:{"content-type":"application/json"},
    body:JSON.stringify({url:raw})});
   const d=await r.json().catch(()=>null);
@@ -1484,9 +1435,9 @@ document.querySelectorAll("#stars button").forEach(b=>b.onclick=()=>{
  $("rateMsg").textContent=I18N[lang].rateMsgs[n];
 });
 
-/* Oleada4i: calaveras por minuto, gasto en cola y eventos agregados, 12 idiomas */
+
 const SKULL_COST=3;
-/* Oleada5a: elegir canción con 3 calaveras, 12 idiomas */
+
 const SKULL_CHOOSE_I18N={
 es:{pick:"Elegir canción y adelantarla · 3 💀",title:"Elige tu canción: se descuentan 3 💀 y entra a la cola adelantada un lugar.",search:"Buscar canción…",send:"Poner esta canción · 3 💀",done:p=>"💀 −3 · Tu canción entró a la cola en el lugar "+p,need:"Junta 3 💀 para elegir tu canción."},
 en:{pick:"Pick a song and move it up · 3 💀",title:"Pick your song: 3 💀 are deducted and it joins the queue one spot ahead.",search:"Search song…",send:"Queue this song · 3 💀",done:p=>"💀 −3 · Your song joined the queue at #"+p,need:"Earn 3 💀 to pick your song."},
@@ -1501,7 +1452,7 @@ it:{pick:"Scegli canzone e falla salire · 3 💀",title:"Scegli la tua canzone:
 pl:{pick:"Wybierz utwór i przesuń go · 3 💀",title:"Wybierz swój utwór: odejmujemy 3 💀 i wchodzi do kolejki o jedno miejsce dalej.",search:"Szukaj utworu…",send:"Dodaj ten utwór · 3 💀",done:p=>"💀 −3 · Twój utwór wszedł do kolejki na miejsce "+p,need:"Zdobądź 3 💀, aby wybrać utwór."},
 ja:{pick:"曲を選んで前に進める · 3 💀",title:"曲を選んでください。3 💀 が引かれ、キューに1つ前の位置で入ります。",search:"曲を検索…",send:"この曲を入れる · 3 💀",done:p=>"💀 −3 · あなたの曲はキューの"+p+"番目に入りました",need:"曲を選ぶには3 💀 貯めてください。"}};
 function skullChooseText(){return SKULL_CHOOSE_I18N[lang]||SKULL_CHOOSE_I18N.en}
-/* Oleada5i: top 3 (10) y siguiente (15) cliqueables siempre */
+
 let skullChoosePending={mode:"advance",offset:8,cost:SKULL_COST};
 const SKULL_POSITION_I18N={
 es:{need:c=>"Junta "+c+" 💀 para esta posición. Quédate escuchando: +1 cada 3 minutos.",alreadyTop3:"Tu canción ya está en el top 3 · sin descuento 💀",alreadyNext:"Tu canción ya es la siguiente en sonar · sin descuento 💀",titleTop3:"Elige tu canción: se descuentan 10 💀 y entra directo al top 3.",titleNext:"Elige tu canción: se descuentan 15 💀 y será la siguiente en sonar.",sendTop3:"Poner esta canción en el top 3 · 10 💀",sendNext:"Poner esta canción como siguiente · 15 💀",doneTop3:p=>"💀 −10 · Tu canción entró al top 3, lugar "+p,doneNext:p=>"💀 −15 · Tu canción es la siguiente en sonar, lugar "+p},
@@ -1534,7 +1485,7 @@ it:{title:"Resta · continua ad ascoltare",pill:n=>`💀 ${n} · +1 ogni 3 minut
 pl:{title:"Zostań · słuchaj dalej",pill:n=>`💀 ${n} · +1 co 3 minuty`,text:"Każda minuta, którą zostaniesz, daje czaszki, by przesunąć twój utwór w kolejce.",sub:"Za darmo: utwór wchodzi na miejsce 10 i przesuwa się w górę. Słuchaj dalej: każda minuta daje 1 💀 i utrzymuje twój utwór; po 3 minutach bez zarobku opuszcza kolejkę i odejmowane jest 10 💀.",spend:"Przesuń mój utwór · 3 💀",need:"Zdobądź 3 💀 i dodaj swój utwór, by przesunąć go o jedno miejsce",moved:"Twój utwór przesunął się o jedno miejsce w kolejce 💀",donate:"♥ WESPRZYJ",donateSub:"wesprzyj artystę",mine:"🎤 DODAJ SWÓJ",mineSub:"za darmo · do kolejki"},
 ja:{title:"そのまま · ラジオを聴き続けよう",pill:n=>`💀 ${n} · 3分ごとに+1`,text:"聴き続ける1分ごとにドクロが貯まり、あなたの曲をキューで前に進められます。",sub:"無料：10番目に入り、順に進みます。聴き続けてください。1分ごとに1💀増えて曲が維持されます。3分間増えないとキューから消え、10💀引かれます。",spend:"自分の曲を前に · 3 💀",need:"3 💀 貯めて自分の曲を入れると1つ前に進められます",moved:"あなたの曲がキューで1つ前に進みました 💀",donate:"♥ 寄付",donateSub:"アーティストを応援",mine:"🎤 自分の曲を入れる",mineSub:"無料 · キューに入る"}};
 
-/* Oleada4o: saldo claro en 12 idiomas + sincronización por IP (hash en servidor) */
+
 const SKULL_PILL_I18N={
 es:n=>`💀 Tienes ${n} calaveras · +1 cada 3 minutos`,
 en:n=>`💀 You have ${n} skulls · +1 every 3 minutes`,
@@ -1565,15 +1516,14 @@ let skullSyncChain=Promise.resolve(),skullSyncDirty=false;
 function syncSkulls(op,amount){
  skullSyncChain=skullSyncChain.then(async()=>{
   try{
-   const r=await fetch("/api/skulls",{method:"POST",headers:skullHeaders(),cache:"no-store",
+   const r=await fetch("./api/skulls",{method:"POST",headers:skullHeaders(),cache:"no-store",
     body:JSON.stringify({op:op,local:skullBalance,amount:amount||SKULL_COST}),keepalive:true});
    const d=await r.json().catch(()=>null);
    if(d&&Number.isInteger(d.balance)){
     const prevSkullBalance=skullBalance;
     skullBalance=(op==="spend"||op==="donate"||op==="disconnect-penalty")?Math.max(0,d.balance):Math.max(skullBalance,d.balance);
     if((op==="get"||op==="sync")&&skullBalance-prevSkullBalance>=5&&window.__skullFx)__skullFx("buy",skullBalance-prevSkullBalance,skullBalance);skullSyncDirty=false;saveSkulls();updateStay();
-    /* Oleada5k: el contador pagadas/escucha se pinta con esta misma
-       respuesta (earn/spend/donate/get/sync), sin esperar sondeo. */
+    
     if(Number.isInteger(d.paidBalance)&&Number.isInteger(d.freeBalance))
      document.dispatchEvent(new CustomEvent("agrez-skulls-split",{detail:d}));
    }else{skullSyncDirty=true;if(op==="get"||op==="sync")setTimeout(()=>syncSkulls("sync"),2500)}
@@ -1585,9 +1535,9 @@ document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState==="visible")syncSkulls(skullSyncDirty?"sync":"get");
 });
 
-/* Oleada4p: calaveras moneda de la radio, paquetes y posicionamiento */
+
 const SKULL_PACKAGES=[{id:"p30",skulls:30},{id:"p100",skulls:100},{id:"p300",skulls:300},{id:"p1000",skulls:1000}];
-/* Moneda del país donde se visita, precio redondo acorde a su presupuesto */
+
 const SKULL_MARKETS={
 mx:{cur:"MXN",p30:50,p100:120,p300:300,p1000:750},
 eur:{cur:"EUR",p30:4,p100:9,p300:20,p1000:49},
@@ -1739,7 +1689,7 @@ function skullPositionClick(offset,cost){
 async function buySkulls(amount){
  const t=skullShopText(),msg=$("skullShopMsg");
  try{
-  const r=await fetch("/api/skulls",{method:"POST",headers:skullHeaders(),
+  const r=await fetch("./api/skulls",{method:"POST",headers:skullHeaders(),
    body:JSON.stringify({op:"secure-checkout",package:"custom",skulls:amount,market:skullMarket()})});
   const d=await r.json().catch(()=>null);
   if(!d||!d.ok||!d.code)throw new Error("order");
@@ -1758,7 +1708,7 @@ function skullDeviceId(){var id="";try{id=localStorage.getItem("agrezDeviceId")|
  if(!/^[A-Za-z0-9_-]{16,80}$/.test(id)){var m=document.cookie.match(/(?:^|; )agrez_device=([^;]+)/);id=m?decodeURIComponent(m[1]):""}
  if(!/^[A-Za-z0-9_-]{16,80}$/.test(id)){try{id=crypto.randomUUID()}catch(e){id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)}}
  try{localStorage.setItem("agrezDeviceId",id)}catch(e){}
- try{var dom="";/* oleada5m: sin compartir entre paginas */
+ try{var dom="";
  document.cookie="agrez_device="+encodeURIComponent(id)+"; Path=/; Max-Age=63072000; SameSite=Lax"+dom+(location.protocol==="https:"?"; Secure":"")}catch(e){}
  return id}
 function skullHeaders(){return {"content-type":"application/json","x-agrez-device":skullDeviceId()}}
@@ -1785,7 +1735,7 @@ function updateStay(){
  renderSkullShop();
 }
 
-/* Oleada4n: celebración al sumar +1 calavera (minuto real de escucha) */
+
 function celebrateSkull(balance){
  try{
   const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1830,9 +1780,7 @@ function celebrateSkull(balance){
  }catch(e){}
 }
 
-/* Oleada5f: canción gratis en puesto 10 con presencia por calaveras.
-   Cada minuto que suma 1 💀 renueva la presencia; 3 minutos sin sumar
-   y la canción sale de la cola con descuento de 10 💀 por desconexión. */
+
 const FREE_PRESENCE_MS=180000,FREE_DISCONNECT_COST=10;
 const FREE_REMOVED_I18N={"es": "Tu canción salió de la cola por inactividad · −10 💀", "en": "Your song left the queue due to inactivity · −10 💀", "pt": "Sua música saiu da fila por inatividade · −10 💀", "de": "Dein Song hat die Warteschlange wegen Inaktivität verlassen · −10 💀", "fi": "Kappaleesi poistui jonosta passiivisuuden vuoksi · −10 💀", "sv": "Din låt lämnade kön på grund av inaktivitet · −10 💀", "no": "Sangen din forlot køen på grunn av inaktivitet · −10 💀", "nl": "Je nummer verliet de wachtrij wegens inactiviteit · −10 💀", "fr": "Ta chanson a quitté la file pour inactivité · −10 💀", "it": "Il tuo brano è uscito dalla coda per inattività · −10 💀", "pl": "Twój utwór opuścił kolejkę z powodu braku aktywności · −10 💀", "ja": "非アクティブのため曲がキューから消えました · −10💀"};
 function touchFreePresence(now=Date.now()){
@@ -1885,7 +1833,7 @@ function spendSkulls(){
  lastQueueKey="";renderQueue();updateStay();showQueueToast(t.moved);flashRow(mine.id);
  return true;
 }
-/* Oleada5a: clic en «Junta 3» — elige canción, descuenta 3 💀 y la pone adelantada */
+
 function renderSkullChoose(filter){
  const list=$("skullChooseList");if(!list)return;
  const q=String(filter||"").trim().toLowerCase();
@@ -1952,17 +1900,17 @@ else if(window.requestIdleCallback)requestIdleCallback(()=>renderCatalog(),{time
 else setTimeout(()=>renderCatalog(),50);
 window.__AGREZ_RADIO_SYNC__={liveInfo,localInfo,lagMs,behindLive,maxSeekPosition,seekLocalPosition,goLive,goPreviousLocal,goNextLocal,computeQueue,visibleQueue,enqueueVideo,syncLive,expectedPosition,nowMs,getState:()=>{let ps=-1,ct=0,d=0,muted=null,src="",pr=1;try{if(player){ps=player.getPlayerState();ct=player.getCurrentTime();d=player.getDuration();muted=player.isMuted();src=player.getIframe().src;pr=player.getPlaybackRate?player.getPlaybackRate():1}}catch(e){}return{ready,userPaused,userStarted,pendingRadioPlay,ytShield:!!document.getElementById("ytShield"),videoTapLocal:false,videoInert:true,videoHidden,soundOn,autoplayAttempted,autoplayBlocked,soundConfirmed,firstGestureDone,intentionalPause,mutedSync,installedPwa:!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches),tiktokWebview:IS_TIKTOK_WEBVIEW,manualIndex,queue:visibleQueue().map(v=>v.id),localRequests:localRequests.map(r=>({...r})),current:current().id,aspect:document.getElementById("ytWindow")?.dataset.aspect||"16:9",vertical:VERTICAL_IDS.has(current().id),cycleSeconds:CYCLE_SECONDS,live:liveInfo(),local:localInfo(),lagSeconds:lagMs()/1000,behindLive:behindLive(),maxSeekPosition:maxSeekPosition(),localPausedAtMs,dvr:true,localOverride:localOverride?{...localOverride}:null,playerState:ps,currentTime:ct,duration:d,muted,iframeSrc:src,playbackRate:pr,normalSpeedOnly:true,syncSeekCount,clockOffsetMs,watchdog:{...watchdog},eyeBpm:{...eyeBpmState},perf:{...perf,now:performance.now()}}}};
 syncClock();setInterval(syncClock,3000);scheduleBoundary();updateMediaSession();
-// Panel Cloudflare D1: la lista viva manda; si la API falla, queda el catálogo embebido.
+
 async function applyRemoteCatalog(){
  try{
   const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),2500);
-  const r=await fetch("/api/tracks",{signal:ctrl.signal,cache:"no-store"});clearTimeout(timer);
+  const r=await fetch("./api/tracks",{signal:ctrl.signal,cache:"no-store"});clearTimeout(timer);
   if(!r.ok)return;
   const data=await r.json();
   const tracks=(data&&data.tracks||[]).filter(v=>v&&/^[A-Za-z0-9_-]{11}$/.test(v.id)&&v.title&&+v.duration>0);
   const rotation=tracks.filter(v=>v.inRotation);
   if(!tracks.length||!rotation.length)return;
-  CATALOG=tracks;RADIO_CATALOG=tracks;/* ROTATION no se pisa: manda /api/live congelado por ciclo */
+  CATALOG=tracks;RADIO_CATALOG=tracks;
   VERTICAL_IDS=new Set(tracks.filter(v=>v.vertical).map(v=>v.id));
   aspectCache.clear();lastQueueKey="";
   const sub=document.getElementById("catalogSub");
@@ -1972,7 +1920,7 @@ async function applyRemoteCatalog(){
   const cur=current();document.getElementById("song").textContent=currentTitle(cur.title);
   if(ready&&player&&manualIndex===null&&!userPaused)syncLive(true);
   scheduleBoundary();
- }catch(e){/* respaldo: catálogo embebido oleada4e */}
+ }catch(e){}
 }
 applyRemoteCatalog();
 
@@ -2108,7 +2056,7 @@ function newId(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}r
 function sendEvent(type,videoId){
  var firstId='';
  function attempt(n){
-  // Cada intento lleva eventId nuevo y cuenta: son cargas reales intentando entrar.
+  
   var payload=JSON.stringify({eventId:newId(),type:type,source:SRC,videoId:videoId||'',path:location.pathname});
   if(!firstId)firstId=JSON.parse(payload).eventId;
   var sent=false;
@@ -2137,7 +2085,7 @@ countVisit();
 window.__AGREZ_REPORT_VIDEO_PLAY__=function(videoId){
  videoId=String(videoId||'');
  if(!videoId)return false;
- // Sin deduplicación: cada PLAYING confirmado y cada reintento aporta.
+ 
  sendEvent('video_play',videoId);
  return true;
 };
@@ -2153,7 +2101,7 @@ window.__AGREZ_CONTADOR_TOTAL__={url:eventsUrl,source:SRC,intervalMs:3000,reload
 })();
 </script>
 
-<script id="oleada4q-js">
+<script id="4q-js">
 (function(){
 "use strict";
 var I18N={"es": {"hint": "Desplázate dentro del recuadro para ver todos los videos", "pressTitle": "PRESSKIT", "pressSub": "Presskit completo, CV y portafolio de Agrez Draca", "pressView": "Ver presskit completo", "pressPdf": "Descargar PDF", "booksTitle": "MIS LIBROS", "booksSub": "Libros de Agrez Draca, compra directa", "buyBook": "Comprar libro", "classesTitle": "CLASES DE GUTURALES", "classSub": "Clases en línea de voz extrema y guturales", "class1": "Clase individual", "classPack": "Paquete de 4 clases", "bookNow": "Apartar clase", "merchTitle": "MI MERCH", "merchSub": "Toda la merch oficial, precio final en la tienda según tu país", "viewProduct": "Ver producto", "store": "Ver toda la tienda", "servicesTitle": "SERVICIOS", "servicesSub": "Contrata imprenta, libros, distribución, radio, clases y marketing", "hire": "Contratar por correo", "from": "desde", "processTitle": "CÓMO CONTRATAR", "process": ["Escríbenos por correo contando tu proyecto, país y qué servicio quieres.", "Te respondemos con alcance, precio en tu moneda, tiempos y forma de pago.", "Al confirmar el pago empezamos y te enviamos avances hasta entregar."], "note": "La distribución llega a páginas y todos los sitios donde distribuye BandLab; cada sitio decide su aprobación. Ningún servicio garantiza aprobación, ventas ni ganancias.", "svc": [["Imprenta bajo demanda", "Tus libros y productos impresos solo cuando se venden, sin inventario ni bodega."], ["Publicación de libros", "Acompañamiento para editar, diseñar y publicar tu libro listo para venta."], ["Distribución en todos los sitios donde distribuye BandLab", "Tu canción en páginas y todos los sitios donde distribuye BandLab, con tus derechos claros."], ["Radio Agrez Draca", "Exposición programada de tu canción en la radio 24/7, con preferencia en la rotación."], ["Clases de guturales", "Clases en línea de voz extrema, técnica y cuidado vocal, a tu ritmo."], ["Marketing online", "Estrategia y contenido para artistas: posicionamiento, redes y captación de clientes."]]}, "en": {"hint": "Scroll inside the box to see every video", "pressTitle": "PRESS KIT", "pressSub": "Full press kit, CV and portfolio of Agrez Draca", "pressView": "View full press kit", "pressPdf": "Download PDF", "booksTitle": "MY BOOKS", "booksSub": "Books by Agrez Draca, buy direct", "buyBook": "Buy book", "classesTitle": "GUTTURAL CLASSES", "classSub": "Online extreme voice and guttural classes", "class1": "Single class", "classPack": "Pack of 4 classes", "bookNow": "Book class", "merchTitle": "MY MERCH", "merchSub": "All official merch, final price in store for your country", "viewProduct": "View product", "store": "View full store", "servicesTitle": "SERVICES", "servicesSub": "Hire printing, books, distribution, radio, classes and marketing", "hire": "Hire by email", "from": "from", "processTitle": "HOW TO HIRE", "process": ["Email us about your project, country and the service you want.", "We reply with scope, price in your currency, timing and payment method.", "Once payment is confirmed we start and send progress until delivery."], "note": "Distribution reaches pages and every site where BandLab distributes; each site decides approval. No service guarantees approval, sales or earnings.", "svc": [["Print on demand", "Your books and products printed only when they sell, no inventory or warehouse."], ["Book publishing", "Guidance to edit, design and publish your book ready for sale."], ["Distribution on every site where BandLab distributes", "Your song on pages and every site where BandLab distributes, with your rights clear."], ["Agrez Draca Radio", "Scheduled exposure for your song on the 24/7 radio, with rotation preference."], ["Guttural classes", "Online extreme voice classes, technique and vocal care, at your pace."], ["Online marketing", "Strategy and content for artists: positioning, social media and client capture."]]}, "pt": {"hint": "Role dentro da caixa para ver todos os vídeos", "pressTitle": "PRESSKIT", "pressSub": "Presskit completo, CV e portfólio de Agrez Draca", "pressView": "Ver presskit completo", "pressPdf": "Baixar PDF", "booksTitle": "MEUS LIVROS", "booksSub": "Livros de Agrez Draca, compra direta", "buyBook": "Comprar livro", "classesTitle": "AULAS DE GUTURAIS", "classSub": "Aulas online de voz extrema e guturais", "class1": "Aula individual", "classPack": "Pacote de 4 aulas", "bookNow": "Reservar aula", "merchTitle": "MEU MERCH", "merchSub": "Todo o merch oficial, preço final na loja para seu país", "viewProduct": "Ver produto", "store": "Ver loja completa", "servicesTitle": "SERVIÇOS", "servicesSub": "Contrate impressão, livros, distribuição, rádio, aulas e marketing", "hire": "Contratar por e-mail", "from": "a partir de", "processTitle": "COMO CONTRATAR", "process": ["Escreva por e-mail contando seu projeto, país e serviço desejado.", "Respondemos com escopo, preço na sua moeda, prazos e forma de pagamento.", "Com o pagamento confirmado, começamos e enviamos avanços até entregar."], "note": "A distribuição chega a páginas e todos os sites onde o BandLab distribui; cada site decide a aprovação. Nenhum serviço garante aprovação, vendas ou ganhos.", "svc": [["Impressão sob demanda", "Seus livros e produtos impressos só quando vendem, sem estoque."], ["Publicação de livros", "Acompanhamento para editar, desenhar e publicar seu livro pronto para venda."], ["Distribuição em todos os sites onde o BandLab distribui", "Sua música em páginas e todos os sites onde o BandLab distribui, com direitos claros."], ["Rádio Agrez Draca", "Exposição programada da sua música na rádio 24/7, com preferência na rotação."], ["Aulas de guturais", "Aulas online de voz extrema, técnica e cuidado vocal, no seu ritmo."], ["Marketing online", "Estratégia e conteúdo para artistas: posicionamento, redes e captação de clientes."]]}, "de": {"hint": "Scrolle in der Box, um alle Videos zu sehen", "pressTitle": "PRESSKIT", "pressSub": "Komplettes Presskit, Lebenslauf und Portfolio von Agrez Draca", "pressView": "Presskit ansehen", "pressPdf": "PDF herunterladen", "booksTitle": "MEINE BÜCHER", "booksSub": "Bücher von Agrez Draca, Direktkauf", "buyBook": "Buch kaufen", "classesTitle": "GUTTURAL-UNTERRICHT", "classSub": "Online-Unterricht für Extremstimme und Gutturale", "class1": "Einzelstunde", "classPack": "Paket mit 4 Stunden", "bookNow": "Stunde buchen", "merchTitle": "MEIN MERCH", "merchSub": "Alles offizielle Merch, Endpreis im Shop für dein Land", "viewProduct": "Produkt ansehen", "store": "Ganzen Shop ansehen", "servicesTitle": "LEISTUNGEN", "servicesSub": "Druck, Bücher, Vertrieb, Radio, Unterricht und Marketing buchen", "hire": "Per E-Mail buchen", "from": "ab", "processTitle": "SO BUCHST DU", "process": ["Schreib uns eine E-Mail mit Projekt, Land und gewünschter Leistung.", "Wir antworten mit Umfang, Preis in deiner Währung, Zeiten und Zahlungsart.", "Nach Zahlungsbestätigung starten wir und senden Fortschritte bis zur Lieferung."], "note": "Der Vertrieb erreicht Seiten und alle Sites, auf denen BandLab vertreibt; jede Seite entscheidet über die Freigabe. Keine Leistung garantiert Freigabe, Verkäufe oder Einnahmen.", "svc": [["Print on Demand", "Deine Bücher und Produkte nur gedruckt, wenn sie sich verkaufen, ohne Lager."], ["Buchveröffentlichung", "Begleitung zum Editieren, Gestalten und Veröffentlichen deines Buchs."], ["Vertrieb auf allen Seiten, auf denen BandLab vertreibt", "Dein Song auf Seiten und allen Sites, auf denen BandLab vertreibt, mit klaren Rechten."], ["Radio Agrez Draca", "Geplante Ausstrahlung deines Songs im 24/7-Radio, mit Vorrang in der Rotation."], ["Guttural-Unterricht", "Online-Unterricht für Extremstimme, Technik und Stimmpflege, in deinem Tempo."], ["Online-Marketing", "Strategie und Inhalte für Künstler: Positionierung, Social Media und Kundengewinnung."]]}, "fi": {"hint": "Vieritä laatikon sisällä nähdäksesi kaikki videot", "pressTitle": "PRESSKIT", "pressSub": "Agrez Dracan täysi presskit, CV ja portfolio", "pressView": "Katso presskit", "pressPdf": "Lataa PDF", "booksTitle": "KIRJANI", "booksSub": "Agrez Dracan kirjat, osta suoraan", "buyBook": "Osta kirja", "classesTitle": "GUTTURAALITUNNIT", "classSub": "Ääriäänen ja gutturaalien verkkotunnit", "class1": "Yksittäinen tunti", "classPack": "4 tunnin paketti", "bookNow": "Varaa tunti", "merchTitle": "MERCHINI", "merchSub": "Kaikki virallinen merch, lopullinen hinta kaupassa maallesi", "viewProduct": "Katso tuote", "store": "Katso koko kauppa", "servicesTitle": "PALVELUT", "servicesSub": "Tilaa painatus, kirjat, jakelu, radio, tunnit ja markkinointi", "hire": "Tilaa sähköpostilla", "from": "alkaen", "processTitle": "NÄIN TILAAT", "process": ["Kirjoita sähköpostia projektistasi, maastasi ja haluamastasi palvelusta.", "Vastaamme laajuudella, hinnalla valuutassasi, aikataululla ja maksutavalla.", "Maksun vahvistuttua aloitamme ja lähetämme edistymistä toimitukseen asti."], "note": "Jakelu ulottuu sivuille ja kaikille sivustoille, joilla BandLab jakaa; jokainen sivusto päättää hyväksynnästä. Mikään palvelu ei takaa hyväksyntää, myyntiä tai tuloja.", "svc": [["Print on demand", "Kirjasi ja tuotteesi painetaan vain kun ne myyvät, ilman varastoa."], ["Kirjan julkaisu", "Ohjausta kirjasi editointiin, suunnitteluun ja julkaisuun myyntivalmiiksi."], ["Jakelu kaikilla sivustoilla, joilla BandLab jakaa", "Kappaleesi sivuilla ja kaikilla sivustoilla, joilla BandLab jakaa, oikeudet selkeinä."], ["Radio Agrez Draca", "Kappaleesi aikataulutettu näkyvyys 24/7-radiossa, etusijalla kierrossa."], ["Gutturaalitunnit", "Ääriäänen verkkotunnit, tekniikka ja äänenhuolto, omaan tahtiisi."], ["Verkkomarkkinointi", "Strategiaa ja sisältöä artisteille: asemointi, some ja asiakashankinta."]]}, "sv": {"hint": "Scrolla i rutan för att se alla videor", "pressTitle": "PRESSKIT", "pressSub": "Komplett presskit, CV och portfolio för Agrez Draca", "pressView": "Se presskit", "pressPdf": "Ladda ner PDF", "booksTitle": "MINA BÖCKER", "booksSub": "Böcker av Agrez Draca, köp direkt", "buyBook": "Köp bok", "classesTitle": "GUTTURALLEKTIONER", "classSub": "Onlinelektioner i extremröst och gutturale", "class1": "Enskild lektion", "classPack": "Paket med 4 lektioner", "bookNow": "Boka lektion", "merchTitle": "MIN MERCH", "merchSub": "All officiell merch, slutpris i butiken för ditt land", "viewProduct": "Se produkt", "store": "Se hela butiken", "servicesTitle": "TJÄNSTER", "servicesSub": "Boka tryck, böcker, distribution, radio, lektioner och marknadsföring", "hire": "Boka via e-post", "from": "från", "processTitle": "SÅ BOKAR DU", "process": ["Mejla oss om ditt projekt, land och tjänsten du vill ha.", "Vi svarar med omfattning, pris i din valuta, tider och betalningssätt.", "När betalningen bekräftats startar vi och skickar framsteg till leverans."], "note": "Distributionen når sidor och alla sajter där BandLab distribuerar; varje sajt beslutar om godkännande. Ingen tjänst garanterar godkännande, försäljning eller intäkter.", "svc": [["Print on demand", "Dina böcker och produkter trycks bara när de säljer, utan lager."], ["Bokutgivning", "Stöd för att redigera, designa och ge ut din bok redo för försäljning."], ["Distribution på alla sidor där BandLab distribuerar", "Din låt på sidor och alla sajter där BandLab distribuerar, med tydliga rättigheter."], ["Radio Agrez Draca", "Schemalagd exponering för din låt i 24/7-radion, med förtur i rotationen."], ["Gutturale lektioner", "Onlinelektioner i extremröst, teknik och röstvård, i din takt."], ["Onlinemarknadsföring", "Strategi och innehåll för artister: positionering, sociala medier och kundfångst."]]}, "no": {"hint": "Rull i boksen for å se alle videoene", "pressTitle": "PRESSKIT", "pressSub": "Komplett presskit, CV og portefølje for Agrez Draca", "pressView": "Se presskit", "pressPdf": "Last ned PDF", "booksTitle": "BØKENE MINE", "booksSub": "Bøker av Agrez Draca, kjøp direkte", "buyBook": "Kjøp bok", "classesTitle": "GUTTURALTIMER", "classSub": "Nettimer i ekstremstemme og gutturale", "class1": "Enkelttime", "classPack": "Pakke med 4 timer", "bookNow": "Bestill time", "merchTitle": "MERCHEN MIN", "merchSub": "All offisiell merch, sluttpris i butikken for ditt land", "viewProduct": "Se produkt", "store": "Se hele butikken", "servicesTitle": "TJENESTER", "servicesSub": "Bestill trykk, bøker, distribusjon, radio, timer og markedsføring", "hire": "Bestill via e-post", "from": "fra", "processTitle": "SLIK BESTILLER DU", "process": ["Send e-post om prosjektet ditt, land og tjenesten du ønsker.", "Vi svarer med omfang, pris i din valuta, tider og betalingsmåte.", "Når betalingen er bekreftet starter vi og sender fremgang til levering."], "note": "Distribusjonen når sider og alle nettsteder der BandLab distribuerer; hvert nettsted avgjør godkjenning. Ingen tjeneste garanterer godkjenning, salg eller inntekter.", "svc": [["Print on demand", "Bøkene og produktene dine trykkes bare når de selger, uten lager."], ["Bokutgivelse", "Veiledning for å redigere, designe og gi ut boken din klar for salg."], ["Distribusjon på alle sider der BandLab distribuerer", "Låten din på sider og alle nettsteder der BandLab distribuerer, med klare rettigheter."], ["Radio Agrez Draca", "Planlagt eksponering for låten din på 24/7-radioen, med fortrinn i rotasjonen."], ["Gutturale timer", "Nettimer i ekstremstemme, teknikk og stemmepleie, i ditt tempo."], ["Nettmarkedsføring", "Strategi og innhold for artister: posisjonering, sosiale medier og kundefangst."]]}, "nl": {"hint": "Scroll in de box om alle video's te zien", "pressTitle": "PRESSKIT", "pressSub": "Complete presskit, CV en portfolio van Agrez Draca", "pressView": "Bekijk presskit", "pressPdf": "PDF downloaden", "booksTitle": "MIJN BOEKEN", "booksSub": "Boeken van Agrez Draca, direct kopen", "buyBook": "Boek kopen", "classesTitle": "GUTTURALE LESSEN", "classSub": "Onlinelessen extreme stem en gutturale", "class1": "Losse les", "classPack": "Pakket van 4 lessen", "bookNow": "Les boeken", "merchTitle": "MIJN MERCH", "merchSub": "Alle officiële merch, eindprijs in de winkel voor jouw land", "viewProduct": "Product bekijken", "store": "Hele winkel bekijken", "servicesTitle": "DIENSTEN", "servicesSub": "Boek drukwerk, boeken, distributie, radio, lessen en marketing", "hire": "Boeken via e-mail", "from": "vanaf", "processTitle": "ZO BOEK JE", "process": ["Mail ons over je project, land en de dienst die je wilt.", "We antwoorden met scope, prijs in jouw valuta, tijden en betaalwijze.", "Na bevestigde betaling starten we en sturen we voortgang tot levering."], "note": "Distributie bereikt pagina's en alle sites waar BandLab distribueert; elke site beslist over goedkeuring. Geen dienst garandeert goedkeuring, verkoop of inkomsten.", "svc": [["Print on demand", "Je boeken en producten alleen gedrukt als ze verkopen, zonder voorraad."], ["Boekpublicatie", "Begeleiding om je boek te redigeren, ontwerpen en publiceren, klaar voor verkoop."], ["Distributie op alle sites waar BandLab distribueert", "Je nummer op pagina's en alle sites waar BandLab distribueert, met duidelijke rechten."], ["Radio Agrez Draca", "Geplande exposure voor je nummer op de 24/7-radio, met voorrang in de rotatie."], ["Gutturale lessen", "Onlinelessen extreme stem, techniek en stemzorg, in jouw tempo."], ["Onlinemarketing", "Strategie en content voor artiesten: positionering, social media en klantwerving."]]}, "fr": {"hint": "Fais défiler dans le cadre pour voir toutes les vidéos", "pressTitle": "PRESSKIT", "pressSub": "Presskit complet, CV et portfolio d'Agrez Draca", "pressView": "Voir le presskit", "pressPdf": "Télécharger le PDF", "booksTitle": "MES LIVRES", "booksSub": "Livres d'Agrez Draca, achat direct", "buyBook": "Acheter le livre", "classesTitle": "COURS DE GUTTURAUX", "classSub": "Cours en ligne de voix extrême et gutturaux", "class1": "Cours individuel", "classPack": "Pack de 4 cours", "bookNow": "Réserver un cours", "merchTitle": "MON MERCH", "merchSub": "Tout le merch officiel, prix final en boutique pour ton pays", "viewProduct": "Voir le produit", "store": "Voir toute la boutique", "servicesTitle": "SERVICES", "servicesSub": "Commande impression, livres, distribution, radio, cours et marketing", "hire": "Commander par e-mail", "from": "à partir de", "processTitle": "COMMENT COMMANDER", "process": ["Écris-nous par e-mail ton projet, ton pays et le service voulu.", "Nous répondons avec le périmètre, le prix dans ta monnaie, les délais et le paiement.", "Paiement confirmé, nous commençons et envoyons l'avancement jusqu'à livraison."], "note": "La distribution atteint les pages et tous les sites où BandLab distribue ; chaque site décide de l'approbation. Aucun service ne garantit approbation, ventes ni revenus.", "svc": [["Impression à la demande", "Tes livres et produits imprimés seulement quand ils se vendent, sans stock."], ["Publication de livres", "Accompagnement pour éditer, designer et publier ton livre prêt à vendre."], ["Distribution sur tous les sites où BandLab distribue", "Ton morceau sur les pages et tous les sites où BandLab distribue, droits clairs."], ["Radio Agrez Draca", "Exposition programmée de ton morceau sur la radio 24/7, avec priorité en rotation."], ["Cours de gutturaux", "Cours en ligne de voix extrême, technique et soin vocal, à ton rythme."], ["Marketing en ligne", "Stratégie et contenu pour artistes : positionnement, réseaux et captation de clients."]]}, "it": {"hint": "Scorri dentro il riquadro per vedere tutti i video", "pressTitle": "PRESSKIT", "pressSub": "Presskit completo, CV e portfolio di Agrez Draca", "pressView": "Vedi presskit", "pressPdf": "Scarica PDF", "booksTitle": "I MIEI LIBRI", "booksSub": "Libri di Agrez Draca, acquisto diretto", "buyBook": "Compra il libro", "classesTitle": "LEZIONI DI GUTTURALI", "classSub": "Lezioni online di voce estrema e gutturali", "class1": "Lezione singola", "classPack": "Pacchetto di 4 lezioni", "bookNow": "Prenota lezione", "merchTitle": "IL MIO MERCH", "merchSub": "Tutto il merch ufficiale, prezzo finale in negozio per il tuo paese", "viewProduct": "Vedi prodotto", "store": "Vedi tutto il negozio", "servicesTitle": "SERVIZI", "servicesSub": "Ordina stampa, libri, distribuzione, radio, lezioni e marketing", "hire": "Ordina via e-mail", "from": "da", "processTitle": "COME ORDINARE", "process": ["Scrivici via e-mail il tuo progetto, paese e servizio desiderato.", "Rispondiamo con ambito, prezzo nella tua valuta, tempi e pagamento.", "Confermato il pagamento, iniziamo e inviamo avanzamenti fino alla consegna."], "note": "La distribuzione raggiunge pagine e tutti i siti dove BandLab distribuisce; ogni sito decide l'approvazione. Nessun servizio garantisce approvazione, vendite o guadagni.", "svc": [["Stampa su richiesta", "I tuoi libri e prodotti stampati solo quando vendono, senza magazzino."], ["Pubblicazione di libri", "Accompagnamento per editare, progettare e pubblicare il tuo libro pronto alla vendita."], ["Distribuzione su tutti i siti dove BandLab distribuisce", "Il tuo brano su pagine e tutti i siti dove BandLab distribuisce, diritti chiari."], ["Radio Agrez Draca", "Esposizione programmata del tuo brano nella radio 24/7, con precedenza in rotazione."], ["Lezioni di gutturali", "Lezioni online di voce estrema, tecnica e cura vocale, al tuo ritmo."], ["Marketing online", "Strategia e contenuti per artisti: posizionamento, social e acquisizione clienti."]]}, "pl": {"hint": "Przewijaj w ramce, aby zobaczyć wszystkie filmy", "pressTitle": "PRESSKIT", "pressSub": "Kompletny presskit, CV i portfolio Agrez Draca", "pressView": "Zobacz presskit", "pressPdf": "Pobierz PDF", "booksTitle": "MOJE KSIĄŻKI", "booksSub": "Książki Agrez Draca, zakup bezpośredni", "buyBook": "Kup książkę", "classesTitle": "LEKCJE GUTTURALI", "classSub": "Lekcje online głosu ekstremalnego i gutturali", "class1": "Pojedyncza lekcja", "classPack": "Pakiet 4 lekcji", "bookNow": "Zarezerwuj lekcję", "merchTitle": "MÓJ MERCH", "merchSub": "Cały oficjalny merch, cena końcowa w sklepie dla twojego kraju", "viewProduct": "Zobacz produkt", "store": "Zobacz cały sklep", "servicesTitle": "USŁUGI", "servicesSub": "Zamów druk, książki, dystrybucję, radio, lekcje i marketing", "hire": "Zamów e-mailem", "from": "od", "processTitle": "JAK ZAMÓWIĆ", "process": ["Napisz e-mail o projekcie, kraju i wybranej usłudze.", "Odpowiadamy zakresem, ceną w twojej walucie, terminami i płatnością.", "Po potwierdzeniu płatności zaczynamy i wysyłamy postępy do dostawy."], "note": "Dystrybucja dociera na strony i do wszystkich serwisów, gdzie dystrybuuje BandLab; każdy serwis decyduje o akceptacji. Żadna usługa nie gwarantuje akceptacji, sprzedaży ani zarobków.", "svc": [["Druk na żądanie", "Twoje książki i produkty drukowane tylko gdy się sprzedają, bez magazynu."], ["Publikacja książek", "Wsparcie w redakcji, projekcie i publikacji książki gotowej do sprzedaży."], ["Dystrybucja we wszystkich serwisach, gdzie dystrybuuje BandLab", "Twój utwór na stronach i we wszystkich serwisach, gdzie dystrybuuje BandLab, z jasnymi prawami."], ["Radio Agrez Draca", "Zaplanowana ekspozycja twojego utworu w radiu 24/7, z pierwszeństwem w rotacji."], ["Lekcje gutturali", "Lekcje online głosu ekstremalnego, techniki i higieny głosu, w twoim tempie."], ["Marketing online", "Strategia i treści dla artystów: pozycjonowanie, social media i pozyskiwanie klientów."]]}, "ja": {"hint": "枠の中でスクロールして全動画を見る", "pressTitle": "プレスキット", "pressSub": "Agrez Dracaの完全なプレスキット、履歴書、ポートフォリオ", "pressView": "プレスキットを見る", "pressPdf": "PDFをダウンロード", "booksTitle": "私の本", "booksSub": "Agrez Dracaの本、直接購入", "buyBook": "本を買う", "classesTitle": "ガチュラルレッスン", "classSub": "エクストリームボイスとガチュラルのオンラインレッスン", "class1": "単発レッスン", "classPack": "4回パック", "bookNow": "レッスンを予約", "merchTitle": "私のマーチ", "merchSub": "公式マーチ全品、最終価格はあなたの国のストアで", "viewProduct": "商品を見る", "store": "ストア全体を見る", "servicesTitle": "サービス", "servicesSub": "印刷、本、配信、ラジオ、レッスン、マーケティングを依頼", "hire": "メールで依頼", "from": "〜から", "processTitle": "依頼方法", "process": ["プロジェクト、国、希望サービスをメールで送ってください。", "範囲、あなたの通貨での価格、期間、支払い方法を返信します。", "支払い確認後に開始し、納品まで進捗を送ります。"], "note": "配信はページとBandLabが配信する全サイトへ届きます。承認は各サイトが決めます。承認、売上、収益は保証されません。", "svc": [["オンデマンド印刷", "本や商品は売れた時だけ印刷、在庫なし。"], ["本の出版", "編集、デザイン、販売可能な出版までサポート。"], ["BandLabが配信する全サイトへの配信", "権利を明確にし、ページとBandLabが配信する全サイトへあなたの曲を届けます。"], ["Radio Agrez Draca", "24/7ラジオであなたの曲をスケジュール露出、ローテーション優先。"], ["ガチュラルレッスン", "エクストリームボイス、技術、声のケアのオンラインレッスン、あなたのペースで。"], ["オンラインマーケティング", "アーティスト向け戦略とコンテンツ：ポジショニング、SNS、顧客獲得。"]]}},PRICES={"mx": {"cur": "MXN", "book": [199, 500], "class": [299, 999], "radio": [100, 200, 400, 700], "svc": [499, 1499, 299, null, 299, 999]}, "latam": {"cur": "USD", "book": [12, 29], "class": [18, 59], "radio": [7, 20, 45, 65], "svc": [29, 79, 15, null, 18, 49]}, "north": {"cur": "USD", "book": [15, 39], "class": [25, 79], "radio": [10, 30, 70, 98], "svc": [49, 129, 25, null, 25, 79]}, "asia": {"cur": "USD", "book": [22, 59], "class": [35, 119], "radio": [15, 45, 105, 147], "svc": [69, 179, 35, null, 35, 119]}, "enbase": {"cur": "USD", "book": [9, 25], "class": [15, 49], "radio": [5, 15, 35, 49], "svc": [25, 69, 12, null, 15, 39]}},DSP=[["Spotify", "open.spotify.com", "https://open.spotify.com/"], ["Apple Music", "music.apple.com", "https://music.apple.com/"], ["Amazon", "music.amazon.com", "https://music.amazon.com/"], ["SoundCloud", "soundcloud.com", "https://soundcloud.com/"], ["YouTube Music", "music.youtube.com", "https://music.youtube.com/"], ["TikTok", "www.tiktok.com", "https://www.tiktok.com/"], ["TIDAL", "tidal.com", "https://tidal.com/"], ["Facebook Audio Library", "www.facebook.com", "https://blog.bandlab.com/bandlab-distribution-faq"], ["Facebook Fingerprinting", "www.facebook.com", "https://blog.bandlab.com/bandlab-distribution-faq"], ["Deezer", "www.deezer.com", "https://www.deezer.com/"], ["Gracenote", "www.gracenote.com", "https://blog.bandlab.com/bandlab-distribution-faq"], ["iHeartRadio", "www.iheart.com", "https://www.iheart.com/"], ["KkBox", "www.kkbox.com", "https://www.kkbox.com/"], ["LINE Music", "music.line.me", "https://music.line.me/"], ["Mixcloud", "www.mixcloud.com", "https://www.mixcloud.com/"], ["Napster", "www.napster.com", "https://www.napster.com/"], ["Pandora", "www.pandora.com", "https://www.pandora.com/"], ["Peloton", "www.onepeloton.com", "https://blog.bandlab.com/bandlab-distribution-faq"], ["Resso", "www.resso.com", "https://blog.bandlab.com/bandlab-distribution-faq"], ["Tencent", "www.tencentmusic.com", "https://blog.bandlab.com/bandlab-distribution-faq"]];
@@ -2192,8 +2140,7 @@ function render(){
  if(pl)pl.innerHTML=t.process.map(function(x){return"<li>"+esc(x)+"</li>"}).join("");
  var dl=document.getElementById("skullDonateLabel");if(dl)dl.textContent=DONATE[lang()];
 }
-/* Animaciones de recompensa: gastar, compra acreditada y donar.
-   Suaves, sin destellos bruscos, respeta prefers-reduced-motion. */
+
 window.__skullFx=function(kind,amount,balance){
  try{
   var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2226,7 +2173,7 @@ window.__skullFx=function(kind,amount,balance){
   if(pill)setTimeout(function(){pill.classList.remove("skull-pulse");void pill.offsetWidth;pill.classList.add("skull-pulse");setTimeout(function(){pill.classList.remove("skull-pulse")},950)},500);
  }catch(e){}
 };
-/* Donar calaveras a la canción que suena: descuento real en servidor. */
+
 function mountDonate(){
  var shop=document.getElementById("skullShop");if(!shop||document.getElementById("skullDonate"))return;
  var row=document.createElement("div");row.id="skullDonate";row.style.cssText="margin-top:10px;text-align:center";
@@ -2242,7 +2189,7 @@ function currentTrackId(){
 async function donateSkulls(amount){
  var track=currentTrackId();if(!track)return;
  try{
-  var r=await fetch("/api/skulls",{method:"POST",headers:devHeaders(),
+  var r=await fetch("./api/skulls",{method:"POST",headers:devHeaders(),
    body:JSON.stringify({op:"donate",amount:amount,track:track})});
   var d=await r.json().catch(function(){return null});
   if(d&&d.ok){
@@ -2252,14 +2199,14 @@ async function donateSkulls(amount){
    if(window.__AGREZ_CALAVERAS__&&window.__AGREZ_CALAVERAS__.setBalance)window.__AGREZ_CALAVERAS__.setBalance(d.balance,true);else try{localStorage.setItem("agrezCalaveras",String(d.balance))}catch(e){}
    var pill=document.getElementById("skullPill");
    if(pill&&window.__AGREZ_CALAVERAS__&&window.__AGREZ_CALAVERAS__.updateStay){
-     /* el saldo local se resincroniza en el siguiente get; reflejo inmediato: */
+     
      pill.textContent=pill.textContent.replace(/\d+/g,String(d.balance));
    }
   }
  }catch(e){}
 }
 
-/* Calificación guardada en servidor: conteo y promedio junto a las estrellas */
+
 function devHeaders(){var id="";try{id=localStorage.getItem("agrezDeviceId")||""}catch(e){}return {"content-type":"application/json","x-agrez-device":id}}
  var RATED={es:"calificaciones",en:"ratings",pt:"avaliações",de:"Bewertungen",fi:"arviota",sv:"betyg",no:"vurderinger",nl:"beoordelingen",fr:"notes",it:"valutazioni",pl:"ocen",ja:"件の評価"};
 var FIRST={es:"Sé el primero en calificar esta canción",en:"Be the first to rate this song",pt:"Seja o primeiro a avaliar esta música",de:"Bewerte diesen Song als Erster",fi:"Arvioi tämä kappale ensimmäisenä",sv:"Betygsätt den här låten först",no:"Vurder denne låten først",nl:"Beoordeel dit nummer als eerste",fr:"Sois le premier à noter ce morceau",it:"Valuta per primo questo brano",pl:"Oceń ten utwór jako pierwszy",ja:"この曲を最初に評価しよう"};
@@ -2278,14 +2225,14 @@ function paintRating(d){
 }
 async function loadRating(){
  var track=currentTrackId();if(!track||track===lastRatedTrack)return;lastRatedTrack=track;
- try{var r=await fetch("/api/ratings?track="+encodeURIComponent(track));
+ try{var r=await fetch("./api/ratings?track="+encodeURIComponent(track));
   var d=await r.json().catch(function(){return null});
   if(d&&d.ok&&currentTrackId()===track)paintRating(d)}catch(e){}
 }
 document.querySelectorAll("#stars button").forEach(function(b){
  b.addEventListener("click",async function(){
   var track=currentTrackId(),n=+b.getAttribute("data-n");if(!track||!n)return;
-  try{var r=await fetch("/api/ratings",{method:"POST",headers:devHeaders(),
+  try{var r=await fetch("./api/ratings",{method:"POST",headers:devHeaders(),
    body:JSON.stringify({track:track,stars:n})});
    var d=await r.json().catch(function(){return null});
    if(d&&d.ok){lastRatedTrack=track;paintRating(d);
@@ -2299,7 +2246,7 @@ new MutationObserver(function(){render()}).observe(document.documentElement,{att
 setInterval(function(){if(document.visibilityState==="visible")mountDonate()},5000);
 })();
 </script>
-<script id="oleada4r-thanks-js">(function(){var T={"es": ["AGRADECIMIENTOS Y MENCIONES", "Gracias a las bandas y artistas originales de los covers que interpreto. Cada interpretación es un homenaje; escúchalos en sus enlaces oficiales."], "en": ["THANKS AND MENTIONS", "Thanks to the original bands and artists behind the covers I perform. Every performance is a tribute; hear them at their official links."], "pt": ["AGRADECIMENTOS E MENÇÕES", "Obrigado às bandas e artistas originais dos covers que interpreto. Cada interpretação é uma homenagem; ouça-os nos links oficiais."], "de": ["DANK UND ERWÄHNUNGEN", "Danke an die Originalbands und Künstler der Covers, die ich spiele. Jede Darbietung ist eine Hommage; höre sie über ihre offiziellen Links."], "fi": ["KIITOKSET JA MAININNAT", "Kiitos covereiden alkuperäisille bändeille ja artisteille. Jokainen esitys on kunnianosoitus; kuuntele heitä virallisista linkeistä."], "sv": ["TACK OCH OMNÄMNANDEN", "Tack till originalbanden och artisterna bakom coverlåtarna jag framför. Varje framförande är en hyllning; hör dem via deras officiella länkar."], "no": ["TAKK OG OMNEEVNELSER", "Takk til originalbandene og artistene bak coverlåtene jeg fremfører. Hver fremføring er en hyllest; hør dem via deres offisielle lenker."], "nl": ["DANK EN VERMELDINGEN", "Dank aan de originele bands en artiesten achter de covers die ik speel. Elke uitvoering is een eerbetoon; beluister ze via hun officiële links."], "fr": ["REMERCIEMENTS ET MENTIONS", "Merci aux groupes et artistes originaux des reprises que j'interprète. Chaque interprétation est un hommage ; écoutez-les sur leurs liens officiels."], "it": ["RINGRAZIAMENTI E MENZIONI", "Grazie alle band e agli artisti originali delle cover che interpreto. Ogni interpretazione è un omaggio; ascoltali dai loro link ufficiali."], "pl": ["PODZIĘKOWANIA I WZMIANKI", "Dziękuję oryginalnym zespołom i artystom coverów, które wykonuję. Każde wykonanie to hołd; posłuchaj ich pod oficjalnymi linkami."], "ja": ["感謝とメンション", "私が演奏するカバーの原曲バンドとアーティストに感謝します。すべての演奏はオマージュです。公式リンクからお聴きください。"]};function paint(){var l=(document.documentElement.lang||navigator.language||'es').slice(0,2).toLowerCase();var t=T[l]||T.en;var a=document.getElementById('thanksTitle'),b=document.getElementById('thanksSub');if(a)a.textContent=t[0];if(b)b.textContent=t[1]}paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})})();</script><script id="oleada4r-user-js">
+<script id="4r-thanks-js">(function(){var T={"es": ["AGRADECIMIENTOS Y MENCIONES", "Gracias a las bandas y artistas originales de los covers que interpreto. Cada interpretación es un homenaje; escúchalos en sus enlaces oficiales."], "en": ["THANKS AND MENTIONS", "Thanks to the original bands and artists behind the covers I perform. Every performance is a tribute; hear them at their official links."], "pt": ["AGRADECIMENTOS E MENÇÕES", "Obrigado às bandas e artistas originais dos covers que interpreto. Cada interpretação é uma homenagem; ouça-os nos links oficiais."], "de": ["DANK UND ERWÄHNUNGEN", "Danke an die Originalbands und Künstler der Covers, die ich spiele. Jede Darbietung ist eine Hommage; höre sie über ihre offiziellen Links."], "fi": ["KIITOKSET JA MAININNAT", "Kiitos covereiden alkuperäisille bändeille ja artisteille. Jokainen esitys on kunnianosoitus; kuuntele heitä virallisista linkeistä."], "sv": ["TACK OCH OMNÄMNANDEN", "Tack till originalbanden och artisterna bakom coverlåtarna jag framför. Varje framförande är en hyllning; hör dem via deras officiella länkar."], "no": ["TAKK OG OMNEEVNELSER", "Takk til originalbandene og artistene bak coverlåtene jeg fremfører. Hver fremføring er en hyllest; hør dem via deres offisielle lenker."], "nl": ["DANK EN VERMELDINGEN", "Dank aan de originele bands en artiesten achter de covers die ik speel. Elke uitvoering is een eerbetoon; beluister ze via hun officiële links."], "fr": ["REMERCIEMENTS ET MENTIONS", "Merci aux groupes et artistes originaux des reprises que j'interprète. Chaque interprétation est un hommage ; écoutez-les sur leurs liens officiels."], "it": ["RINGRAZIAMENTI E MENZIONI", "Grazie alle band e agli artisti originali delle cover che interpreto. Ogni interpretazione è un omaggio; ascoltali dai loro link ufficiali."], "pl": ["PODZIĘKOWANIA I WZMIANKI", "Dziękuję oryginalnym zespołom i artystom coverów, które wykonuję. Każde wykonanie to hołd; posłuchaj ich pod oficjalnymi linkami."], "ja": ["感謝とメンション", "私が演奏するカバーの原曲バンドとアーティストに感謝します。すべての演奏はオマージュです。公式リンクからお聴きください。"]};function paint(){var l=(document.documentElement.lang||navigator.language||'es').slice(0,2).toLowerCase();var t=T[l]||T.en;var a=document.getElementById('thanksTitle'),b=document.getElementById('thanksSub');if(a)a.textContent=t[0];if(b)b.textContent=t[1]}paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})})();</script><script id="4r-user-js">
 (function(){"use strict";
 var btn=document.getElementById("userBtn"),sheet=document.getElementById("userSheet");
 if(!btn||!sheet)return;
@@ -2422,7 +2369,7 @@ refresh();
 })();
 </script>
 
-<style id="oleada4s-tiktok-css">
+<style id="4s-tiktok-css">
 #ttCard{position:fixed;right:14px;bottom:86px;z-index:9990;width:min(300px,calc(100vw - 28px));
  background:linear-gradient(160deg,rgba(18,8,10,.97),rgba(8,8,12,.97));border:1px solid rgba(255,0,80,.55);
  border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.65),0 0 0 1px rgba(0,242,234,.18);
@@ -2457,7 +2404,7 @@ refresh();
  </a>
  <a class="ttFollow" id="ttFollow" href="https://www.tiktok.com/@agrezdraca" target="_blank" rel="noopener"></a>
 </div>
-<script id="oleada4s-tiktok-js">
+<script id="4s-tiktok-js">
 (function(){
  try{if(sessionStorage.getItem('agrezTtCard'))return;}catch(e){}
  var T={
@@ -2490,10 +2437,8 @@ refresh();
 })();
 </script>
 
-<style id="oleada4v-css">
+<style id="4v-css">
 .fire-emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif;font-style:normal}
-/* Oleada5j (Agrez 2026-12-23 14:11 CST): 🔥 TODOS 🔥 / MIS /
-   🔥 VIDEOS 🔥, tres renglones centrados. */
 #catalogTitle .catalog-line{display:block;text-align:center;
  line-height:1.18;padding-left:.18em}
 #welcomeCard{position:fixed;left:14px;bottom:86px;z-index:9991;width:min(320px,calc(100vw - 28px));
@@ -2557,7 +2502,7 @@ refresh();
   <div id="commentMsg"></div>
  </div>
 </div>
-<script id="oleada4v-js">
+<script id="4v-js">
 (function(){
 "use strict";
 var T={
@@ -2615,7 +2560,7 @@ function afterTikTok(cb){
 async function welcomeCall(){
  try{
   var ref=new URLSearchParams(location.search).get("ref")||"";
-  var r=await fetch("/api/skulls",{method:"POST",headers:devHeaders(),cache:"no-store",
+  var r=await fetch("./api/skulls",{method:"POST",headers:devHeaders(),cache:"no-store",
    body:JSON.stringify({op:"welcome",ref:ref})});
   var d=await r.json().catch(function(){return null});
   if(!d||!d.ok)return null;
@@ -2653,13 +2598,10 @@ async function shareInvite(msgEl){
 }
 document.getElementById("welcomeInvite").addEventListener("click",function(){
  shareInvite(document.getElementById("welcomeInviteMsg"))});
-/* Bono +30: tras crear usuario o calificar, el servidor acredita solo. */
+
 ["userRegister","userLogin"].forEach(function(id){var b=document.getElementById(id);
  if(b)b.addEventListener("click",function(){setTimeout(welcomeCall,1600)})});
-/* Formato exacto Agrez 2026-12-23 14:14 CST:
-   🔥TODOS🔥 / 👉🏽 LOS👈🏽 / 🔥VIDEOS🔥 / 👹, centrado.
-   Mapa exacto de los 12 titulos; en espanol la palabra central es
-   LOS. Cualquier otro texto se reparte primera/medio/ultima. */
+
 var CATALOG_LINES={
  "TODOS MIS VIDEOS":["TODOS","LOS","VIDEOS"],
  "TODOS LOS VIDEOS":["TODOS","LOS","VIDEOS"],
@@ -2706,7 +2648,7 @@ function paintFire(){
 }
 paintFire();setInterval(paintFire,1200);
 new MutationObserver(paintFire).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
-/* Comentarios visibles de la canción que suena (prueba social real). */
+
 var commentsEl=document.createElement("div");commentsEl.id="songComments";
 var starsEl=document.getElementById("stars");
 if(starsEl)starsEl.insertAdjacentElement("afterend",commentsEl);
@@ -2714,7 +2656,7 @@ var lastCommentTrack=null;
 async function loadComments(){
  var track=currentTrack();if(!track||track===lastCommentTrack)return;lastCommentTrack=track;
  try{
-  var r=await fetch("/api/comments?track="+encodeURIComponent(track));
+  var r=await fetch("./api/comments?track="+encodeURIComponent(track));
   var d=await r.json().catch(function(){return null});
   if(!d||!d.ok||currentTrack()!==track)return;
   commentsEl.innerHTML=(d.comments||[]).slice(0,3).map(function(c){
@@ -2722,7 +2664,7 @@ async function loadComments(){
  }catch(e){}
 }
 setInterval(function(){if(document.visibilityState==="visible")loadComments()},4000);loadComments();
-/* 5 estrellas abre la emergente de comentario para Agrez Draca. */
+
 function paintComment(){
  var x=t();
  document.getElementById("commentTitle").textContent="★★★★★ "+x[9];
@@ -2759,7 +2701,7 @@ document.getElementById("commentSend").addEventListener("click",async function()
  if(!commentTrack||comment.length<2){msg.textContent=x[16];return}
  this.disabled=true;
  try{
-  var r=await fetch("/api/comments",{method:"POST",headers:devHeaders(),
+  var r=await fetch("./api/comments",{method:"POST",headers:devHeaders(),
    body:JSON.stringify({track:commentTrack,name:name,comment:comment})});
   var d=await r.json().catch(function(){return null});
   if(d&&d.ok){
@@ -2780,7 +2722,7 @@ new MutationObserver(function(){paintWelcome();paintComment()})
 </script>
 
 
-<style id="oleada4v-salida-css">
+<style id="4v-salida-css">
 #exitSheet{position:fixed;inset:0;z-index:9997;display:none;align-items:center;justify-content:center;
  background:rgba(0,0,0,.55);padding:16px}
 #exitSheet.open{display:flex}
@@ -2808,7 +2750,7 @@ new MutationObserver(function(){paintWelcome();paintComment()})
   <div id="exitMsg"></div>
  </div>
 </div>
-<script id="oleada4v-salida-js">
+<script id="4v-salida-js">
 (function(){
 "use strict";
 var T={
@@ -2841,9 +2783,7 @@ function open(){
  try{sessionStorage.setItem("agrezExitSeen","1")}catch(e){}
 }
 function close(){document.getElementById("exitSheet").classList.remove("open")}
-/* Intento de salida: cursor hacia arriba fuera de la ventana (cerrar o
-   cambiar de pestaña). Sin beforeunload y sin atrapar el botón atrás:
-   salir nunca se bloquea ni se retrasa. Una vez por sesión. */
+
 var enteredAt=Date.now(),lastY=null,lastT=0;
 document.addEventListener("mousemove",function(e){lastY=e.clientY;lastT=Date.now()},{passive:true});
 document.addEventListener("mouseout",function(e){
@@ -2866,7 +2806,7 @@ document.getElementById("exitSend").addEventListener("click",async function(){
  if(place.length<2){document.getElementById("exitPlace").focus();return}
  this.disabled=true;
  try{
-  var r=await fetch("/api/origin",{method:"POST",headers:{"content-type":"application/json","x-agrez-device":(function(){try{return localStorage.getItem("agrezDeviceId")||""}catch(e){return ""}})()},
+  var r=await fetch("./api/origin",{method:"POST",headers:{"content-type":"application/json","x-agrez-device":(function(){try{return localStorage.getItem("agrezDeviceId")||""}catch(e){return ""}})()},
    body:JSON.stringify({place:place}),keepalive:true});
   var d=await r.json().catch(function(){return null});
   if(d&&d.ok){msg.textContent=T[lang()][6];setTimeout(close,1400)}
@@ -2879,41 +2819,31 @@ paint();
 })();
 </script>
 
-<script src="assets/agrez-i18n-precios.js?v=oleada4u" defer></script>
+<script src="assets/agrez-i18n-precios.js?v=4u" defer></script>
 
-<style id="oleada4y-css">
-/* Pop TikTok y bienvenida bien centrados en la pantalla */
+<style id="4y-css">
 #ttCard,#welcomeCard{left:50%!important;right:auto!important;
  margin-left:0!important;margin-right:0!important;box-sizing:border-box;
  transform:translate(-50%,14px)}
 #ttCard.show,#welcomeCard.show{transform:translate(-50%,0)}
 #ttCard.hide{transform:translate(-50%,10px)}
 #welcomeCard:not(.show){transform:translate(-50%,14px)}
-/* Todas las X de cerrar bien centradas: TikTok, bienvenida, comentario
-   y salida. Rejilla centrada y sin padding ni margen heredados de las
-   reglas de botón de cada ventana; la X es un SVG simétrico. */
 #ttClose,#welcomeClose,#commentClose,#exitClose{display:grid!important;
  place-items:center!important;padding:0!important;margin:0!important;
  line-height:0!important;text-align:center!important;box-sizing:border-box}
 #ttClose svg,#welcomeClose svg,#commentClose svg,#exitClose svg{
  display:block;margin:auto}
-/* Botones de recuadros y emergentes centrados y alineados entre sí:
-   comentario, salida y bienvenida en columna centrada de igual ancho. */
 #commentSend,#commentShare,#exitSend,#exitStay,
 #welcomeUser,#welcomeRate,#welcomeInvite{display:flex;align-items:center;
  justify-content:center;text-align:center;width:min(300px,100%);
  min-height:46px;margin:8px auto 0;box-sizing:border-box}
 #commentMsg,#exitMsg,#welcomeInviteMsg{text-align:center}
-/* Perfil: filas de botones de igual ancho, texto centrado. */
 .user-card .row .show-btn{flex:1 1 140px;display:flex;align-items:center;
  justify-content:center;text-align:center;margin:0;box-sizing:border-box;
  min-height:44px}
-/* Paneles (menú, Poner la tuya, Donar): envío y copiar centrados. */
 .panel .send,.panel .copy-clabe{display:flex;align-items:center;
  justify-content:center;text-align:center;width:min(300px,100%);
  min-height:44px;margin:8px auto 0;box-sizing:border-box}
-/* Resto de clics alineados con sus recursos: tarjetas, acciones,
-   calaveras, idiomas, estrellas, video, anterior y play. */
 .show-btn{display:inline-flex;align-items:center;justify-content:center;
  text-align:center;min-height:44px;box-sizing:border-box;vertical-align:middle}
 .actions button,.row2 button,.skull-costs button,.skull-packs button{
@@ -2929,15 +2859,6 @@ paint();
  text-align:center;box-sizing:border-box}
 .skull-spend,.skull-choose-send{display:flex;align-items:center;
  justify-content:center;text-align:center;box-sizing:border-box}
-/* Visitas en un rincón: esquina inferior izquierda justo sobre la barra
-   Donar/Poner la tuya, compacto, texto centrado, sin capturar el scroll
-   (pointer-events none) y debajo de cualquier emergente. */
-/* Oleada5h (correccion Agrez 2026-12-23 14:08 CST): Visitas en
-   horizontal, fijo al scroll sobre el banner izquierdo, como un
-   palo: insignia contenida en el ancho del banner (50px celular)
-   con el texto horizontal en dos renglones, sin modificar el
-   banner, sin invadir contenido ni Donar/Poner la tuya y debajo
-   de cualquier emergente. En computadora, un renglon centrado. */
 #agrez-contador-fijo{left:3px!important;
  bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
  width:44px;max-width:44px;box-sizing:border-box;border-radius:12px;
@@ -2949,7 +2870,6 @@ paint();
  width:calc(var(--banner) - 20px);max-width:calc(var(--banner) - 20px);
  font-size:12px}
  #agrez-contador{padding:8px 10px;white-space:nowrap}}
-/* Contador Visitas: no estorba, aparece al cerrarse las ventanas */
 #agrez-contador-fijo{transition:opacity .4s ease,transform .4s ease,visibility .4s}
 body.agrez-pop-open #agrez-contador-fijo{opacity:0;visibility:hidden;
  pointer-events:none;transform:translateY(8px)}
@@ -2958,7 +2878,7 @@ body.agrez-pop-open #agrez-contador-fijo{opacity:0;visibility:hidden;
  #welcomeCard:not(.show){transform:translate(-50%,0)}
  #agrez-contador-fijo{transition:none}}
 </style>
-<script id="oleada4y-js">
+<script id="4y-js">
 (function(){
 "use strict";
 var tt=document.getElementById("ttCard"),
@@ -2966,8 +2886,7 @@ var tt=document.getElementById("ttCard"),
     counter=document.getElementById("agrez-contador-fijo");
 if(!counter)return;
 function seen(k){try{return !!sessionStorage.getItem(k)}catch(e){return false}}
-/* Gracia inicial: el contador espera a que las ventanas de entrada
-   aparezcan y se cierren; si ninguna aparece, se muestra solo. */
+
 var hideUntil=(seen("agrezTtCard")&&seen("agrezWelcomeSession"))
   ?0:Date.now()+3500;
 var timer=null;
@@ -2987,10 +2906,10 @@ function sync(){
 }
 function onMutate(records){
  records.forEach(function(r){
-  /* Al cerrarse TikTok puede seguir la bienvenida: esperar sin contador. */
+  
   if(r.target===tt&&tt.classList.contains("hide"))
    hideUntil=Math.max(hideUntil,Date.now()+2800);
-  /* Al cerrarse la bienvenida, el contador aparece tras el fundido. */
+  
   if(r.target===welcome&&!welcome.classList.contains("show")&&!welcome.hidden)
    hideUntil=Math.max(hideUntil,Date.now()+500);
  });
@@ -3005,12 +2924,7 @@ window.__AGREZ_POP_COUNTER__={sync:sync,isOpen:isOpen};
 })();
 </script>
 <script>
-/* Oleada5m: valor real de calaveras, canje intuitivo (Agrez
-   2026-12-23 14:15 y 14:16 CST). Pasos numerados, etiquetas
-   visibles, aire entre controles, nada cortado, precio correcto
-   por region, solo "Prueba 3 dias", nombre del artista.
-   Pagadas = credito prepago 1=1 MXN hasta 50%; escucha = lealtad
-   4=1 MXN tope 50. Bolsa patrocinada semanal. */
+
 (function(){
  var shop=document.getElementById("skullShop"); if(!shop||document.getElementById("skullValue"))return;
  var lang=(document.documentElement.lang||navigator.language||"es").slice(0,2);
@@ -3048,8 +2962,7 @@ window.__AGREZ_POP_COUNTER__={sync:sync,isOpen:isOpen};
  };
  var t=T[lang]||T.en;
  var KEYS=["radio-prueba","radio-semana","radio-mes","radio-destacado","clase","clases-4","libro-gutural","libro-premoniciones","distribucion"];
- /* Precio correcto por region: misma tabla de mercados vigente en
-    el sitio (radio, libros, clases y distribucion promo). */
+ 
  var ZONES={
   mx:{cur:"MXN",radio:[100,200,400,700],book:[199,500],cls:[299,999],dist:250},
   eur:{cur:"EUR",radio:[9,28,65,92],book:[13,32],cls:[18,59],dist:15},
@@ -3074,10 +2987,7 @@ window.__AGREZ_POP_COUNTER__={sync:sync,isOpen:isOpen};
  var mk=marketKey(),z=ZONES[mk]||ZONES.enbase;
  var prices=[z.radio[0],z.radio[1],z.radio[2],z.radio[3],z.cls[0],z.cls[1],z.book[0],z.book[1],z.dist];
  function fmt(n){return n.toLocaleString(lang==="es"?"es-MX":lang==="pt"?"pt-BR":"en-US")+" "+z.cur}
- /* Conversion por pais: 1 💀 = 1 MXN en Mexico; fuera, el
-    equivalente ajustado segun la escalera local vigente
-    (prueba 3 dias local / 100, la misma proporcion que
-    100 MXN en Mexico). */
+ 
  var unit=z.radio[0]/100;
  var unitTxt=unit===1?"1":unit>=10?String(Math.round(unit)):unit.toFixed(2);
  var conversion="💀 = "+unitTxt+" "+z.cur;
@@ -3134,12 +3044,11 @@ window.__AGREZ_POP_COUNTER__={sync:sync,isOpen:isOpen};
    t.sponsor+" · "+sponsorPrice+'</button></div></div>'+
   '<p id="skullValueMsg" aria-live="polite" style="margin:16px 0 0;min-height:22px;color:#ffe9c9;line-height:1.5"></p>';
  shop.appendChild(box);
- /* Misma identidad que gana/gasta/compra calaveras (agrezDeviceId
-    + cookie): contador exacto en tiempo real de esta conexion. */
+ 
  function device(){var id="";try{id=localStorage.getItem("agrezDeviceId")||""}catch(e){}
    if(!/^[A-Za-z0-9_-]{16,80}$/.test(id)){var m=document.cookie.match(/(?:^|; )agrez_device=([^;]+)/);id=m?decodeURIComponent(m[1]):""}
    return id}
- function api(body){return fetch("/api/skulls",{method:"POST",cache:"no-store",headers:{"content-type":"application/json","x-agrez-device":device()},body:JSON.stringify(body)}).then(function(r){return r.json()})}
+ function api(body){return fetch("./api/skulls",{method:"POST",cache:"no-store",headers:{"content-type":"application/json","x-agrez-device":device()},body:JSON.stringify(body)}).then(function(r){return r.json()})}
  function msg(s){document.getElementById("skullValueMsg").textContent=s}
  function render(d){
    if(!d||!Number.isInteger(d.paidBalance)||!Number.isInteger(d.freeBalance))return;
@@ -3189,7 +3098,7 @@ window.__AGREZ_POP_COUNTER__={sync:sync,isOpen:isOpen};
 })();
 </script>
 
-<style id="oleada5n-css">
+<style id="5n-css">
 .web-panel{text-align:left;max-height:72dvh;overflow:auto;overscroll-behavior:contain}
 .web-panel h2{text-align:center}
 .web-panel h3{margin:14px 0 6px;color:#ffd166;font-size:14px;letter-spacing:.06em;text-align:center}
@@ -3215,10 +3124,8 @@ button.show-btn{cursor:pointer;font:inherit}
 .merch-x{position:absolute;top:10px;right:10px;width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid #ffb36b;background:#8f0f1d;color:#fff;font-weight:900;cursor:pointer}
 .merch-x svg{display:block}
 </style>
-<script id="oleada5n-js">
-/* Oleada5n (Agrez 2026-12-23 14:25 y 14:26 CST): telarana arriba a
-   la izquierda, botones con funcion real, apartar clase con CLABE o
-   tarjeta segura, cursos directo y merch con vista previa. */
+<script id="5n-js">
+
 (function(){
  "use strict";
  var lang=(document.documentElement.lang||navigator.language||"es").slice(0,2).toLowerCase();
@@ -3267,7 +3174,7 @@ button.show-btn{cursor:pointer;font:inherit}
   var p=$("linksPanel");if(p&&!p.hidden){p.hidden=true;$("nodes").setAttribute("aria-expanded","false")}
  });
 
- /* Precio de clase por region: misma tabla vigente del sitio. */
+ 
  var CLS={mx:["MXN",299,999],eur:["EUR",18,59],gbp:["GBP",15,49],cad:["CAD",27,89],
   aud:["AUD",29,99],sek:["SEK",199,649],nok:["NOK",189,619],pln:["PLN",79,259],
   jpy:["JPY",2900,9500],brl:["BRL",69,229],clp:["CLP",12990,42990],
@@ -3307,7 +3214,7 @@ button.show-btn{cursor:pointer;font:inherit}
  async function pay(method){
   var msg=$("classBookMsg");msg.textContent=t.wait;
   try{
-   var r=await fetch("/api/skulls",{method:"POST",headers:deviceHeaders(),
+   var r=await fetch("./api/skulls",{method:"POST",headers:deviceHeaders(),
     body:JSON.stringify({op:"secure-checkout",package:selected,
                          market:market(),payMethod:method})});
    var d=await r.json().catch(function(){return null});
@@ -3328,7 +3235,7 @@ button.show-btn{cursor:pointer;font:inherit}
  if($("classPayClabe"))$("classPayClabe").addEventListener("click",function(){pay("clabe")});
  if($("classPayCard"))$("classPayCard").addEventListener("click",function(){pay("card")});
 
- /* Agregar metodo de pago: funcion real, abre la compra de calaveras. */
+ 
  var pm=$("userPayMethod");
  if(pm)pm.onclick=function(){
   var sheet=$("userSheet");if(sheet)sheet.classList.remove("open");
@@ -3337,7 +3244,7 @@ button.show-btn{cursor:pointer;font:inherit}
   if(shop)shop.scrollIntoView({behavior:"smooth",block:"center"});
  };
 
- /* Merch: vista previa, producto oficial, TikTok Shop y Marketplace. */
+ 
  var sheet=document.createElement("div");
  sheet.className="merch-sheet";sheet.id="merchSheet";
  sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");
@@ -3384,7 +3291,7 @@ button.show-btn{cursor:pointer;font:inherit}
  });
 })();
 </script>
-<script id="oleada5o-support-js">(function(){var T={"es": ["🤝 APOYO Y PREVENCIÓN", "Si tú o alguien cercano atraviesa una crisis, pensamientos de suicidio o problemas con el consumo de sustancias, no estás solo: hay ayuda gratuita y confidencial.", "📞 Línea de la Vida · 800 911 2000 · 24/7", "Línea de la Vida · sitio oficial", "Ayuda en tu país · IASP", "Consumo de sustancias · CIJ", "Prevención y tratamiento · UNODC", "Si hay peligro inmediato para una vida, llama ahora a los servicios de emergencia de tu país (911 en México)."], "en": ["🤝 SUPPORT AND PREVENTION", "If you or someone close to you is going through a crisis, thoughts of suicide or problems with substance use, you are not alone: free, confidential help is available.", "📞 Línea de la Vida (Mexico) · 800 911 2000 · 24/7", "Línea de la Vida · official site", "Help in your country · IASP", "Substance use · CIJ (Mexico)", "Prevention and treatment · UNODC", "If a life is in immediate danger, call your country's emergency services now (911 in Mexico)."], "pt": ["🤝 APOIO E PREVENÇÃO", "Se você ou alguém próximo está em crise, com pensamentos de suicídio ou problemas com o consumo de substâncias, você não está sozinho: há ajuda gratuita e confidencial.", "📞 Línea de la Vida (México) · 800 911 2000 · 24/7", "Línea de la Vida · site oficial", "Ajuda no seu país · IASP", "Consumo de substâncias · CIJ (México)", "Prevenção e tratamento · UNODC", "Se houver perigo imediato para uma vida, ligue agora para os serviços de emergência do seu país (911 no México)."], "de": ["🤝 HILFE UND PRÄVENTION", "Wenn du oder jemand in deiner Nähe eine Krise, Suizidgedanken oder Probleme mit Substanzkonsum durchlebt, bist du nicht allein: Es gibt kostenlose, vertrauliche Hilfe.", "📞 Línea de la Vida (Mexiko) · 800 911 2000 · 24/7", "Línea de la Vida · offizielle Seite", "Hilfe in deinem Land · IASP", "Substanzkonsum · CIJ (Mexiko)", "Prävention und Behandlung · UNODC", "Bei unmittelbarer Lebensgefahr rufe jetzt den Notruf deines Landes an (911 in Mexiko)."], "fi": ["🤝 TUKI JA EHKÄISY", "Jos sinä tai läheisesi on kriisissä, sinulla on itsetuhoisia ajatuksia tai päihdeongelmia, et ole yksin: maksutonta ja luottamuksellista apua on saatavilla.", "📞 Línea de la Vida (Meksiko) · 800 911 2000 · 24/7", "Línea de la Vida · virallinen sivusto", "Apua omassa maassasi · IASP", "Päihteiden käyttö · CIJ (Meksiko)", "Ehkäisy ja hoito · UNODC", "Jos henki on välittömässä vaarassa, soita heti maasi hätänumeroon (911 Meksikossa)."], "sv": ["🤝 STÖD OCH FÖREBYGGANDE", "Om du eller någon nära dig går igenom en kris, har självmordstankar eller problem med substansbruk är du inte ensam: det finns gratis och konfidentiell hjälp.", "📞 Línea de la Vida (Mexiko) · 800 911 2000 · 24/7", "Línea de la Vida · officiell webbplats", "Hjälp i ditt land · IASP", "Substansbruk · CIJ (Mexiko)", "Förebyggande och behandling · UNODC", "Om ett liv är i omedelbar fara, ring ditt lands nödnummer nu (911 i Mexiko)."], "no": ["🤝 STØTTE OG FOREBYGGING", "Hvis du eller noen nær deg går gjennom en krise, har selvmordstanker eller problemer med rusmiddelbruk, er du ikke alene: det finnes gratis og konfidensiell hjelp.", "📞 Línea de la Vida (Mexico) · 800 911 2000 · 24/7", "Línea de la Vida · offisiell side", "Hjelp i ditt land · IASP", "Rusmiddelbruk · CIJ (Mexico)", "Forebygging og behandling · UNODC", "Hvis et liv er i umiddelbar fare, ring nødnummeret i landet ditt nå (911 i Mexico)."], "nl": ["🤝 STEUN EN PREVENTIE", "Als jij of iemand in je omgeving een crisis doormaakt, zelfmoordgedachten heeft of problemen met middelengebruik, sta je er niet alleen voor: er is gratis en vertrouwelijke hulp.", "📞 Línea de la Vida (Mexico) · 800 911 2000 · 24/7", "Línea de la Vida · officiële site", "Hulp in jouw land · IASP", "Middelengebruik · CIJ (Mexico)", "Preventie en behandeling · UNODC", "Als een leven direct in gevaar is, bel dan nu de hulpdiensten van jouw land (911 in Mexico)."], "fr": ["🤝 SOUTIEN ET PRÉVENTION", "Si toi ou un proche traverse une crise, des pensées suicidaires ou des problèmes de consommation de substances, tu n'es pas seul : une aide gratuite et confidentielle existe.", "📞 Línea de la Vida (Mexique) · 800 911 2000 · 24/7", "Línea de la Vida · site officiel", "Aide dans ton pays · IASP", "Consommation de substances · CIJ (Mexique)", "Prévention et traitement · UNODC", "Si une vie est en danger immédiat, appelle maintenant les secours de ton pays (911 au Mexique)."], "it": ["🤝 SUPPORTO E PREVENZIONE", "Se tu o una persona a te vicina sta attraversando una crisi, pensieri di suicidio o problemi con il consumo di sostanze, non sei solo: esiste un aiuto gratuito e riservato.", "📞 Línea de la Vida (Messico) · 800 911 2000 · 24/7", "Línea de la Vida · sito ufficiale", "Aiuto nel tuo paese · IASP", "Consumo di sostanze · CIJ (Messico)", "Prevenzione e trattamento · UNODC", "Se una vita è in pericolo immediato, chiama ora i servizi di emergenza del tuo paese (911 in Messico)."], "pl": ["🤝 WSPARCIE I PROFILAKTYKA", "Jeśli ty lub ktoś bliski przechodzi kryzys, ma myśli samobójcze lub problemy z używaniem substancji, nie jesteś sam: dostępna jest bezpłatna i poufna pomoc.", "📞 Línea de la Vida (Meksyk) · 800 911 2000 · 24/7", "Línea de la Vida · oficjalna strona", "Pomoc w twoim kraju · IASP", "Używanie substancji · CIJ (Meksyk)", "Profilaktyka i leczenie · UNODC", "Jeśli życie jest w bezpośrednim niebezpieczeństwie, zadzwoń teraz na numer alarmowy swojego kraju (911 w Meksyku)."], "ja": ["🤝 サポートと予防", "あなたや身近な人が危機、自殺念慮、物質使用の問題に直面していても、一人ではありません。無料で秘密厳守の支援があります。", "📞 Línea de la Vida（メキシコ）· 800 911 2000 · 24時間対応", "Línea de la Vida · 公式サイト", "あなたの国の支援 · IASP", "物質使用 · CIJ（メキシコ）", "予防と治療 · UNODC", "命に差し迫った危険がある場合は、今すぐ自国の緊急サービスに電話してください（メキシコでは911）。"]};var IDS=['supportTitle','supportSub','supportCall','supportMx','supportIntl','supportCij','supportUnodc','supportNote'];function paint(){var l=(document.documentElement.lang||navigator.language||'es').slice(0,2).toLowerCase();var t=T[l]||T.en;for(var i=0;i<IDS.length;i++){var e=document.getElementById(IDS[i]);if(e)e.textContent=t[i]}}paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})})();</script><script id="oleada5w-pwa">
+<script id="5o-support-js">(function(){var T={"es": ["🤝 APOYO Y PREVENCIÓN", "Si tú o alguien cercano atraviesa una crisis, pensamientos de suicidio o problemas con el consumo de sustancias, no estás solo: hay ayuda gratuita y confidencial.", "📞 Línea de la Vida · 800 911 2000 · 24/7", "Línea de la Vida · sitio oficial", "Ayuda en tu país · IASP", "Consumo de sustancias · CIJ", "Prevención y tratamiento · UNODC", "Si hay peligro inmediato para una vida, llama ahora a los servicios de emergencia de tu país (911 en México)."], "en": ["🤝 SUPPORT AND PREVENTION", "If you or someone close to you is going through a crisis, thoughts of suicide or problems with substance use, you are not alone: free, confidential help is available.", "📞 Línea de la Vida (Mexico) · 800 911 2000 · 24/7", "Línea de la Vida · official site", "Help in your country · IASP", "Substance use · CIJ (Mexico)", "Prevention and treatment · UNODC", "If a life is in immediate danger, call your country's emergency services now (911 in Mexico)."], "pt": ["🤝 APOIO E PREVENÇÃO", "Se você ou alguém próximo está em crise, com pensamentos de suicídio ou problemas com o consumo de substâncias, você não está sozinho: há ajuda gratuita e confidencial.", "📞 Línea de la Vida (México) · 800 911 2000 · 24/7", "Línea de la Vida · site oficial", "Ajuda no seu país · IASP", "Consumo de substâncias · CIJ (México)", "Prevenção e tratamento · UNODC", "Se houver perigo imediato para uma vida, ligue agora para os serviços de emergência do seu país (911 no México)."], "de": ["🤝 HILFE UND PRÄVENTION", "Wenn du oder jemand in deiner Nähe eine Krise, Suizidgedanken oder Probleme mit Substanzkonsum durchlebt, bist du nicht allein: Es gibt kostenlose, vertrauliche Hilfe.", "📞 Línea de la Vida (Mexiko) · 800 911 2000 · 24/7", "Línea de la Vida · offizielle Seite", "Hilfe in deinem Land · IASP", "Substanzkonsum · CIJ (Mexiko)", "Prävention und Behandlung · UNODC", "Bei unmittelbarer Lebensgefahr rufe jetzt den Notruf deines Landes an (911 in Mexiko)."], "fi": ["🤝 TUKI JA EHKÄISY", "Jos sinä tai läheisesi on kriisissä, sinulla on itsetuhoisia ajatuksia tai päihdeongelmia, et ole yksin: maksutonta ja luottamuksellista apua on saatavilla.", "📞 Línea de la Vida (Meksiko) · 800 911 2000 · 24/7", "Línea de la Vida · virallinen sivusto", "Apua omassa maassasi · IASP", "Päihteiden käyttö · CIJ (Meksiko)", "Ehkäisy ja hoito · UNODC", "Jos henki on välittömässä vaarassa, soita heti maasi hätänumeroon (911 Meksikossa)."], "sv": ["🤝 STÖD OCH FÖREBYGGANDE", "Om du eller någon nära dig går igenom en kris, har självmordstankar eller problem med substansbruk är du inte ensam: det finns gratis och konfidentiell hjälp.", "📞 Línea de la Vida (Mexiko) · 800 911 2000 · 24/7", "Línea de la Vida · officiell webbplats", "Hjälp i ditt land · IASP", "Substansbruk · CIJ (Mexiko)", "Förebyggande och behandling · UNODC", "Om ett liv är i omedelbar fara, ring ditt lands nödnummer nu (911 i Mexiko)."], "no": ["🤝 STØTTE OG FOREBYGGING", "Hvis du eller noen nær deg går gjennom en krise, har selvmordstanker eller problemer med rusmiddelbruk, er du ikke alene: det finnes gratis og konfidensiell hjelp.", "📞 Línea de la Vida (Mexico) · 800 911 2000 · 24/7", "Línea de la Vida · offisiell side", "Hjelp i ditt land · IASP", "Rusmiddelbruk · CIJ (Mexico)", "Forebygging og behandling · UNODC", "Hvis et liv er i umiddelbar fare, ring nødnummeret i landet ditt nå (911 i Mexico)."], "nl": ["🤝 STEUN EN PREVENTIE", "Als jij of iemand in je omgeving een crisis doormaakt, zelfmoordgedachten heeft of problemen met middelengebruik, sta je er niet alleen voor: er is gratis en vertrouwelijke hulp.", "📞 Línea de la Vida (Mexico) · 800 911 2000 · 24/7", "Línea de la Vida · officiële site", "Hulp in jouw land · IASP", "Middelengebruik · CIJ (Mexico)", "Preventie en behandeling · UNODC", "Als een leven direct in gevaar is, bel dan nu de hulpdiensten van jouw land (911 in Mexico)."], "fr": ["🤝 SOUTIEN ET PRÉVENTION", "Si toi ou un proche traverse une crise, des pensées suicidaires ou des problèmes de consommation de substances, tu n'es pas seul : une aide gratuite et confidentielle existe.", "📞 Línea de la Vida (Mexique) · 800 911 2000 · 24/7", "Línea de la Vida · site officiel", "Aide dans ton pays · IASP", "Consommation de substances · CIJ (Mexique)", "Prévention et traitement · UNODC", "Si une vie est en danger immédiat, appelle maintenant les secours de ton pays (911 au Mexique)."], "it": ["🤝 SUPPORTO E PREVENZIONE", "Se tu o una persona a te vicina sta attraversando una crisi, pensieri di suicidio o problemi con il consumo di sostanze, non sei solo: esiste un aiuto gratuito e riservato.", "📞 Línea de la Vida (Messico) · 800 911 2000 · 24/7", "Línea de la Vida · sito ufficiale", "Aiuto nel tuo paese · IASP", "Consumo di sostanze · CIJ (Messico)", "Prevenzione e trattamento · UNODC", "Se una vita è in pericolo immediato, chiama ora i servizi di emergenza del tuo paese (911 in Messico)."], "pl": ["🤝 WSPARCIE I PROFILAKTYKA", "Jeśli ty lub ktoś bliski przechodzi kryzys, ma myśli samobójcze lub problemy z używaniem substancji, nie jesteś sam: dostępna jest bezpłatna i poufna pomoc.", "📞 Línea de la Vida (Meksyk) · 800 911 2000 · 24/7", "Línea de la Vida · oficjalna strona", "Pomoc w twoim kraju · IASP", "Używanie substancji · CIJ (Meksyk)", "Profilaktyka i leczenie · UNODC", "Jeśli życie jest w bezpośrednim niebezpieczeństwie, zadzwoń teraz na numer alarmowy swojego kraju (911 w Meksyku)."], "ja": ["🤝 サポートと予防", "あなたや身近な人が危機、自殺念慮、物質使用の問題に直面していても、一人ではありません。無料で秘密厳守の支援があります。", "📞 Línea de la Vida（メキシコ）· 800 911 2000 · 24時間対応", "Línea de la Vida · 公式サイト", "あなたの国の支援 · IASP", "物質使用 · CIJ（メキシコ）", "予防と治療 · UNODC", "命に差し迫った危険がある場合は、今すぐ自国の緊急サービスに電話してください（メキシコでは911）。"]};var IDS=['supportTitle','supportSub','supportCall','supportMx','supportIntl','supportCij','supportUnodc','supportNote'];function paint(){var l=(document.documentElement.lang||navigator.language||'es').slice(0,2).toLowerCase();var t=T[l]||T.en;for(var i=0;i<IDS.length;i++){var e=document.getElementById(IDS[i]);if(e)e.textContent=t[i]}}paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})})();</script><script id="5w-pwa">
 (function(){
  var deferred=null;
  var btn=document.getElementById("installRadioBtn");
@@ -3421,10 +3328,7 @@ button.show-btn{cursor:pointer;font:inherit}
    :"Abre el menú de tu navegador y elige Instalar aplicación o Agregar a pantalla de inicio.");
  });
  if(wbtn)wbtn.addEventListener("click",function(){
-  /* Widget real donde el sistema lo soporta: manifest widgets
-     (Windows) se ofrece al instalar la app. En Android/iPhone el
-     navegador no puede crear el widget por la página: instrucción
-     honesta, sin fingir que se instaló. */
+  
   if(/Windows/.test(ua)){
    say("En Windows: instala la aplicación con Descargar aplicación y luego agrega el widget Radio Agrez Draca desde el panel de widgets (Win+W).");
   }else if(ios){
@@ -3435,7 +3339,7 @@ button.show-btn{cursor:pointer;font:inherit}
  });
  if("serviceWorker" in navigator&&!/musical_ly|BytedanceWebview|TikTok/i.test(ua)){
   window.addEventListener("load",function(){
-   navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"})
+   navigator.serviceWorker.register("./sw.js",{scope:"/",updateViaCache:"none"})
     .then(function(reg){if(reg&&reg.update)reg.update()})
     .catch(function(){});
   });
@@ -3444,7 +3348,7 @@ button.show-btn{cursor:pointer;font:inherit}
 </script>
 <script id="cola-compartida-indefinida">
 (function(){
-  // Cola compartida radio/app/widget: misma API, mismo orden, visual 10.
+  
   var API='https://agrezdraca.dpdns.org/api/queue';
   var params=new URLSearchParams(location.search);
   var surface=params.get('source')==='widget'?'widget':
@@ -3490,7 +3394,7 @@ button.show-btn{cursor:pointer;font:inherit}
     var base=baseVisibleQueue(atMs||localNowMs());
     if(!state.visible||!state.visible.length)return base.slice(0,10);
     var out=state.visible.slice(0,10).map(mapEntry);
-    // Si la compartida aún espera su horario, la canción viva sigue primero.
+    
     if(out[0]&&out[0].status==='waiting'&&base[0])out.unshift(base[0]);
     var seen=new Set(out.map(function(v){return (v.source||'youtube')+':'+v.id}));
     for(var i=0;i<base.length&&out.length<10;i++){
@@ -3519,7 +3423,7 @@ button.show-btn{cursor:pointer;font:inherit}
         flashRow(video.id);return true;
       }
     }catch(e){}
-    // Sin red se conserva el comportamiento local anterior, sin romper la radio.
+    
     return baseEnqueueVideo(video,preferredOffset,opts);
   };
   window.AGREZ_SHARED_QUEUE={
@@ -3545,7 +3449,7 @@ button.show-btn{cursor:pointer;font:inherit}
 <button id="agrez-offline-btn" type="button" hidden>
   Descargar para escuchar sin conexión
 </button>
-<script src="/offline/offline.js" defer></script>
+<script src="./offline/offline.js" defer></script>
 <script>
   window.addEventListener('DOMContentLoaded', function () {
     if (window.AGREZ_OFFLINE) {

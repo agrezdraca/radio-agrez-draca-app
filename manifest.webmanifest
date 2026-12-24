@@ -1,9 +1,9 @@
 {
  "name": "Radio Agrez Draca",
  "short_name": "Radio Agrez",
- "id": "/?source=app",
- "start_url": "/?source=app",
- "scope": "/",
+ "id": "./?source=app",
+ "start_url": "./?source=app",
+ "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#070102",
@@ -17,19 +17,19 @@
  "description": "Radio Agrez Draca, micrófono abierto 24/7. Tu voz, tu arte, tu momento.",
  "icons": [
   {
-   "src": "/assets/icon-192.png",
+   "src": "assets/icon-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "/assets/icon-512.png",
+   "src": "assets/icon-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "/assets/icon-maskable-512.png",
+   "src": "assets/icon-maskable-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
@@ -39,10 +39,10 @@
   {
    "name": "Radio en vivo",
    "short_name": "Radio en vivo",
-   "url": "/?source=app",
+   "url": "./?source=app",
    "icons": [
     {
-     "src": "/assets/icon-192.png",
+     "src": "assets/icon-192.png",
      "sizes": "192x192"
     }
    ]
@@ -60,14 +60,14 @@
    "type": "application/json",
    "screenshots": [
     {
-     "src": "/assets/icon-512.png",
+     "src": "assets/icon-512.png",
      "sizes": "512x512",
      "label": "Radio Agrez Draca"
     }
    ],
    "icons": [
     {
-     "src": "/assets/icon-192.png",
+     "src": "assets/icon-192.png",
      "sizes": "192x192"
     }
    ],
