@@ -50,3 +50,10 @@ La página, la aplicación instalada y el widget usan la misma radio oficial y s
 ## Derechos
 
 © 2026 Agrez Draca. Todos los derechos reservados. Consulta LICENSE. La marca, el nombre, la imagen, la música, los textos y el contenido visual pertenecen a Agrez Draca o a sus respectivos titulares.
+
+
+## Aplicación directa y paquete para computadora
+
+- App directa instalable (celular y computadora): https://agrezdraca.github.io/radio-agrez-draca-app/
+- Paquete ZIP para computadora e instrucciones: https://github.com/agrezdraca/radio-agrez-draca-app/releases/tag/v1.0.0
+- Radio oficial: https://radio.agrezdraca.dpdns.org/
