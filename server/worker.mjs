@@ -497,9 +497,10 @@ async function masterDaySequence(env,base,dayIndex){
  return{seq,starts,total:acc};
 }
 let masterRequestsReadyPromise = null;
-async function ensureMasterRequests(env) { // [04-cola] memoizado por isolate
+async function ensureMasterRequests(env) { // [cola-v2] memoizado por isolate
   if (!masterRequestsReadyPromise) {
     masterRequestsReadyPromise = (async () => {
+      // Tabla legada intacta: es la fuente de migracion y el respaldo.
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS master_requests (
         slot_start INTEGER PRIMARY KEY,seq INTEGER NOT NULL UNIQUE,
         video_key TEXT NOT NULL,video_id TEXT NOT NULL,video_source TEXT NOT NULL DEFAULT 'youtube',
@@ -507,9 +508,98 @@ async function ensureMasterRequests(env) { // [04-cola] memoizado por isolate
         duration INTEGER NOT NULL DEFAULT 180,slot_duration INTEGER NOT NULL DEFAULT 180,
         requester_id TEXT NOT NULL DEFAULT '',surface TEXT NOT NULL DEFAULT 'web',
         created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,request_count INTEGER NOT NULL DEFAULT 1)`).run();
-      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_master_requests_video ON master_requests(video_key,slot_start)").run();
-      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_master_requests_requester ON master_requests(requester_id,slot_start)").run();
-      await env.DB.prepare("DELETE FROM master_requests WHERE video_source='tiktok'").run();
+      // [cola-v2] La cola real vive en v2: id AUTOINCREMENT = seq FIFO,
+      // slot_start anulable (lista de espera), clase de prioridad,
+      // sesion solicitante, heartbeat y estado explicito. D1 es SQLite:
+      // los indices unicos parciales de abajo estan soportados.
+      await env.DB.batch([
+        env.DB.prepare(`CREATE TABLE IF NOT EXISTS master_requests_v2 (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,seq INTEGER NOT NULL DEFAULT 0,
+          video_key TEXT NOT NULL,video_id TEXT NOT NULL,video_source TEXT NOT NULL DEFAULT 'youtube',
+          title TEXT NOT NULL DEFAULT '',author TEXT NOT NULL DEFAULT '',thumb TEXT NOT NULL DEFAULT '',
+          duration INTEGER NOT NULL DEFAULT 180,
+          slot_start INTEGER,slot_duration INTEGER NOT NULL DEFAULT 180,prev_slot_start INTEGER,
+          status TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN
+            ('waiting','playing','waitlist','done','cancelled','superseded','expired')),
+          priority_class INTEGER NOT NULL DEFAULT 1 CHECK (priority_class IN (0,1)),
+          target_offset INTEGER NOT NULL DEFAULT 0,
+          session_id TEXT NOT NULL DEFAULT '',requester_id TEXT NOT NULL DEFAULT '',
+          surface TEXT NOT NULL DEFAULT 'web',committed INTEGER NOT NULL DEFAULT 0,
+          idem_key TEXT NOT NULL DEFAULT '',entitlement_id TEXT NOT NULL DEFAULT '',
+          created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,last_seen_at INTEGER NOT NULL,
+          request_count INTEGER NOT NULL DEFAULT 1)`),
+        // Un video, una entrada activa (la mas temprana manda).
+        env.DB.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_mrq2_active_video
+          ON master_requests_v2(video_key)
+          WHERE status IN ('waiting','playing','waitlist')`),
+        // Un slot, una entrada.
+        env.DB.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_mrq2_active_slot
+          ON master_requests_v2(slot_start)
+          WHERE slot_start IS NOT NULL AND status IN ('waiting','playing')`),
+        env.DB.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_mrq2_idem
+          ON master_requests_v2(idem_key) WHERE idem_key<>''`),
+        env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_mrq2_order
+          ON master_requests_v2(status,priority_class,id)`),
+        // Reclamos: quien pidio cada entrada. La entrada sobrevive
+        // mientras quede un reclamo vivo; una activa por sesion.
+        env.DB.prepare(`CREATE TABLE IF NOT EXISTS queue_claims (
+          entry_id INTEGER NOT NULL,session_id TEXT NOT NULL,
+          active INTEGER NOT NULL DEFAULT 1,
+          created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,last_seen_at INTEGER NOT NULL,
+          PRIMARY KEY (entry_id,session_id))`),
+        env.DB.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_queue_claims_one_active
+          ON queue_claims(session_id) WHERE active=1`),
+        env.DB.prepare(`CREATE TABLE IF NOT EXISTS queue_sessions (
+          session_id TEXT PRIMARY KEY,surface TEXT NOT NULL DEFAULT 'web',
+          first_seen_at INTEGER NOT NULL,last_seen_at INTEGER NOT NULL)`),
+        // Idempotencia: una intencion del cliente, un resultado.
+        env.DB.prepare(`CREATE TABLE IF NOT EXISTS queue_idempotency (
+          session_id TEXT NOT NULL,idem_key TEXT NOT NULL,
+          video_key TEXT NOT NULL DEFAULT '',entitlement_id TEXT NOT NULL DEFAULT '',
+          entry_id INTEGER,created_at INTEGER NOT NULL,
+          PRIMARY KEY (session_id,idem_key))`),
+        // Derecho a prioridad: SOLO lo emite el servidor tras pago
+        // verificado (ver op queue-entitlement). El cliente nunca se
+        // declara pagado: preferredOffset/free/paid se ignoran.
+        env.DB.prepare(`CREATE TABLE IF NOT EXISTS queue_entitlements (
+          id TEXT PRIMARY KEY,session_id TEXT NOT NULL,
+          priority_class INTEGER NOT NULL DEFAULT 0,
+          cost_paid_skulls INTEGER NOT NULL DEFAULT 0,target_offset INTEGER NOT NULL DEFAULT 1,
+          status TEXT NOT NULL DEFAULT 'issued' CHECK (status IN
+            ('issued','redeemed','expired','refund_pending','refunded')),
+          provider TEXT NOT NULL DEFAULT '',provider_event_id TEXT NOT NULL DEFAULT '',
+          created_at INTEGER NOT NULL,expires_at INTEGER NOT NULL,
+          redeemed_at INTEGER,redeemed_entry_id INTEGER)`),
+        env.DB.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_queue_ent_provider
+          ON queue_entitlements(provider,provider_event_id)
+          WHERE provider_event_id<>''`),
+        env.DB.prepare(`CREATE TABLE IF NOT EXISTS queue_debits (
+          id TEXT PRIMARY KEY,session_id TEXT NOT NULL,cost INTEGER NOT NULL,
+          paid_part INTEGER NOT NULL DEFAULT 0,skull_key TEXT NOT NULL DEFAULT '',
+          status TEXT NOT NULL DEFAULT 'pending',
+          created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)`),
+        env.DB.prepare(`CREATE TABLE IF NOT EXISTS queue_meta (
+          k TEXT PRIMARY KEY,v INTEGER NOT NULL)`),
+        // Migracion unica desde la tabla legada. OR IGNORE + indice
+        // parcial de video: si habia duplicados gana el slot mas
+        // temprano. Clase gratis (lo legado no es pago verificable),
+        // gracia de desconexion desde ahora, sesion legacy:<requester>.
+        env.DB.prepare(`INSERT OR IGNORE INTO master_requests_v2
+          (id,seq,video_key,video_id,video_source,title,author,thumb,duration,
+           slot_start,slot_duration,status,priority_class,session_id,requester_id,
+           surface,created_at,updated_at,last_seen_at,request_count)
+          SELECT seq,seq,video_key,video_id,video_source,title,author,thumb,duration,
+           slot_start,slot_duration,
+           CASE WHEN slot_start<=unixepoch() THEN 'playing' ELSE 'waiting' END,
+           1,'legacy:'||requester_id,requester_id,surface,
+           created_at,updated_at,unixepoch(),request_count
+          FROM master_requests
+          WHERE slot_start+slot_duration>unixepoch()
+            AND NOT EXISTS (SELECT 1 FROM queue_meta WHERE k='migrated_v2')
+          ORDER BY slot_start ASC`),
+        env.DB.prepare(`INSERT OR IGNORE INTO queue_meta (k,v)
+          VALUES ('migrated_v2',unixepoch())`),
+      ]);
     })().catch((e) => { masterRequestsReadyPromise = null; throw e; });
   }
   return masterRequestsReadyPromise;
@@ -549,7 +639,7 @@ async function masterTimeline(env,base,sec,fromK=-2,toK=13){
  // never moves, replaces or retitles the slot already on air.
  await ensureMasterRequests(env);
  const lo=Math.floor(raw[0].startSec),hi=Math.ceil(raw[raw.length-1].startSec+raw[raw.length-1].duration);
- const {results}=await env.DB.prepare("SELECT * FROM master_requests WHERE video_source<>'tiktok' AND slot_start>=? AND slot_start<? ORDER BY slot_start ASC").bind(lo,hi).all();
+ const {results}=await env.DB.prepare("SELECT * FROM master_requests_v2 WHERE status IN ('waiting','playing') AND video_source<>'tiktok' AND slot_start>=? AND slot_start<? ORDER BY slot_start ASC").bind(lo,hi).all();
  const bySlot=new Map((results||[]).map(r=>[Number(r.slot_start),r]));
  for(const slot of raw){
    const r=bySlot.get(Math.round(slot.startSec));
@@ -564,7 +654,7 @@ async function masterTimeline(env,base,sec,fromK=-2,toK=13){
 }
 let __liveBaseCache={at:0,base:null},__liveSchemaReady=false;
 async function masterQueueVersion(env){
- try{await ensureMasterRequests(env);const r=await env.DB.prepare("SELECT COALESCE(MAX(updated_at),0) AS v,COUNT(*) AS n FROM master_requests").first();return Number(r.v||0)*1000+Number(r.n||0)}catch(e){return 0}
+ try{await ensureMasterRequests(env);const r=await env.DB.prepare("SELECT COALESCE(MAX(updated_at),0) AS v,COUNT(*) AS n FROM master_requests_v2").first();return Number(r.v||0)*1000+Number(r.n||0)}catch(e){return 0}
 }
 async function masterDayHistory(env,base,dayIndex){
  const dayStart=dayIndex*86400-MASTER_UTC_OFFSET_SEC;
@@ -581,7 +671,7 @@ async function masterDayHistory(env,base,dayIndex){
   rep++;
  }
  await ensureMasterRequests(env);
- const {results}=await env.DB.prepare("SELECT * FROM master_requests WHERE video_source<>'tiktok' AND slot_start>=? AND slot_start<? ORDER BY slot_start ASC").bind(dayStart,dayStart+86400).all();
+ const {results}=await env.DB.prepare("SELECT * FROM master_requests_v2 WHERE status IN ('waiting','playing') AND video_source<>'tiktok' AND slot_start>=? AND slot_start<? ORDER BY slot_start ASC").bind(dayStart,dayStart+86400).all();
  const bySlot=new Map((results||[]).map(r=>[Number(r.slot_start),r]));
  for(const slot of slots){const r=bySlot.get(Math.round(slot.startSec));
   if(r){slot.video={id:r.video_id,source:r.video_source,title:r.title,author:r.author,thumb:r.thumb,duration:slot.duration,originalDuration:Number(r.duration)||slot.duration,queued:true,shared:true,seq:Number(r.seq)};slot.scheduledRequest=true}}
@@ -620,6 +710,7 @@ async function handleLive(env) {
       let base = __liveBaseCache.base;
       if (!base || Date.now() - __liveBaseCache.at > 60000) { base = await rotationBase(env); __liveBaseCache = { at: Date.now(), base }; }
       if (!base.length) return error("Sin canciones en rotación.", 503);
+      try { await reconcileQueue(env, base, Math.floor(sec), false); } catch (e) {}
       tl = await masterTimeline(env, base, sec, -40, 109); /* oleada5ct: rotacion oculta de 100 */
       const queueVersion = await masterQueueVersion(env);
       __liveCache = { at: serverNowMs, tl, queueVersion, counter: __liveCache.counter };
@@ -2245,39 +2336,37 @@ function agzcIntentOf(profile,lang){
  return dict[profile[4]]||dict.fan;
 }
 function agzcCompose(profile,kind,peer,track,rng,langOverride,history,contextText){
+ /* Orden Agrez 2026-12-30 13:15 CST: comentarios realistas de
+    participacion minima. Sin citar nada, sin mencionar cancion, artista,
+    libro, curso, precio ni pais, sin pitch ni plantilla larga. Solo
+    reaccion corta y pertinente en idioma del perfil, interaccion ligera. */
  const lang=AGZC_LANGS[langOverride||profile[1]]?(langOverride||profile[1]):"es";
- const v=AGZC_VOICE[lang]||AGZC_VOICE.es;
  const pick=a=>a[Math.floor(rng()*a.length)];
- const hist=history||{};
- const topic=String(hist.last_topic||hist.lastTopic||"").replace(/\s+/g," ").trim().slice(0,48);
- const talks=Number(hist.talks||0);
- const persona=String(profile[6]||"").split(",")[0].trim();
- const parts=[];
- if(kind==="identity"||kind==="donation"){
-  parts.push(pick(v.ask[kind]));
-  parts.push(pick(v.ctx).replace("{track}",track||"la rola en cola"));
-  parts.push(pick(v.intent).replace("{intent}",agzcIntentOf(profile,lang)));
- }else{
-  parts.push(pick(v.open)+", "+pick(v.ctx).replace("{track}",track||"la rola en cola"));
-  if(topic&&rng()<0.75)parts.push(pick(v.hist).replace("{topic}",topic).replace("{peer}",peer||"banda"));
-  else if(persona&&persona.length>18&&rng()<0.6)parts.push(persona);
-  parts.push(pick(v.intent).replace("{intent}",agzcIntentOf(profile,lang)));
-  const asks=v.ask[kind]||v.ask.react;
-  parts.push(pick(asks).replace("{peer}",peer||"banda"));
-  if(talks>0&&rng()<0.35)parts.push(lang==="es"?("llevo "+talks+" vueltas en este chat"):(lang==="en"?("I have "+talks+" turns in this chat"):""));
-  const ctx=String(contextText||"").toLowerCase();
-  if(/precio|paquete|price|pack/.test(ctx)&&kind!=="doubt"&&kind!=="commercial")
-   parts.push(lang==="es"?"precio por zona, sin humo":(lang==="en"?"pricing by zone, no smoke":""));
-  else if(/libro|book|arquitectura|premoniciones/.test(ctx)&&kind!=="book")
-   parts.push(lang==="es"?"el libro queda en la página para quien lo busque":(lang==="en"?"the book sits on the page for whoever searches it":""));
- }
- const body=parts.filter(Boolean).join("; ").replace(/; ([¿?])/g,". $1");
- return (body.charAt(0).toUpperCase()+body.slice(1)+pick(v.close)).slice(0,240);
+ const idxP=Math.max(0,AGZC_PROFILES.findIndex(x=>x[0]===profile[0]));
+ const pools={
+  es:["xd","jaja","lol","awesome","brutal","wow","eso","va","órale","ufff","no manches","jajaja","qué bueno","me quedo","otra vez xd","ese momento","sí pues","a huevo","uff brutal","jaja va","órale pues","qué loco","me late","así nomás","bien ahí","jaja eso","wow sí","brutal xd","va va","eso mero"],
+  en:["lol","awesome","wow","xd","brutal","lmao","sick","nice","yeah","for real","oh wow","haha","lets go","that part","so good","again lol","yep","wild","love it","ok ok","damn","haha yes","awesome lol","woah","right","same","fire","cool","lol yeah","nice one"],
+  pt:["kkkk","brutal","wow","lol","awesome","isso","vai","caramba","haha","muito bom","de novo kkkk","sério","uau","boa","isso aí","kkk sim","top","que isso","bem isso","haha vai"],
+  ru:["лол","wow","brutal","awesome","хаха","да","вот это да","круто","ещё раз лол","ого","да уж","хорошо","ха","точно","сильно","ого да","лол да","нормально","вот так","класс"],
+  zh:["哈哈","wow","awesome","lol","厉害","对","哇","再来一次哈哈","好听","真的","嗯嗯","太强了","哈哈对","可以","哇塞","就是这个","好","笑死","不错","继续"],
+  ja:["草","wow","awesome","lol","すごい","うん","わあ","もう一回草","いいね","ほんと","やばい","草そう","わかる","最高","おお","それな","笑った","いい","続けて","なるほど"]};
+ const troll={es:["yo nomás vine a ver xd","nadie: ... yo: jaja","este chat xd","vengo de metiche lol"],en:["just here lol","nobody: ... me: lol","this chat lol","came to lurk lol"],pt:["só vim olhar kkkk","esse chat kkkk"],ru:["я просто посмотреть лол"],zh:["我就看看哈哈"],ja:["見に来ただけ草"]};
+ /* Intencion del agente auditando se expresa como actividad realista entre perfiles, sin invitar ni preguntar directo al publico. */
+ let body;
+ if((idxP%7===0||profile[4]==="hater")&&rng()<0.3)body=pick(troll[lang]||troll.es);
+ else body=pick(pools[lang]||pools.es);
+ if(rng()<0.35)body+=" "+pick(["🔥","💀","🤘","😂"]);
+ if(peer&&(kind==="reply"||rng()<0.35))body=peer+" "+body;
+ return body.trim().slice(0,40);
 }
 async function agzcHistory(env,name){
  try{return await env.DB.prepare("SELECT last_topic,last_peer,last_kind,talks FROM agzc_memory WHERE profile_name=?").bind(name).first()}catch(e){return null}
 }
 async function agzcInsertInternal(env,profile,body,now,eventType,kind,peer){
+ /* Participacion minima: una reaccion corta puede volver en otro lapso,
+    nunca repetida dentro de la vista de 5 minutos. */
+ await env.DB.prepare("DELETE FROM agzc_used WHERE created_at<?").bind(now-AGZC_TTL_MS).run().catch(()=>{});
+ await env.DB.prepare("DELETE FROM agzc_messages WHERE kind='internal' AND (created_at<? OR length(body)>40)").bind(now-AGZC_TTL_MS).run().catch(()=>{});
  const hash=agzcHash(body.toLowerCase().replace(/\s+/g," ").trim());
  const used=await env.DB.prepare("INSERT OR IGNORE INTO agzc_used (body_hash,created_at) VALUES (?,?)").bind(hash,now).run();
  if(!(used.meta&&used.meta.changes))return null; /* hash unico global: ningun comentario se repite */
@@ -2557,9 +2646,11 @@ async function handleChat(request,env,method,path,url){
   const limit=Math.min(80,Math.max(1,parseInt(url.searchParams.get("limit")||"50",10)||50));
   const cutoff=Date.now()-AGZC_TTL_MS; /* vista 5 min: vencidos no vuelven ni por polling incremental */
   const rows=after
-   ?((await env.DB.prepare("SELECT m.*,u.name AS uname,u.photo_data_url AS uphoto FROM agzc_messages m LEFT JOIN users u ON u.id=m.user_id WHERE m.id>? AND m.created_at>? ORDER BY m.id ASC LIMIT ?").bind(after,cutoff,limit).all()).results||[])
-   :((await env.DB.prepare("SELECT m.*,u.name AS uname,u.photo_data_url AS uphoto FROM agzc_messages m LEFT JOIN users u ON u.id=m.user_id WHERE m.created_at>? ORDER BY m.id DESC LIMIT ?").bind(cutoff,limit).all()).results||[]).reverse();
-  const out=rows.map(r=>agzcOut({...r,display_name:r.display_name||r.uname,photo_data_url:r.kind==="internal"?"":(r.photo_data_url||r.uphoto||"")}));
+   ?((await env.DB.prepare("SELECT m.*,u.name AS uname,u.photo_data_url AS uphoto FROM agzc_messages m LEFT JOIN users u ON u.id=m.user_id WHERE m.id>? AND m.created_at>? AND (m.kind<>'internal' OR length(m.body)<=40) ORDER BY m.id ASC LIMIT ?").bind(after,cutoff,limit).all()).results||[])
+   :((await env.DB.prepare("SELECT m.*,u.name AS uname,u.photo_data_url AS uphoto FROM agzc_messages m LEFT JOIN users u ON u.id=m.user_id WHERE m.created_at>? AND (m.kind<>'internal' OR length(m.body)<=40) ORDER BY m.id DESC LIMIT ?").bind(cutoff,limit).all()).results||[]).reverse();
+  const banned=/[«»“”"?¿]|rag|enterprise|agrez|libro|curso|precio|paquete|país|pais|country|book|price|pack|cover|rotaci|queue|cola|título|titulo|title|gutural|radio packs|search|busca/i;
+  const cleanRows=rows.filter(r=>r.kind!=="internal"||(String(r.body||"").length<=40&&!banned.test(String(r.body||""))));
+  const out=cleanRows.map(r=>agzcOut({...r,display_name:r.display_name||r.uname,photo_data_url:r.kind==="internal"?"":(r.photo_data_url||r.uphoto||"")}));
   return json({ok:true,messages:out,audience:gen.audience||1,activeProfiles:gen.activeProfiles||0,registeredProfiles:AGZC_REGISTERED,waitingProfiles:Math.max(0,AGZC_REGISTERED-(gen.activeProfiles||0)),pollMs:5000,ttlMs:AGZC_TTL_MS,serverTime:Date.now()});
  }
  if(path==="/api/chat/messages"&&method==="POST"){
@@ -2667,19 +2758,10 @@ async function handleResolveVideo(request) {
 
 
 const VISITS_SEED = 1089;
-/* Reconciliacion 2026-12-24 02:11 CST, orden Agrez: restaurar visitas
-   no registradas durante el lapso de cuota/migracion. Maximo verificado
-   en auditorias de produccion: LIVE VIEWS 2525 (carril C 01:53-01:59 CST,
-   2452 a 2525); tambien 2505 (01:59-02:07) y 2503 (01:54-02:03).
-   Piso anterior 2445 (maximo verificado 2026-12-23 23:31-23:36 CST).
-   Piso persistido: restaura el maximo ya mostrado, no inventa ni suma
-   visitas nuevas; desde ahi solo llegadas reales. */
-/* Piso elevado 2026-12-24: contador verificado en auditoria de cola
-   08:23-08:34 CST llego a 3584; si el disco efimero de Render se pierde,
-   el contador nunca baja de lo ya mostrado. Solo sube el piso, no suma. */
-/* Piso elevado 2026-12-24 09:22 CST: maximo verificado LIVE VIEWS 3710
-   en auditoria radio 09:07-09:22 CST; tras deploy el contador cayo a
-   3586 por disco efimero. Restaura lo ya mostrado, no inventa visitas. */
+/* oleada5cl reconciliacion: 2445 fue la lectura maxima verificada en
+   produccion el 2026-12-23 23:31-23:36 CST (web 2429, app/widget 2445) antes de caer a 1920/1916 por primera respuesta vieja
+   u otro origen. Piso persistido: restaura el maximo ya mostrado,
+   no suma visitas nuevas; desde ahi solo llegadas reales. */
 const VISITS_FLOOR = 4663; /* registro verificado 2026-12-25 13:45 CST; bloque de mil 2026-12-27 */
 let __counterHigh = VISITS_FLOOR;
 let __breakdownCache = { at: 0, data: null };
@@ -2689,10 +2771,11 @@ const VISITS_CORS = {
   "access-control-allow-headers": "content-type",
 };
 const COUNTER_TYPES = new Set(["visit", "app_visit", "widget_visit", "video_play", "page_view", "redirect_arrival", "click"]);
-const COUNTER_SOURCES = new Set(["web", "app", "widget"]);
+/* oleada5dj-servidor-integracion */
+const COUNTER_SOURCES = new Set(["web", "app", "widget", "covers"]);
 let __counterReady=false;
 let __counterFailUntil=0;
-const COUNTER_ARRIVAL=new Set(["visit","app_visit","widget_visit","redirect_arrival"]);
+const COUNTER_ARRIVAL=new Set(["visit","app_visit","widget_visit","redirect_arrival","video_play"]);
 async function ensureCounter(env) {
   if(__counterReady)return;
   if(Date.now()<__counterFailUntil)throw new Error("counter_backoff");
@@ -2727,36 +2810,9 @@ async function ensureCounter(env) {
   ]); }catch(e){ __counterFailUntil=Date.now()+60000; throw e; }
   __counterReady=true;
 }
-/* Maestro unico del contador (reparado 2026-12-27, orden Agrez 2026-12-30
-   10:11 CST: contador siempre activo en el servidor). En Cloudflare Pages
-   este worker ES el maestro (D1) y COUNTER_MASTER_URL va vacio. En el
-   servidor propio (Render, SQLite) server.mjs define COUNTER_MASTER_URL=
-   https://radio.agrezdraca.dpdns.org/api/events y /api/live lee ese maestro
-   por GET (no cuenta visita): total = max(local, maestro), nunca baja ni
-   se inventa. Sin red, cae al total local con piso verificado. */
-let __counterMasterCache = { at: 0, total: 0 };
-async function counterMasterTotal(env) {
-  const url = env && env.COUNTER_MASTER_URL;
-  if (!url) return 0;
-  if (__counterMasterCache.total && Date.now() - __counterMasterCache.at < 2000)
-    return __counterMasterCache.total;
-  try {
-    const r = await fetch(url, { headers: { "user-agent":
-      "AgaresHealthCheck/1.0 (+https://radio.agrezdraca.dpdns.org/; revision interna, no audiencia)" } });
-    const d = await r.json().catch(() => ({}));
-    const t = Number(d.total ?? d.count ?? NaN);
-    if (r.ok && Number.isFinite(t) && t > 0) {
-      __counterMasterCache = { at: Date.now(), total: Math.max(__counterMasterCache.total, t) };
-      return __counterMasterCache.total;
-    }
-  } catch (e) {}
-  return __counterMasterCache.total;
-}
 async function counterSnapshot(env) {
   const row = await env.DB.prepare("SELECT total FROM site_counter WHERE id = 1").first();
-  const totalLocal = Math.max(VISITS_FLOOR, __counterHigh, Number(row && row.total) || 0);
-  const totalMaestro = await counterMasterTotal(env);
-  const total = Math.max(totalLocal, totalMaestro);
+  const total = Math.max(VISITS_FLOOR, __counterHigh, Number(row && row.total) || 0);
   __counterHigh = total;
   let breakdown;
   if (__breakdownCache.data && Date.now() - __breakdownCache.at < 5000) {
@@ -2770,10 +2826,7 @@ async function counterSnapshot(env) {
   }
   return { ok: true, total, count: total, breakdown,
     blocks: Math.floor(total / 1000), blockNumber: Math.floor(total / 1000) + 1,
-    blockProgress: total % 1000, pendingInternal: total % 1000, blockSize: 1000,
-    counterSource: totalMaestro > 0 ? "maestro-events" : "local",
-    ...(totalMaestro > 0 && totalLocal !== totalMaestro
-      ? { counterDiscrepancy: { local: totalLocal, maestro: totalMaestro } } : {}) };
+    blockProgress: total % 1000, pendingInternal: total % 1000, blockSize: 1000 };
 }
 
 // Registro maestro: solo total acumulado; bloques de mil no se guardan. Cada vista NO se
@@ -2865,10 +2918,6 @@ async function handleCounterEvent(request, env, method) {
   try {
     await ensureCounter(env);
     if (method === "GET") return json({ ...(await counterSnapshot(env)), serverNowMs: Date.now() }, 200, VISITS_CORS);
-    /* Procesos del servidor (2026-12-24): las revisiones internas declaradas
-       nunca cuentan como visita ni contaminan el contador. */
-    if ((request.headers.get("user-agent") || "").includes("AgaresHealthCheck"))
-      return json({ ...(await counterSnapshot(env)), counted: 0, internal: true, serverNowMs: Date.now() }, 200, VISITS_CORS);
     let body = {};
     try { body = await request.json(); } catch (e) {}
     if (body.aggregate && typeof body.aggregate === "object") {
@@ -3164,9 +3213,9 @@ async function handleVisits(request, env, method) {
 const QUEUE_CORS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
-  "access-control-allow-headers": "content-type",
+  "access-control-allow-headers": "content-type, idempotency-key, x-agrez-device",
 };
-const QUEUE_SURFACES = new Set(["web", "app", "widget"]);
+const QUEUE_SURFACES = new Set(["web", "app", "widget", "covers"]);
 let queueReadyPromise = null;
 async function ensureQueue(env) {
   if (!queueReadyPromise) {
@@ -3229,40 +3278,455 @@ async function cachedRotationBase(env) {
     __liveBaseCache = { at: Date.now(), base: await rotationBase(env) };
   return __liveBaseCache.base;
 }
-async function queueSnapshot(env, requesterId, now) {
+/* [cola-v2] Cola servidor: FIFO por clase, identidad por sesion,
+   idempotencia, heartbeat con gracia y lista de espera.
+   - Clase 0 pagada: solo con entitlement emitido por el servidor tras
+     pago verificado. Clase 1 gratis: FIFO, entra desde el offset 9
+     (puesto 10) detras de la ultima gratis. preferredOffset, free y
+     cualquier bandera del cliente se ignoran.
+   - Una entrada activa por sesion (reclamo), un video una entrada.
+   - Nunca se mueve lo que suena ni la siguiente comprometida
+     (offset <= 1). La pagada puede desplazar gratis no comprometidas
+     un slot hacia atras; jamas las borra.
+   - Desconexion: gratis sin reclamo vivo por 180 s se retira solo al
+     cruzar una frontera de cancion, con relleno FIFO de su clase.
+     Pagadas no se retiran por desconexion. */
+const QUEUE_FREE_MIN_OFFSET = 9;
+const QUEUE_PAID_MAX_OFFSET = 8;
+const QUEUE_DISCONNECT_GRACE_SEC = 180;
+// Producto vigente: 3 adelanta un lugar, 10 top 3 (offset 2),
+   // 15 siguiente (offset 1). Sin prioritySpend no hay offset: gratis FIFO.
+const QUEUE_PRIORITY_SPENDS = { 3: 0, 10: 2, 15: 1 }; // gasto -> targetOffset (0 = +1 lugar)
+const QUEUE_WAITLIST_LIMIT = 100;
+
+function queueSessionId(body, url) {
+  const sid = String((body && body.sessionId) || url.searchParams.get("session") || "").trim();
+  if (/^[A-Za-z0-9_-]{8,96}$/.test(sid)) return sid;
+  const rid = String((body && body.requesterId) || url.searchParams.get("requester") || "").trim();
+  return /^[A-Za-z0-9_-]{8,96}$/.test(rid) ? "legacy:" + rid : "";
+}
+async function touchQueueSession(env, sessionId, surface, now) {
+  if (!sessionId) return;
+  // Escritura condicionada: el refresh de 15 s no martilla D1.
+  await env.DB.batch([
+    env.DB.prepare(`INSERT OR IGNORE INTO queue_sessions
+      (session_id,surface,first_seen_at,last_seen_at) VALUES (?,?,?,?)`)
+      .bind(sessionId, surface || "web", now, now),
+    env.DB.prepare(`UPDATE queue_sessions SET last_seen_at=?,surface=?
+      WHERE session_id=? AND last_seen_at<?`)
+      .bind(now, surface || "web", sessionId, now - 20),
+    env.DB.prepare(`UPDATE queue_claims SET last_seen_at=?,updated_at=?
+      WHERE session_id=? AND active=1 AND last_seen_at<?`)
+      .bind(now, now, sessionId, now - 20),
+  ]);
+}
+async function adoptLegacyClaim(env, sessionId, now) {
+  // Entradas migradas (o creadas sin reclamo) de esta sesion: adoptar
+  // sin pisar un reclamo activo distinto.
+  if (!sessionId) return;
+  await env.DB.prepare(`INSERT INTO queue_claims
+    (entry_id,session_id,active,created_at,updated_at,last_seen_at)
+    SELECT id,?,1,?,?,? FROM master_requests_v2
+    WHERE session_id=? AND status IN ('waiting','playing','waitlist')
+      AND NOT EXISTS (SELECT 1 FROM queue_claims WHERE session_id=? AND active=1)
+    ORDER BY id ASC LIMIT 1
+    ON CONFLICT(entry_id,session_id) DO UPDATE SET active=1,
+      updated_at=excluded.updated_at,last_seen_at=excluded.last_seen_at`)
+    .bind(sessionId, now, now, now, sessionId, sessionId).run();
+}
+async function queueSlots(env, base, now) {
+  const tl = await masterTimeline(env, base, now, 0, 170);
+  return tl.window.map((x, i) => ({ offset: i, start: Math.round(x.startSec),
+    duration: Math.round(x.duration) }));
+}
+async function queueActiveEntries(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT * FROM master_requests_v2
+     WHERE status IN ('waiting','playing','waitlist')
+     ORDER BY priority_class ASC,id ASC`).all();
+  return results || [];
+}
+function queueChooseSlot(entries, slots, cls) {
+  const occupied = new Set(entries.filter(e => e.slot_start != null)
+    .map(e => Number(e.slot_start)));
+  if (cls === 0) {
+    const s = slots.find(x => x.offset >= 1 && x.offset <= QUEUE_PAID_MAX_OFFSET
+      && !occupied.has(x.start));
+    return s || null;
+  }
+  const lastFree = entries.filter(e => Number(e.priority_class) === 1
+      && e.slot_start != null)
+    .reduce((m, e) => Math.max(m, Number(e.slot_start)), 0);
+  return slots.find(x => x.offset >= QUEUE_FREE_MIN_OFFSET
+    && x.start > lastFree && !occupied.has(x.start)) || null;
+}
+async function queueCompactClass(env, cls, slots, nextStart, freedSlots) {
+  // Relleno FIFO misma clase: las entradas no comprometidas de la clase
+  // ocupan, en orden de llegada, los slots mas tempranos de su propio
+  // conjunto mas los liberados. Nadie sale de la cola por compactar.
+  const entries = (await queueActiveEntries(env)).filter(e =>
+    Number(e.priority_class) === cls && e.status === "waiting"
+    && e.slot_start != null && Number(e.slot_start) > nextStart);
+  if (!entries.length) return;
+  const targets = [...new Set([...entries.map(e => Number(e.slot_start)),
+      ...(freedSlots || []).filter(s => s > nextStart)])]
+    .sort((a, b) => a - b).slice(0, entries.length);
+  const durByStart = new Map(slots.map(s => [s.start, s.duration]));
+  const moves = entries.map((e, i) => ({ e, to: targets[i] }))
+    .filter(m => Number(m.e.slot_start) !== m.to);
+  if (!moves.length) return;
+  const stmts = [];
+  for (const m of moves)
+    stmts.push(env.DB.prepare(
+      "UPDATE master_requests_v2 SET slot_start=-id WHERE id=?").bind(m.e.id));
+  for (const m of moves)
+    stmts.push(env.DB.prepare(
+      `UPDATE master_requests_v2 SET slot_start=?,slot_duration=?,updated_at=unixepoch()
+       WHERE id=?`).bind(m.to, durByStart.get(m.to) || m.e.slot_duration, m.e.id));
+  await env.DB.batch(stmts);
+}
+function queueShiftFreeStatements(env, entries, slots, nextStart, guard) {
+  // Desplaza la cadena gratis no comprometida un slot hacia atras para
+  // abrir sitio a una pagada. Devuelve {stmts,taken} o null. guard =
+  // {sql,binds} opcional que condiciona cada UPDATE (entitlement vivo,
+  // video no duplicado): si la insercion pagada no procede, la cadena
+  // no se mueve; si la insercion choca con un indice unico, el batch
+  // entero revierte en D1.
+  const free = entries.filter(e => Number(e.priority_class) === 1
+      && e.status === "waiting" && e.slot_start != null
+      && Number(e.slot_start) > nextStart)
+    .sort((a, b) => Number(a.slot_start) - Number(b.slot_start));
+  if (!free.length) return null;
+  const occupiedByOthers = new Set(entries
+    .filter(e => e.slot_start != null && !free.includes(e))
+    .map(e => Number(e.slot_start)));
+  const targets = [];
+  for (const e of free) {
+    const t = slots.find(s => s.start > Number(e.slot_start)
+      && !occupiedByOthers.has(s.start) && !targets.includes(s.start));
+    if (!t) return null;
+    targets.push(t.start);
+  }
+  const durByStart = new Map(slots.map(s => [s.start, s.duration]));
+  const g = guard && guard.sql ? " AND " + guard.sql : "";
+  const gb = guard && guard.binds ? guard.binds : [];
+  const stmts = [];
+  for (let i = free.length - 1; i >= 0; i--)
+    stmts.push(env.DB.prepare(
+      `UPDATE master_requests_v2 SET slot_start=?,slot_duration=?,updated_at=unixepoch()
+       WHERE id=? AND status='waiting' AND priority_class=1${g}`)
+      .bind(targets[i], durByStart.get(targets[i]) || free[i].slot_duration,
+        free[i].id, ...gb));
+  return { stmts, taken: Number(free[0].slot_start),
+    takenDuration: durByStart.get(Number(free[0].slot_start)) || free[0].slot_duration };
+}
+async function reconcileQueue(env, base, now, force) {
+  await ensureMasterRequests(env);
+  const meta = await env.DB.prepare(
+    "SELECT v FROM queue_meta WHERE k='last_reconcile'").first();
+  if (!force && meta && now - Number(meta.v) < 5) return;
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE master_requests_v2 SET status='done',updated_at=?
+      WHERE status IN ('waiting','playing') AND slot_start IS NOT NULL
+        AND slot_start+slot_duration<=?`).bind(now, now),
+    env.DB.prepare(`UPDATE master_requests_v2 SET status='playing',committed=1,updated_at=?
+      WHERE status='waiting' AND slot_start IS NOT NULL AND slot_start<=?
+        AND slot_start+slot_duration>?`).bind(now, now, now),
+    env.DB.prepare(`INSERT INTO queue_meta (k,v) VALUES ('last_reconcile',?)
+      ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(now),
+  ]);
+  if (!base || !base.length) return;
+  const slots = await queueSlots(env, base, now);
+  const currentStart = slots.length ? slots[0].start : now;
+  const nextStart = slots.length > 1 ? slots[1].start : now;
+  // Retiro por desconexion solo al cruzar una frontera.
+  const boundary = await env.DB.prepare(
+    "SELECT v FROM queue_meta WHERE k='last_boundary'").first();
+  if (!boundary || currentStart > Number(boundary.v)) {
+    await env.DB.prepare(`INSERT INTO queue_meta (k,v) VALUES ('last_boundary',?)
+      ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(currentStart).run();
+    const { results: stale } = await env.DB.prepare(
+      `SELECT e.id,e.slot_start FROM master_requests_v2 e
+       WHERE e.status='waiting' AND e.priority_class=1
+         AND e.slot_start IS NOT NULL AND e.slot_start>?
+         AND e.created_at<?
+         AND COALESCE((SELECT MAX(c.last_seen_at) FROM queue_claims c
+                       WHERE c.entry_id=e.id AND c.active=1),e.last_seen_at)<?`)
+      .bind(nextStart, now - QUEUE_DISCONNECT_GRACE_SEC,
+        now - QUEUE_DISCONNECT_GRACE_SEC).all();
+    if (stale && stale.length) {
+      const stmts = [];
+      for (const r of stale) {
+        stmts.push(env.DB.prepare(
+          `UPDATE master_requests_v2 SET status='expired',
+           prev_slot_start=slot_start,slot_start=NULL,updated_at=?
+           WHERE id=? AND status='waiting'`).bind(now, r.id));
+        stmts.push(env.DB.prepare(
+          "UPDATE queue_claims SET active=0,updated_at=? WHERE entry_id=?")
+          .bind(now, r.id));
+      }
+      await env.DB.batch(stmts);
+      await queueCompactClass(env, 1, slots, nextStart,
+        stale.map(r => Number(r.slot_start)));
+    }
+  }
+  // Promocion de lista de espera: clase y FIFO, hasta 100 futuras.
+  for (let guard = 0; guard < QUEUE_INTERNAL_LIMIT; guard++) {
+    const entries = await queueActiveEntries(env);
+    const active = entries.filter(e => e.status !== "waitlist").length;
+    const waiting = entries.filter(e => e.status === "waitlist");
+    if (active >= QUEUE_INTERNAL_LIMIT || !waiting.length) break;
+    const head = waiting[0];
+    const cls = Number(head.priority_class);
+    let slot = null, shift = null;
+    if (cls === 0 && Number(head.target_offset) > 0) {
+      const plan = queuePlanTargetSlot(env, entries, slots,
+        Number(head.target_offset), nextStart, null);
+      if (plan) { slot = plan.slot; shift = { stmts: plan.stmts }; }
+    } else {
+      slot = queueChooseSlot(entries, slots, cls);
+      if (!slot && cls === 0) {
+        shift = queueShiftFreeStatements(env, entries, slots, nextStart, null);
+        if (shift) slot = { start: shift.taken, duration: shift.takenDuration };
+      }
+    }
+    if (!slot) break;
+    const stmts = shift ? [...shift.stmts] : [];
+    // La pagada en espera redime al promoverse; si su entitlement
+    // caduco, entra como gratis al final de su clase, no desaparece.
+    stmts.push(env.DB.prepare(
+      `UPDATE master_requests_v2 SET status='waiting',slot_start=?,slot_duration=?,
+       priority_class=CASE WHEN priority_class=0 AND entitlement_id<>''
+         AND NOT EXISTS (SELECT 1 FROM queue_entitlements
+           WHERE id=master_requests_v2.entitlement_id AND status='issued'
+             AND expires_at>?) THEN 1 ELSE priority_class END,
+       updated_at=? WHERE id=? AND status='waitlist'`)
+      .bind(slot.start, slot.duration, now, now, head.id));
+    if (head.entitlement_id)
+      stmts.push(env.DB.prepare(
+        `UPDATE queue_entitlements SET status='redeemed',redeemed_at=?,
+         redeemed_entry_id=? WHERE id=? AND status='issued' AND expires_at>?`)
+        .bind(now, head.id, head.entitlement_id, now));
+    await env.DB.batch(stmts);
+  }
+}
+function queueEntryOut(entry, slots, entries) {
+  let position = null, waitlistPosition = null;
+  if (entry.slot_start != null) {
+    const i = slots.findIndex(s => s.start === Number(entry.slot_start));
+    position = i >= 0 ? i + 1 : null;
+  } else if (entry.status === "waitlist") {
+    const wl = entries.filter(e => e.status === "waitlist");
+    const i = wl.findIndex(e => Number(e.id) === Number(entry.id));
+    waitlistPosition = i >= 0 ? i + 1 : null;
+  }
+  return { id: entry.video_id, entryId: Number(entry.id), seq: Number(entry.seq) || Number(entry.id),
+    videoId: entry.video_id, source: entry.video_source, title: entry.title,
+    author: entry.author, thumb: entry.thumb,
+    duration: Number(entry.duration) || 180,
+    status: entry.status, priorityClass: Number(entry.priority_class),
+    targetOffset: Number(entry.target_offset) || 0,
+    position, waitlistPosition,
+    playAt: entry.slot_start != null ? Number(entry.slot_start) : null,
+    endsAt: entry.slot_start != null
+      ? Number(entry.slot_start) + Number(entry.slot_duration) : null,
+    requestCount: Number(entry.request_count) || 1,
+    queued: true, shared: true };
+}
+function queueShiftChainStatements(env, entries, slots, fromStart, nextStart, guard, eligible) {
+  // Desplaza un slot hacia atras las entradas elegibles con slot >=
+  // fromStart. Devuelve {stmts} o null si la cadena no cabe.
+  const chain = entries.filter(e => e.status === "waiting" && e.slot_start != null
+      && Number(e.slot_start) >= fromStart && Number(e.slot_start) > nextStart
+      && eligible(e))
+    .sort((a, b) => Number(a.slot_start) - Number(b.slot_start));
+  if (!chain.length) return { stmts: [] };
+  const others = new Set(entries.filter(e => e.slot_start != null && !chain.includes(e))
+    .map(e => Number(e.slot_start)));
+  const targets = [];
+  for (const e of chain) {
+    const t = slots.find(x => x.start > Number(e.slot_start)
+      && !others.has(x.start) && !targets.includes(x.start));
+    if (!t) return null;
+    targets.push(t.start);
+  }
+  const durByStart = new Map(slots.map(x => [x.start, x.duration]));
+  const g = guard && guard.sql ? " AND " + guard.sql : "";
+  const gb = guard && guard.binds ? guard.binds : [];
+  const stmts = [];
+  for (let i = chain.length - 1; i >= 0; i--)
+    stmts.push(env.DB.prepare(
+      `UPDATE master_requests_v2 SET slot_start=?,slot_duration=?,updated_at=unixepoch()
+       WHERE id=? AND status='waiting'${g}`)
+      .bind(targets[i], durByStart.get(targets[i]) || chain[i].slot_duration,
+        chain[i].id, ...gb));
+  return { stmts };
+}
+function queuePlanTargetSlot(env, entries, slots, targetOffset, nextStart, guard) {
+  // Slot destino para targetOffset 1/2: desplaza gratis y pagadas de
+  // menor rango; nunca lo que suena, la siguiente comprometida ni una
+  // pagada de igual o mayor rango (FIFO dentro del rango).
+  for (let offset = Math.max(1, targetOffset); offset < slots.length; offset++) {
+    const slot = slots[offset];
+    const occupant = entries.find(e => e.slot_start != null
+      && Number(e.slot_start) === slot.start
+      && e.status !== "waitlist");
+    if (!occupant) return { slot, stmts: [] };
+    if (slot.start <= nextStart) continue; // siguiente comprometida
+    const eligible = e => Number(e.priority_class) === 1
+      || Number(e.target_offset || 1) > targetOffset;
+    if (!eligible(occupant)) continue; // pagada igual/mayor: detras de ella
+    const shift = queueShiftChainStatements(env, entries, slots,
+      slot.start, nextStart, guard, eligible);
+    if (shift) return { slot, stmts: shift.stmts };
+  }
+  return null;
+}
+
+async function queueDebitPriority(env, request, sessionId, idemKey, spend, targetOffset, now) {
+  // Debito unico por idempotencia sobre el saldo TOTAL (ganadas +
+  // pagadas, skullSplit) y emision del entitlement en el mismo batch.
+  // Reintento con la misma clave: entitlement ya emitido, no se debita.
+  const entId = "ent-" + sessionId + ":" + idemKey;
+  const prev = await env.DB.prepare(
+    "SELECT * FROM queue_entitlements WHERE id=?").bind(entId).first();
+  if (prev && prev.status === "issued") return { entitlementId: entId, charged: false };
+  if (prev) return { error: "entitlement_invalid" };
+  const { key } = await skullKeys(request, env);
+  if (!key) return { error: "skull_unavailable" };
+  await ensureSkullValue(env);
+  const split = await skullSplit(env, key);
+  if (split.balance < spend)
+    return { error: "skull_balance_insufficient", skullBalance: split.balance };
+  const paidPart = Math.min(split.paidBalance,
+    Math.max(0, spend - split.freeBalance));
+  await env.DB.batch([
+    env.DB.prepare(`INSERT OR IGNORE INTO queue_debits
+      (id,session_id,cost,paid_part,skull_key,status,created_at,updated_at)
+      VALUES (?,?,?,?,?,'pending',?,?)`)
+      .bind(entId, sessionId, spend, paidPart, key, now, now),
+    env.DB.prepare(`UPDATE skull_balances SET
+        paid_balance=MAX(0,paid_balance-MAX(0,?-(balance-paid_balance))),
+        balance=balance-?,updated_at=datetime('now')
+      WHERE ip_hash=? AND balance>=?
+        AND EXISTS (SELECT 1 FROM queue_debits
+          WHERE id=? AND session_id=? AND status='pending')`)
+      .bind(spend, spend, key, spend, entId, sessionId),
+    env.DB.prepare(`UPDATE queue_debits SET status='debited',updated_at=?
+      WHERE id=? AND status='pending' AND changes()>0`).bind(now, entId),
+    env.DB.prepare(`INSERT OR IGNORE INTO queue_entitlements
+      (id,session_id,priority_class,cost_paid_skulls,target_offset,status,
+       provider,provider_event_id,created_at,expires_at)
+      SELECT ?,?,0,?,?,'issued','skull_spend',?,?,?
+      WHERE EXISTS (SELECT 1 FROM queue_debits WHERE id=? AND status='debited')`)
+      .bind(entId, sessionId, spend, targetOffset, entId, now, now + 900, entId),
+  ]);
+  const ent = await env.DB.prepare(
+    "SELECT * FROM queue_entitlements WHERE id=?").bind(entId).first();
+  if (!ent) {
+    await env.DB.prepare(
+      "UPDATE queue_debits SET status='failed',updated_at=? WHERE id=? AND status='pending'")
+      .bind(now, entId).run();
+    const after = await skullSplit(env, key);
+    return { error: "skull_balance_insufficient", skullBalance: after.balance };
+  }
+  return { entitlementId: entId, charged: true };
+}
+async function queueRefundPriority(env, entitlementId, now) {
+  // Reembolso exacto (total y parte pagada) si no se coloco/movio.
+  if (!entitlementId) return;
+  const debit = await env.DB.prepare(
+    "SELECT * FROM queue_debits WHERE id=? AND status='debited'")
+    .bind(entitlementId).first();
+  if (!debit) return;
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE skull_balances SET balance=balance+?,
+        paid_balance=paid_balance+?,updated_at=datetime('now')
+      WHERE ip_hash=?`)
+      .bind(debit.cost, debit.paid_part, debit.skull_key),
+    env.DB.prepare(
+      "UPDATE queue_debits SET status='refunded',updated_at=? WHERE id=?")
+      .bind(now, entitlementId),
+    env.DB.prepare(
+      `UPDATE queue_entitlements SET status='refunded'
+       WHERE id=? AND status='issued'`).bind(entitlementId),
+  ]);
+}
+async function queueSkullBalance(env, request) {
+  try {
+    const { key } = await skullKeys(request, env);
+    if (!key) return null;
+    const split = await skullSplit(env, key);
+    return split.balance;
+  } catch (e) { return null; }
+}
+async function queueSnapshot(env, sessionId, now) {
   await ensureMasterRequests(env);
   const base = await cachedRotationBase(env);
+  if (base.length) { try { await reconcileQueue(env, base, now, false); } catch (e) {} }
   const tl = base.length ? await masterTimeline(env, base, now, 0, QUEUE_VISIBLE_LIMIT - 1) : null;
   const visible = tl ? tl.window.slice(0, QUEUE_VISIBLE_LIMIT).map((x, i) => ({ ...x.video, position: i + 1,
     status: i === 0 ? "playing" : "waiting", playAt: Math.round(x.startSec), endsAt: Math.round(x.startSec + x.duration) })) : [];
-  const totals = await env.DB.prepare(
-    "SELECT COUNT(*) AS active FROM master_requests WHERE slot_start>?").bind(now).first();
+  const entries = await queueActiveEntries(env);
+  const slots = base.length ? await queueSlots(env, base, now) : [];
   let mine = null;
-  if (requesterId && tl) {
+  if (sessionId) {
     const row = await env.DB.prepare(
-      "SELECT * FROM master_requests WHERE requester_id=? AND slot_start+slot_duration>? ORDER BY slot_start ASC LIMIT 1")
-      .bind(requesterId, now).first();
-    if (row) {
-      const pos = tl.window.findIndex(x => Math.round(x.startSec) === Number(row.slot_start));
-      mine = { seq: Number(row.seq), id: row.video_id, videoId: row.video_id, source: row.video_source,
-        title: row.title, author: row.author, thumb: row.thumb, duration: Number(row.duration) || 180,
-        status: Number(row.slot_start) <= now ? "playing" : "waiting",
-        position: pos >= 0 ? pos + 1 : null, playAt: Number(row.slot_start),
-        endsAt: Number(row.slot_start) + Number(row.slot_duration), queued: true, shared: true };
-    }
+      `SELECT e.* FROM queue_claims c JOIN master_requests_v2 e ON e.id=c.entry_id
+       WHERE c.session_id=? AND c.active=1
+         AND e.status IN ('waiting','playing','waitlist') LIMIT 1`)
+      .bind(sessionId).first();
+    if (row) mine = queueEntryOut(row, slots, entries);
   }
-  const active = Number(totals && totals.active) || 0;
+  const active = entries.filter(e => e.status !== "waitlist").length;
   return { ok: true, serverNow: now, visibleLimit: QUEUE_VISIBLE_LIMIT,
     internalLimit: QUEUE_INTERNAL_LIMIT, masterDaily: true,
-    totalActive: active, totalWaiting: active, totalPlaying: 1, visible, mine };
+    totalActive: active,
+    totalWaiting: entries.filter(e => e.status === "waiting").length,
+    totalWaitlist: entries.filter(e => e.status === "waitlist").length,
+    totalPlaying: 1, visible, mine };
+}
+async function queueReleaseOwn(env, own, base, now, newStatus, sessionId) {
+  // Suelta el reclamo propio. La entrada solo se cancela si no queda
+  // otro reclamo vivo: co-solicitantes no pierden su cancion porque
+  // uno se vaya o pida otra.
+  const others = await env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM queue_claims
+     WHERE entry_id=? AND active=1 AND session_id<>?`)
+    .bind(own.id, sessionId || "").first();
+  if (others && Number(others.n) > 0) {
+    await env.DB.prepare(
+      `UPDATE queue_claims SET active=0,updated_at=?
+       WHERE entry_id=? AND session_id=?`)
+      .bind(now, own.id, sessionId).run();
+    return;
+  }
+  const slots = await queueSlots(env, base, now);
+  const nextStart = slots.length > 1 ? slots[1].start : now;
+  const freed = own.slot_start != null ? Number(own.slot_start) : null;
+  const stmts = [
+    env.DB.prepare(`UPDATE master_requests_v2 SET status=?,
+      prev_slot_start=slot_start,slot_start=NULL,updated_at=?
+      WHERE id=? AND status IN ('waiting','waitlist')`)
+      .bind(newStatus, now, own.id),
+    env.DB.prepare(
+      "UPDATE queue_claims SET active=0,updated_at=? WHERE entry_id=?")
+      .bind(now, own.id),
+  ];
+  if (own.entitlement_id)
+    stmts.push(env.DB.prepare(
+      `UPDATE queue_entitlements SET status='refund_pending'
+       WHERE id=? AND status='redeemed' AND redeemed_entry_id=?`)
+      .bind(own.entitlement_id, own.id));
+  await env.DB.batch(stmts);
+  if (freed != null)
+    await queueCompactClass(env, Number(own.priority_class), slots, nextStart, [freed]);
 }
 
-async function handleQueue(request, env, url, method) { // [04-cola]
+async function handleQueue(request, env, url, method) { // [cola-v2]
   try {
     return await handleQueueInner(request, env, url, method);
   } catch (e) {
-    // Antes cualquier fallo D1 salia como api_error generico sin code y el
-    // cliente lo pintaba como "fallo momentaneo" sin poder reintentar bien.
     return json({ ok: false, code: "queue_unavailable", retryable: true }, 503, QUEUE_CORS);
   }
 }
@@ -3271,141 +3735,366 @@ async function handleQueueInner(request, env, url, method) {
   if (!env.DB) return json({ ok: false, code: "db_unavailable", retryable: true }, 503, QUEUE_CORS);
   await ensureQueue(env);
   await ensureMasterRequests(env);
-  // La ruta /api/queue corre antes de ensureDatabase en handleApi y
-  // rotationBase necesita tracks/song_ratings/song_supports: en una D1
-  // nueva eso explotaba y toda peticion era rechazada. Best-effort: si
-  // la siembra falla, rotationBase lo reportara como queue_unavailable.
   try { await ensureDatabase(env); } catch (e) {}
   const now = Math.floor(Date.now() / 1000);
   let body = {};
   if (method === "POST" || method === "DELETE") { try { body = await request.json(); } catch (e) {} }
-  const requesterId = String(body.requesterId || url.searchParams.get("requester") || "").trim();
-  const validRequester = /^[A-Za-z0-9_-]{8,96}$/.test(requesterId) ? requesterId : "";
-  if (method === "GET") return json(await queueSnapshot(env, validRequester, now), 200, QUEUE_CORS);
-  // No client, agent or interaction can advance or reorder the master signal.
-  if (url.pathname.replace(/\/+$/, "") === "/api/queue/advance" && method === "POST")
-    return json(await queueSnapshot(env, validRequester, now), 200, QUEUE_CORS);
-  if (!validRequester) return json({ ok: false, code: "requester_required" }, 400, QUEUE_CORS);
+  const sessionId = queueSessionId(body, url);
+  const surface = QUEUE_SURFACES.has(body.surface) ? body.surface : "web";
+  const base = await cachedRotationBase(env);
+  if (sessionId) {
+    await touchQueueSession(env, sessionId, surface, now);
+    await adoptLegacyClaim(env, sessionId, now);
+  }
+  if (method === "GET" || body.op === "heartbeat"
+      || url.pathname.replace(/\/+$/, "") === "/api/queue/advance")
+    return json(await queueSnapshot(env, sessionId, now), 200, QUEUE_CORS);
+  if (!sessionId) return json({ ok: false, code: "session_required" }, 400, QUEUE_CORS);
+  if (!base.length) return json({ ok: false, code: "no_rotation", retryable: true }, 503, QUEUE_CORS);
+  await reconcileQueue(env, base, now, true);
+  const slots = await queueSlots(env, base, now);
+  const nextStart = slots.length > 1 ? slots[1].start : now;
+  const ownRow = () => env.DB.prepare(
+    `SELECT e.* FROM queue_claims c JOIN master_requests_v2 e ON e.id=c.entry_id
+     WHERE c.session_id=? AND c.active=1
+       AND e.status IN ('waiting','playing','waitlist') LIMIT 1`)
+    .bind(sessionId).first();
   if (method === "DELETE") {
-    await env.DB.prepare("DELETE FROM master_requests WHERE requester_id=? AND slot_start>?")
-      .bind(validRequester, now).run();
-    return json(await queueSnapshot(env, validRequester, now), 200, QUEUE_CORS);
+    const own = await ownRow();
+    if (!own) return json(await queueSnapshot(env, sessionId, now), 200, QUEUE_CORS);
+    // Cancelacion obsoleta de otro carril/pestana: no mata la actual.
+    if (body.entryId && Number(body.entryId) !== Number(own.id))
+      return json(await queueSnapshot(env, sessionId, now), 200, QUEUE_CORS);
+    if (own.status === "playing"
+        || (own.slot_start != null && Number(own.slot_start) <= nextStart))
+      return json({ ...(await queueSnapshot(env, sessionId, now)),
+        ok: false, code: "entry_committed" }, 409, QUEUE_CORS);
+    await queueReleaseOwn(env, own, base, now, "cancelled", sessionId);
+    return json(await queueSnapshot(env, sessionId, now), 200, QUEUE_CORS);
   }
   if (method !== "POST") return json({ ok: false, code: "method" }, 405, QUEUE_CORS);
   if (body.videoSource === "tiktok") return json({ ok: false, code: "youtube_only" }, 400, QUEUE_CORS);
   const videoSource = "youtube";
   const videoId = String(body.videoId || "").trim();
-  const validVideo = /^[A-Za-z0-9_-]{6,64}$/.test(videoId);
-  if (!validVideo) return json({ ok: false, code: "video_required" }, 400, QUEUE_CORS);
-  const surface = QUEUE_SURFACES.has(body.surface) ? body.surface : "web";
+  if (!/^[A-Za-z0-9_-]{6,64}$/.test(videoId))
+    return json({ ok: false, code: "video_required" }, 400, QUEUE_CORS);
   const duration = Math.max(15, Math.min(86400, Math.round(Number(body.duration) || 180)));
   const title = cleanTitle(body.title || videoId);
   const author = cleanTitle(body.author || "");
   const thumb = String(body.thumb || "").slice(0, 500);
   const videoKey = videoSource + ":" + videoId;
-  const base = await cachedRotationBase(env);
-  if (!base.length) return json({ ok: false, code: "no_rotation", retryable: true }, 503, QUEUE_CORS);
-  // Deduplicacion: misma cancion sonando o ya programada a futuro conserva
-  // su slot mas temprano (antes la que estaba sonando se duplicaba).
-  let entry = await env.DB.prepare(
-    "SELECT * FROM master_requests WHERE video_key=? AND slot_start+slot_duration>? ORDER BY slot_start ASC LIMIT 1")
-    .bind(videoKey, now).first();
-  let deduplicated = false;
-  if (entry) {
-    deduplicated = true;
-    await env.DB.prepare("UPDATE master_requests SET request_count=request_count+1,updated_at=? WHERE slot_start=?")
-      .bind(now, entry.slot_start).run();
-  } else {
-    // Cupo interno logico: maximo 100 peticiones futuras. Reemplazar la
-    // propia no suma cupo; deduplicar tampoco (ya salio arriba).
-    const counts = await env.DB.prepare(
-      "SELECT COUNT(*) AS active, COALESCE(SUM(CASE WHEN requester_id=? THEN 1 ELSE 0 END),0) AS own " +
-      "FROM master_requests WHERE slot_start>?").bind(validRequester, now).first();
-    const active = Number(counts && counts.active) || 0;
-    const own = Number(counts && counts.own) || 0;
-    if (active - own >= QUEUE_INTERNAL_LIMIT) {
-      const snapFull = await queueSnapshot(env, validRequester, now);
-      return json({ ...snapFull, ok: false, code: "queue_full" }, 503, QUEUE_CORS);
-    }
-    // Horizonte: desde el offset preferido (1..9, posicion 2..10) hacia
-    // adelante hasta el slot 100. Nunca se mueve el slot en vivo ni se
-    // reordena la senal maestra; la peticion ocupa un slot futuro libre.
-    const preferred = Math.max(1, Math.min(9, Math.round(Number(body.preferredOffset) || 9)));
-    const tl = await masterTimeline(env, base, now, preferred, QUEUE_INTERNAL_LIMIT);
-    const horizonEnd = tl.window.length
-      ? Math.round(tl.window[tl.window.length - 1].startSec) : now;
-    const { results: futureRows } = await env.DB.prepare(
-      "SELECT slot_start,requester_id FROM master_requests WHERE slot_start>? AND slot_start<=?")
-      .bind(now, horizonEnd).all();
-    const occupied = new Map((futureRows || []).map(r => [Number(r.slot_start), r.requester_id]));
-    let placed = null;
-    for (const slot of tl.window) {
-      const slotStart = Math.round(slot.startSec);
-      if (slotStart <= now) continue;
-      const owner = occupied.get(slotStart);
-      if (owner && owner !== validRequester) continue; // slot de otro: reposicion al siguiente libre
-      try {
-        if (owner === validRequester) {
-          // Reemplazo en el mismo slot propio: si todo lo demas falla, la
-          // peticion anterior del usuario NO se pierde (antes se borraba
-          // antes de intentar colocar la nueva).
-          placed = await env.DB.prepare(
-            `UPDATE master_requests SET video_key=?,video_id=?,video_source=?,title=?,author=?,thumb=?,
-             duration=?,slot_duration=?,surface=?,updated_at=?,request_count=1
-             WHERE slot_start=? AND requester_id=? RETURNING *`)
-            .bind(videoKey, videoId, videoSource, title, author, thumb, duration,
-              Math.round(slot.duration), surface, now, slotStart, validRequester).first();
-        } else {
-          // seq se calcula dentro del INSERT: antes SELECT MAX(seq)+1 e
-          // INSERT separados chocaban en el UNIQUE de seq bajo concurrencia.
-          placed = await env.DB.prepare(
-            `INSERT INTO master_requests
-             (slot_start,seq,video_key,video_id,video_source,title,author,thumb,duration,slot_duration,
-              requester_id,surface,created_at,updated_at,request_count)
-             VALUES (?,(SELECT COALESCE(MAX(seq),0)+1 FROM master_requests),?,?,?,?,?,?,?,?,?,?,?,?,1)
-             RETURNING *`)
-            .bind(slotStart, videoKey, videoId, videoSource, title, author, thumb, duration,
-              Math.round(slot.duration), validRequester, surface, now, now).first();
-        }
-      } catch (e) { placed = null; } // carrera por el slot: probar el siguiente
-      if (placed) break;
-    }
-    if (!placed) {
-      const snapFull = await queueSnapshot(env, validRequester, now);
-      return json({ ...snapFull, ok: false, code: "queue_full" }, 503, QUEUE_CORS);
-    }
-    // Carrera de deduplicacion: si otro coloco la misma cancion en un slot
-    // mas temprano mientras tanto, se retira la nuestra y manda la suya.
-    const earliest = await env.DB.prepare(
-      "SELECT * FROM master_requests WHERE video_key=? AND slot_start+slot_duration>? ORDER BY slot_start ASC LIMIT 1")
-      .bind(videoKey, now).first();
-    if (earliest && Number(earliest.slot_start) < Number(placed.slot_start)) {
-      await env.DB.prepare("DELETE FROM master_requests WHERE slot_start=? AND requester_id=?")
-        .bind(placed.slot_start, validRequester).run();
-      entry = earliest;
-      deduplicated = true;
-    } else {
-      entry = placed;
-      // Una peticion futura por solicitante: se retiran las demas propias
-      // solo despues de colocar la nueva con exito.
-      await env.DB.prepare(
-        "DELETE FROM master_requests WHERE requester_id=? AND slot_start>? AND slot_start<>?")
-        .bind(validRequester, now, placed.slot_start).run();
+  const prioritySpend = body.prioritySpend == null ? 0 : Number(body.prioritySpend);
+  if (![0, 3, 10, 15].includes(prioritySpend))
+    return json({ ok: false, code: "priority_spend_invalid" }, 400, QUEUE_CORS);
+  let entitlementId = String(body.entitlementId || "").trim();
+  if (prioritySpend && entitlementId)
+    return json({ ok: false, code: "ambiguous_priority" }, 400, QUEUE_CORS);
+  const idemKey = String(body.idempotencyKey || body.clientRequestId
+    || request.headers.get("idempotency-key") || "").trim();
+  const validIdem = /^[A-Za-z0-9_-]{8,96}$/.test(idemKey) ? idemKey : "";
+  if (!validIdem)
+    return json({ ok: false, code: "idempotency_required" }, 400, QUEUE_CORS);
+  const entryIdem = sessionId + ":" + validIdem;
+  const spendEntitlementId = "ent-" + sessionId + ":" + validIdem;
+  // Replay idempotente: misma intencion, mismo resultado, sin tocar
+  // la cola ni volver a debitar. Clave reusada con otro video = 409.
+  {
+    const prev = await env.DB.prepare(
+      "SELECT * FROM queue_idempotency WHERE session_id=? AND idem_key=?")
+      .bind(sessionId, validIdem).first();
+    if (prev) {
+      if (prev.video_key !== videoKey
+          || (entitlementId && String(prev.entitlement_id || "") !== entitlementId))
+        return json({ ok: false, code: "idempotency_conflict" }, 409, QUEUE_CORS);
+      if (prev.entry_id) {
+        const entry = await env.DB.prepare(
+          "SELECT * FROM master_requests_v2 WHERE id=?").bind(prev.entry_id).first();
+        const snap = await queueSnapshot(env, sessionId, now);
+        return json({ ...snap, replayed: true, prioritySpend,
+          skullBalance: await queueSkullBalance(env, request),
+          entry: entry ? queueEntryOut(entry, slots, await queueActiveEntries(env)) : snap.mine },
+          200, QUEUE_CORS);
+      }
+      // Pendiente sin entrada: un intento anterior cayo a mitad; se
+      // reanuda abajo y los indices unicos impiden duplicar/debitar.
     }
   }
-  const snap = await queueSnapshot(env, validRequester, now);
-  // entry siempre describe LA cancion pedida (antes, al deduplicar contra
-  // la peticion de otro, el cliente recibia mine=otra cancion propia).
-  const wide = await masterTimeline(env, base, now, 0, QUEUE_INTERNAL_LIMIT);
-  const pos = wide.window.findIndex(x => Math.round(x.startSec) === Number(entry.slot_start));
-  const entryOut = { seq: Number(entry.seq), id: entry.video_id, videoId: entry.video_id,
-    source: entry.video_source, title: entry.title, author: entry.author, thumb: entry.thumb,
-    duration: Number(entry.duration) || 180,
-    status: Number(entry.slot_start) <= now ? "playing" : "waiting",
-    position: pos >= 0 ? pos + 1 : null, playAt: Number(entry.slot_start),
-    endsAt: Number(entry.slot_start) + Number(entry.slot_duration),
-    queued: true, shared: true, deduplicated };
-  return json({ ...snap, deduplicated, entry: entryOut }, 200, QUEUE_CORS);
+  // Clase y destino: solo prioritySpend debitado por el servidor o un
+  // entitlement emitido por el servidor dan prioridad. Sin eso, gratis
+  // FIFO aunque el cliente mande preferredOffset=1 o paid=true.
+  let cls = 1, targetOffset = 0;
+  if (entitlementId) {
+    const ent = await env.DB.prepare(
+      `SELECT * FROM queue_entitlements WHERE id=? AND session_id=?
+       AND status='issued' AND expires_at>?`)
+      .bind(entitlementId, sessionId, now).first();
+    if (!ent) return json({ ok: false, code: "entitlement_invalid" }, 409, QUEUE_CORS);
+    cls = 0; targetOffset = Number(ent.target_offset);
+  } else if (prioritySpend) {
+    cls = 0; targetOffset = QUEUE_PRIORITY_SPENDS[prioritySpend];
+  }
+  const guardEntitlementId = prioritySpend ? spendEntitlementId : entitlementId;
+  const shiftGuard = guardEntitlementId ? { sql: `EXISTS (SELECT 1 FROM queue_entitlements
+        WHERE id=? AND session_id=? AND status='issued' AND expires_at>?)`,
+      binds: [guardEntitlementId, sessionId, now] } : null;
+  let own = await ownRow();
+  if (own && own.video_key !== videoKey
+      && (own.status === "playing"
+        || (own.slot_start != null && Number(own.slot_start) <= nextStart)))
+    return json({ ...(await queueSnapshot(env, sessionId, now)),
+      ok: false, code: "entry_committed" }, 409, QUEUE_CORS);
+  const planAdvanceExisting = (entry, entries) => {
+    if (entry.slot_start == null) return null;
+    const idx = slots.findIndex(s => s.start === Number(entry.slot_start));
+    if (idx <= 1) return null; // ya es la siguiente o suena
+    const prev = slots[idx - 1];
+    const pred = entries.find(e => e.slot_start != null
+      && Number(e.slot_start) === prev.start && Number(e.id) !== Number(entry.id));
+    if (pred && (Number(pred.priority_class) === 0 || prev.start <= nextStart))
+      return null; // no se demota una pagada ni la comprometida
+    return { slot: prev, pred: pred || null };
+  };
+  const planMoveExisting = (entry, entries) => {
+    if (targetOffset === 0) {
+      const adv = planAdvanceExisting(entry, entries);
+      return adv ? { slot: adv.slot, pred: adv.pred, stmts: [] } : null;
+    }
+    if (entry.slot_start == null) return null;
+    const idx = slots.findIndex(s => s.start === Number(entry.slot_start));
+    if (idx < 0 || idx <= targetOffset) return null; // ya esta en el destino o mejor
+    const others = entries.filter(e => Number(e.id) !== Number(entry.id));
+    const plan = queuePlanTargetSlot(env, others, slots, targetOffset, nextStart, shiftGuard);
+    return plan ? { slot: plan.slot, pred: null, stmts: plan.stmts } : null;
+  };
+  const planNewEntry = (entries) => {
+    const active = entries.filter(e => e.status !== "waitlist").length;
+    const waitlisted = entries.filter(e => e.status === "waitlist").length;
+    if (active >= QUEUE_INTERNAL_LIMIT)
+      return { waitlist: true, waitlisted, charged: false };
+    if (cls === 0 && targetOffset > 0) {
+      const plan = queuePlanTargetSlot(env, entries, slots, targetOffset, nextStart, shiftGuard);
+      return plan ? { slot: plan.slot, stmts: plan.stmts, charged: true }
+        : { waitlist: true, waitlisted, charged: false };
+    }
+    const freeSlot = queueChooseSlot(entries, slots, 1);
+    if (!freeSlot) return { waitlist: true, waitlisted, charged: false };
+    if (cls === 0 && targetOffset === 0) {
+      // Adelantar un lugar desde el final FIFO gratis.
+      const idx = slots.findIndex(s => s.start === freeSlot.start);
+      const prev = idx > 0 ? slots[idx - 1] : null;
+      const pred = prev ? entries.find(e => e.slot_start != null
+        && Number(e.slot_start) === prev.start) : null;
+      if (prev && prev.offset >= 1
+          && (!pred || (Number(pred.priority_class) === 1 && prev.start > nextStart))) {
+        const stmts = pred ? [env.DB.prepare(
+          `UPDATE master_requests_v2 SET slot_start=?,slot_duration=?,updated_at=unixepoch()
+           WHERE id=? AND status='waiting'${shiftGuard ? " AND " + shiftGuard.sql : ""}`)
+          .bind(freeSlot.start, freeSlot.duration, pred.id,
+            ...(shiftGuard ? shiftGuard.binds : []))] : [];
+        return { slot: prev, stmts, charged: true };
+      }
+      return { slot: freeSlot, stmts: [], charged: false };
+    }
+    return { slot: freeSlot, stmts: [], charged: false };
+  };
+  // Viabilidad antes de debitar y antes de sustituir la propia: si no
+  // coloca/mueve, no se debita. La propia se excluye del plan porque
+  // sera sustituida solo tras un debito valido.
+  const entries0 = (await queueActiveEntries(env))
+    .filter(e => !own || own.video_key === videoKey || Number(e.id) !== Number(own.id));
+  const existing0 = entries0.find(e => e.video_key === videoKey);
+  let charged = false;
+  if (prioritySpend) {
+    const feasible = existing0
+      ? !!planMoveExisting(existing0, entries0)
+      : planNewEntry(entries0).charged;
+    if (feasible) {
+      const debit = await queueDebitPriority(env, request, sessionId,
+        validIdem, prioritySpend, targetOffset, now);
+      if (debit.error)
+        return json({ ok: false, code: debit.error,
+          skullBalance: debit.skullBalance != null
+            ? debit.skullBalance : await queueSkullBalance(env, request) },
+          debit.error === "skull_balance_insufficient" ? 402 : 503, QUEUE_CORS);
+      entitlementId = debit.entitlementId;
+      charged = true;
+    } else {
+      // No aplica el avance: entra/reclama gratis, sin debitar.
+      cls = existing0 ? Number(existing0.priority_class) : 1;
+      targetOffset = 0;
+    }
+  }
+  if (own && own.video_key !== videoKey) {
+    await queueReleaseOwn(env, own, base, now, "superseded", sessionId);
+    own = null;
+  }
+  const claimStmts = (entryId) => [
+    env.DB.prepare(`INSERT INTO queue_claims
+      (entry_id,session_id,active,created_at,updated_at,last_seen_at)
+      VALUES (?,?,1,?,?,?)
+      ON CONFLICT(entry_id,session_id) DO UPDATE SET active=1,
+        updated_at=excluded.updated_at,last_seen_at=excluded.last_seen_at`)
+      .bind(entryId, sessionId, now, now, now),
+    env.DB.prepare(`INSERT INTO queue_idempotency
+      (session_id,idem_key,video_key,entitlement_id,entry_id,created_at)
+      VALUES (?,?,?,?,?,?)
+      ON CONFLICT(session_id,idem_key) DO UPDATE SET entry_id=excluded.entry_id`)
+      .bind(sessionId, validIdem, videoKey, entitlementId, entryId, now),
+  ];
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const entries = await queueActiveEntries(env);
+    const existing = entries.find(e => e.video_key === videoKey);
+    if (existing) {
+      // Repetida: una entrada temprana actualizada por la peticion
+      // reciente. Con prioritySpend valido se mueve segun el plan;
+      // sin el, no adelanta ni cambia de clase.
+      const move = (prioritySpend && charged) || (entitlementId && cls === 0)
+        ? planMoveExisting(existing, entries) : null;
+      if ((prioritySpend && charged) && !move) {
+        await queueRefundPriority(env, entitlementId, now);
+        charged = false;
+      }
+      const oldSlot = existing.slot_start != null ? Number(existing.slot_start) : null;
+      const oldClass = Number(existing.priority_class);
+      const stmts = [];
+      if (move) {
+        stmts.push(env.DB.prepare(
+          "UPDATE master_requests_v2 SET slot_start=-id WHERE id=?").bind(existing.id));
+        stmts.push(...move.stmts);
+        if (move.pred) stmts.push(env.DB.prepare(
+          `UPDATE master_requests_v2 SET slot_start=?,slot_duration=?,updated_at=?
+           WHERE id=? AND status='waiting'`)
+          .bind(oldSlot, existing.slot_duration, now, move.pred.id));
+        stmts.push(env.DB.prepare(`UPDATE master_requests_v2 SET
+          slot_start=?,slot_duration=?,priority_class=0,target_offset=?,
+          entitlement_id=?,title=CASE WHEN ?<>'' THEN ? ELSE title END,
+          author=CASE WHEN ?<>'' THEN ? ELSE author END,
+          thumb=CASE WHEN ?<>'' THEN ? ELSE thumb END,
+          duration=?,request_count=request_count+1,last_seen_at=?,updated_at=?
+          WHERE id=?`)
+          .bind(move.slot.start, move.slot.duration, targetOffset, entitlementId,
+            title, title, author, author, thumb, thumb,
+            duration, now, now, existing.id));
+        if (entitlementId) stmts.push(env.DB.prepare(
+          `UPDATE queue_entitlements SET status='redeemed',redeemed_at=?,
+           redeemed_entry_id=? WHERE id=? AND session_id=? AND status='issued'`)
+          .bind(now, existing.id, entitlementId, sessionId));
+      } else {
+        stmts.push(env.DB.prepare(`UPDATE master_requests_v2 SET
+          title=CASE WHEN ?<>'' THEN ? ELSE title END,
+          author=CASE WHEN ?<>'' THEN ? ELSE author END,
+          thumb=CASE WHEN ?<>'' THEN ? ELSE thumb END,
+          duration=?,request_count=request_count+1,last_seen_at=?,updated_at=?
+          WHERE id=?`)
+          .bind(title, title, author, author, thumb, thumb,
+            duration, now, now, existing.id));
+      }
+      stmts.push(...claimStmts(existing.id));
+      try { await env.DB.batch(stmts); }
+      catch (e) { if (attempt === 0) continue;
+        if (charged) await queueRefundPriority(env, entitlementId, now);
+        throw e; }
+      if (move && oldSlot != null && !move.pred)
+        await queueCompactClass(env, oldClass, slots, nextStart, [oldSlot]);
+      const snap = await queueSnapshot(env, sessionId, now);
+      const fresh = await env.DB.prepare(
+        "SELECT * FROM master_requests_v2 WHERE id=?").bind(existing.id).first();
+      return json({ ...snap, deduplicated: true, prioritySpend,
+        priorityCharged: charged,
+        skullBalance: await queueSkullBalance(env, request),
+        entry: queueEntryOut(fresh, slots, await queueActiveEntries(env)) },
+        200, QUEUE_CORS);
+    }
+    const plan = planNewEntry(entries);
+    if (plan.waitlist && plan.waitlisted >= QUEUE_WAITLIST_LIMIT) {
+      if (charged) await queueRefundPriority(env, entitlementId, now);
+      const snap = await queueSnapshot(env, sessionId, now);
+      return json({ ...snap, ok: false, code: "queue_full", prioritySpend,
+        priorityCharged: false,
+        skullBalance: await queueSkullBalance(env, request) }, 503, QUEUE_CORS);
+    }
+    if (charged && !plan.charged) {
+      // Perdio el hueco entre plan y colocacion: reembolso y entra
+      // gratis/lista de espera sin cobrar.
+      await queueRefundPriority(env, entitlementId, now);
+      charged = false; cls = 1; targetOffset = 0; entitlementId = "";
+    }
+    const toWaitlist = !!plan.waitlist;
+    const slot = plan.slot || null;
+    // Insercion + reclamo + idempotencia + redencion en UN batch D1
+    // (transaccion): o entra todo o no entra nada. Los guardas en el
+    // INSERT..SELECT cubren la carrera que los indices unicos no ven
+    // (cupo, entitlement); el choque de slot/video revierte el batch,
+    // incluido el desplazamiento de la cadena.
+    const stmts = plan.stmts ? [...plan.stmts] : [];
+    stmts.push(env.DB.prepare(
+      `INSERT INTO master_requests_v2
+       (video_key,video_id,video_source,title,author,thumb,duration,
+        slot_start,slot_duration,status,priority_class,target_offset,session_id,requester_id,
+        surface,idem_key,entitlement_id,created_at,updated_at,last_seen_at,request_count)
+       SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1
+       WHERE NOT EXISTS (SELECT 1 FROM master_requests_v2
+             WHERE video_key=? AND status IN ('waiting','playing','waitlist'))
+         AND NOT EXISTS (SELECT 1 FROM queue_claims
+             WHERE session_id=? AND active=1)
+         AND (?=1 OR (SELECT COUNT(*) FROM master_requests_v2
+             WHERE status IN ('waiting','playing'))<?)
+         AND (?='' OR EXISTS (SELECT 1 FROM queue_entitlements
+             WHERE id=? AND session_id=? AND status='issued' AND expires_at>?))`)
+      .bind(videoKey, videoId, videoSource, title, author, thumb, duration,
+        slot ? slot.start : null, slot ? slot.duration : duration,
+        toWaitlist ? "waitlist" : "waiting", cls, targetOffset, sessionId,
+        sessionId.startsWith("legacy:") ? sessionId.slice(7) : "",
+        surface, entryIdem, entitlementId, now, now, now,
+        videoKey, sessionId, toWaitlist ? 1 : 0, QUEUE_INTERNAL_LIMIT,
+        entitlementId, entitlementId, sessionId, now));
+    stmts.push(env.DB.prepare(
+      `UPDATE master_requests_v2 SET seq=id WHERE idem_key=? AND idem_key<>''`)
+      .bind(entryIdem));
+    stmts.push(env.DB.prepare(
+      `INSERT INTO queue_claims
+       (entry_id,session_id,active,created_at,updated_at,last_seen_at)
+       SELECT id,?,1,?,?,? FROM master_requests_v2 WHERE idem_key=? AND idem_key<>''`)
+      .bind(sessionId, now, now, now, entryIdem));
+    stmts.push(env.DB.prepare(
+      `INSERT INTO queue_idempotency
+       (session_id,idem_key,video_key,entitlement_id,entry_id,created_at)
+       SELECT ?,?,?,?,id,? FROM master_requests_v2 WHERE idem_key=?
+       ON CONFLICT(session_id,idem_key) DO UPDATE SET entry_id=excluded.entry_id`)
+      .bind(sessionId, validIdem, videoKey, entitlementId, now, entryIdem));
+    if (entitlementId && !toWaitlist) stmts.push(env.DB.prepare(
+      `UPDATE queue_entitlements SET status='redeemed',redeemed_at=?,
+       redeemed_entry_id=(SELECT id FROM master_requests_v2 WHERE idem_key=?)
+       WHERE id=? AND session_id=? AND status='issued' AND expires_at>?
+         AND EXISTS (SELECT 1 FROM master_requests_v2 WHERE idem_key=?)`)
+      .bind(now, entryIdem, entitlementId, sessionId, now, entryIdem));
+    let results;
+    try { results = await env.DB.batch(stmts); }
+    catch (e) { if (attempt === 0) continue;
+      if (charged) await queueRefundPriority(env, entitlementId, now);
+      throw e; }
+    const inserted = results[plan.stmts ? plan.stmts.length : 0];
+    if (!inserted || !inserted.meta || inserted.meta.changes < 1) {
+      if (attempt === 0) continue;
+      if (charged) await queueRefundPriority(env, entitlementId, now);
+      const snap = await queueSnapshot(env, sessionId, now);
+      return json({ ...snap, ok: false, code: "queue_race", retryable: true,
+        prioritySpend, priorityCharged: false,
+        skullBalance: await queueSkullBalance(env, request) }, 409, QUEUE_CORS);
+    }
+    const entry = await env.DB.prepare(
+      "SELECT * FROM master_requests_v2 WHERE idem_key=?").bind(entryIdem).first();
+    const snap = await queueSnapshot(env, sessionId, now);
+    return json({ ...snap, deduplicated: false, waitlisted: toWaitlist,
+      prioritySpend, priorityCharged: charged,
+      skullBalance: await queueSkullBalance(env, request),
+      entry: queueEntryOut(entry, slots, await queueActiveEntries(env)) },
+      200, QUEUE_CORS);
+  }
+  if (charged) await queueRefundPriority(env, entitlementId, now);
+  return json({ ok: false, code: "queue_race", retryable: true,
+    prioritySpend, priorityCharged: false,
+    skullBalance: await queueSkullBalance(env, request) }, 409, QUEUE_CORS);
 }
 
 
@@ -3454,9 +4143,9 @@ async function handleApi(request, env, url, ctx) {
   if(!env.SESSION_SECRET&&env.DB){try{await env.DB.prepare("CREATE TABLE IF NOT EXISTS app_secrets (k TEXT PRIMARY KEY,v TEXT NOT NULL)").run();let r=await env.DB.prepare("SELECT v FROM app_secrets WHERE k='session'").first();if(!r){const v=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");await env.DB.prepare("INSERT OR IGNORE INTO app_secrets (k,v) VALUES ('session',?)").bind(v).run();r=await env.DB.prepare("SELECT v FROM app_secrets WHERE k='session'").first()}if(r)env={...env,SESSION_SECRET:r.v}}catch(e){}}
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const method = request.method.toUpperCase();
-  if ((path === "/api/visits" || path === "/api/events") && (method === "GET" || method === "POST" || method === "OPTIONS"))
+  if ((path === "/api/visits" || path === "/api/counter" || path === "/api/events") && (method === "GET" || method === "POST" || method === "OPTIONS"))
     return handleCounterEvent(request, env, method);
-  if (path === "/api/health" && method === "GET") return json({ ok: true, version: "oleada5cx", api: true }, 200, { "cache-control": "no-store", ...VISITS_CORS });
+  if (path === "/api/health" && method === "GET") return json({ ok: true, version: "oleada5dj", api: true }, 200, { "cache-control": "no-store", ...VISITS_CORS });
   if (path === "/api/audit/durations" && (method === "GET" || method === "POST")) return handleDurationAudit(request, env, method);
   if (path === "/api/time" && method === "GET") { const t = Date.now(); return json({ ok: true, serverRecvMs: t, serverSendMs: Date.now(), serverNowMs: t, master: masterClock(t) }, 200, { "cache-control": "no-store", ...VISITS_CORS }); }
   if (path === "/api/live" && method === "GET") return handleLive(env);
@@ -3471,7 +4160,7 @@ async function handleApi(request, env, url, ctx) {
     return handleAppAnalytics(request, env, method);
   if (path === "/api/marketing-events" && (method === "GET" || method === "POST" || method === "OPTIONS"))
     return handleMarketingEvents(request, env, method);
-  if ((path === "/api/visits" || path === "/api/events") && (method === "GET" || method === "POST" || method === "OPTIONS"))
+  if ((path === "/api/visits" || path === "/api/counter" || path === "/api/events") && (method === "GET" || method === "POST" || method === "OPTIONS"))
     return handleCounterEvent(request, env, method);
   if ((path === "/api/queue" || path === "/api/queue/advance") &&
       ["GET", "POST", "DELETE", "OPTIONS"].includes(method))
@@ -3603,25 +4292,31 @@ export default {
       catch (e) { return json({ ok: false, error: "api_error" }, 503, VISITS_CORS); }
     }
     if (url.pathname === "/widgets/radio-live-data.json") return handleWidgetData(env);
+    if (url.pathname === "/academia" || url.pathname === "/academia/")
+      return Response.redirect("https://arquitectura-del-gutural.pages.dev/", 301);
+    if (url.pathname === "/merch" || url.pathname === "/merch/")
+      return Response.redirect("https://agrezdraca.dpdns.org/merch-agrez-draca", 301);
+    if (url.pathname === "/merch-agrez-draca")
+      return env.ASSETS.fetch(new Request(new URL("/merch-agrez-draca.html", url), request));
     if (url.pathname === "/buscar" || url.pathname === "/search") return handleKeywordSearch(request, env, url);
     if (url.pathname.startsWith("/offline/audio/")) return handleOfflineAudio(env, url);
     const localized = await serveLocalized(request, env, url);
     if (localized) return localized;
     const host = url.hostname.toLowerCase();
     const redirectOnce = (target) => new Response(null, { status: 301, headers: { Location: target, "Cache-Control": "no-store, max-age=0" } });
-    const isRadioHost = host === "radio.agrezdraca.dpdns.org";
-    const isRootHost = host === "agrezdraca.dpdns.org" || host.endsWith(".pages.dev");
+    const isRadioHost = host === "radio.agrezdraca.dpdns.org" || host === "agrezdraca.pages.dev"; /* punto de colapso directo, misma cronologia del organismo; canonical en HTML */
+    const isRootHost = host === "agrezdraca.dpdns.org";
     const isRadioPath = url.pathname === "/radio" || url.pathname === "/radio-agrez-draca" || url.pathname === "/radio-agrez-draca.html";
     if (isRadioHost && url.pathname === "/") {
       return env.ASSETS.fetch(request);
     }
-    if (isRadioHost && (url.pathname === "/index.html" || url.pathname === "/index-radio-principal.html" || url.pathname === "/index-radio-principal" || isRadioPath)) {
+    if (host === "radio.agrezdraca.dpdns.org" && (url.pathname === "/index.html" || url.pathname === "/index-radio-principal.html" || url.pathname === "/index-radio-principal" || isRadioPath)) {
       return redirectOnce("https://radio.agrezdraca.dpdns.org/" + url.search);
     }
     if (isRootHost && (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/index-radio-principal.html" || url.pathname === "/index-radio-principal" || isRadioPath)) {
       return redirectOnce("https://radio.agrezdraca.dpdns.org/" + url.search);
     }
-    if (host.startsWith("radio.") && RADIO_ASSET_PATHS.has(url.pathname)) {
+    if ((host.startsWith("radio.") || host === "agrezdraca.pages.dev") && RADIO_ASSET_PATHS.has(url.pathname)) {
       return env.ASSETS.fetch(new Request(new URL(url.pathname, url), request));
     }
     if ((host.startsWith("merch.") || host.startsWith("covers.")) &&
