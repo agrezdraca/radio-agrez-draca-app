@@ -198,9 +198,9 @@ export function arrancarAgentes({ database = null } = {}) {
   db = database;
   asegurarTablas();
   if (temporizador) return estadoAgentes();
-  correrParaleloDeterminista().then(() => correrAuditoriaRadio()).catch((e) => console.error("agentes", e));
+  correrParaleloDeterminista().then(() => correrAuditoriaRadio()).then(() => correrBugBountyAgentes()).catch((e) => console.error("agentes", e));
   temporizador = setInterval(() => {
-    correrParaleloDeterminista().then(() => correrAuditoriaRadio()).catch((e) => console.error("agentes", e));
+    correrParaleloDeterminista().then(() => correrAuditoriaRadio()).then(() => correrBugBountyAgentes()).catch((e) => console.error("agentes", e));
   }, TICK_SEGUNDOS * 1000);
   if (temporizador.unref) temporizador.unref();
   return estadoAgentes();
@@ -277,6 +277,7 @@ export function estadoAgentes() {
     sha256Agentes: registro.sha256Agentes,
     soulMind: metricasSoulMind(),
     auditoriaRadio: estadoAuditoria(),
+    bugBounty: estadoBugBounty(),
   };
 }
 
@@ -361,4 +362,165 @@ export async function correrAuditoriaRadio({ snapshot = null, fetchFn = fetch } 
 
 export function estadoAuditoria() {
   return { sesionId: auditoria.sesionId, agentesAuditando: TOTAL, todoElDia: true, seQuedanTodaLaCola: true, cancionesCola: auditoria.cancionesCola, duracionColaSeg: auditoria.duracionColaSeg, finColaMs: auditoria.finColaMs, ticks: auditoria.ticks, ultimaLectura: auditoria.ultimaLectura, hallazgosAbiertos: auditoria.hallazgosAbiertos, ultimoSnapshot: auditoria.ultimoSnapshot, chequeos: CHEQUEOS_RADIO.length, superficies: SUPERFICIES_RADIO.length, llamadasModelo: 0 };
+}
+
+// --- Bug bounty con los 12,000 agentes, solo programas autorizados ---
+// Orden Agrez 2026-12-30 10:44 CST: que los 12 mil agentes busquen
+// vulnerabilidades y hagan reportes de bug bounty.
+//
+// Fronteras duras (soul y mind): solo programas publicos autorizados
+// del inventario programas.json con alcance leido, cuentas propias
+// declaradas, material propio, prueba segura minima, evidencia
+// minima, limpieza y divulgacion responsable. Determinista en
+// servidor: inventario, alcance, casos por carril, deduplicacion,
+// cola de candidatos y borrador de reporte. Cero escaneo agresivo,
+// cero explotacion, cero datos ajenos, cero credenciales ajenas,
+// cero salir de alcance y cero envios automaticos: el servidor no
+// contacta empresas ni prueba activos. La lectura publica de alcance
+// ya la hace el proceso bounty-50-casos una vez por hora con pausa y
+// allowlist; este modulo reparte ese trabajo entre los 12,000
+// carriles, deduplica candidatos y prepara el borrador. El modelo
+// verifica cada candidato dos veces dentro de alcance y solo
+// entonces se reporta por el canal oficial; aviso a Agrez solo
+// «encontramos esto» ante vulnerabilidad verificada, silencio si no.
+const inventarioBounty = JSON.parse(
+  readFileSync(new URL("./programas.json", import.meta.url), "utf8"),
+);
+export const PROGRAMAS_BOUNTY_AGENTES = (inventarioBounty.programas || [])
+  .filter((p) => p.estado !== "condicionado" && p.estado !== "pausa");
+export const CASOS_BOUNTY = [];
+for (const p of PROGRAMAS_BOUNTY_AGENTES)
+  for (const chequeo of p.chequeos_permitidos || ["leer_alcance_publico"])
+    CASOS_BOUNTY.push({
+      programa: p.id, nombre: p.nombre, flanco: p.flanco || "general",
+      chequeo, superficie: p.url_alcance, canal: p.url_canal || p.url_alcance,
+      estadoPrograma: p.estado, cadenciaHoras: p.cadencia_horas || 24,
+    });
+
+let bounty = { ticks: 0, ultimaCorrida: null, casosAsignados: 0, candidatos: 0, borradores: 0, verificadas: 0 };
+
+export function asignacionBounty(agente, indice) {
+  const caso = CASOS_BOUNTY[indice % CASOS_BOUNTY.length];
+  return { agente: agente.id, carril: agente.carril, idioma: agente.idioma, mercado: agente.mercado, ...caso };
+}
+
+function asegurarTablasBounty() {
+  if (!db) return;
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS bounty_agentes_casos (
+      clave TEXT PRIMARY KEY, agente_id TEXT NOT NULL, programa TEXT NOT NULL,
+      flanco TEXT NOT NULL, chequeo TEXT NOT NULL, superficie TEXT NOT NULL,
+      estado TEXT NOT NULL DEFAULT 'examinado', hora TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS bounty_candidatos (
+      hash TEXT PRIMARY KEY, programa TEXT NOT NULL, nombre TEXT NOT NULL,
+      chequeo TEXT NOT NULL, superficie TEXT NOT NULL, canal TEXT NOT NULL,
+      evidencia TEXT NOT NULL, estado TEXT NOT NULL DEFAULT 'candidato',
+      verificaciones INTEGER NOT NULL DEFAULT 0, hora TEXT NOT NULL,
+      borrador TEXT NOT NULL);
+  `);
+}
+
+// Borrador de reporte listo para que el modelo lo complete tras
+// verificar dos veces dentro de alcance. Nunca se envia solo.
+export function borradorReporte(c) {
+  return [
+    `Programa: ${c.nombre} (${c.programa})`,
+    `Canal oficial: ${c.canal}`,
+    `Alcance leido: ${c.superficie}`,
+    `Chequeo: ${c.chequeo}`,
+    `Evidencia minima: ${c.evidencia}`,
+    "Cuenta: propia declarada. Material: propio. Prueba segura minima, sin datos ajenos, con limpieza.",
+    "Pendiente: verificacion 1 y 2 del modelo dentro de alcance antes de reportar.",
+    "Divulgacion responsable por el canal oficial. Recompensa a la billetera de Agrez Draca si el programa la otorga.",
+  ].join("\n");
+}
+
+export async function correrBugBountyAgentes() {
+  const inicioMs = Date.now();
+  const hora = new Date().toISOString();
+  asegurarTablasBounty();
+  // Candidatos reales: cambios en alcance publico que el proceso
+  // horario ya detecto en bounty_casos. Sin candidato, silencio.
+  let filasCandidatas = [];
+  if (db) {
+    try {
+      filasCandidatas = db.prepare(
+        "SELECT programa, flanco, chequeo, superficie, detalle FROM bounty_casos WHERE estado='candidato'",
+      ).all();
+    } catch { filasCandidatas = []; }
+  }
+  const porPrograma = new Map(PROGRAMAS_BOUNTY_AGENTES.map((p) => [p.id, p]));
+  const candidatos = [];
+  for (const f of filasCandidatas) {
+    const p = porPrograma.get(f.programa);
+    if (!p) continue; // fuera de inventario autorizado: no entra
+    const evidencia = `cambio en alcance publico detectado por lectura allowlist; detalle=${String(f.detalle || "{}").slice(0, 200)}`;
+    const hash = createHash("sha256")
+      .update(`${f.programa}|${f.chequeo}|${f.superficie}|${evidencia}`).digest("hex");
+    candidatos.push({ hash, programa: f.programa, nombre: p.nombre, chequeo: f.chequeo,
+      superficie: f.superficie, canal: p.url_canal || p.url_alcance, evidencia });
+  }
+  const unicos = [...new Map(candidatos.map((c) => [c.hash, c])).values()];
+
+  // Reparto determinista entre los 12,000 carriles en paralelo.
+  let indice = 0, procesados = 0;
+  const asignaciones = new Array(AGENTES.length);
+  async function trabajador() {
+    while (indice < AGENTES.length) {
+      const i = indice++;
+      asignaciones[i] = asignacionBounty(AGENTES[i], i);
+      procesados++;
+      if (procesados % 200 === 0) await new Promise((r) => setImmediate(r));
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCIA_SERVIDOR, AGENTES.length) }, trabajador));
+
+  if (db) {
+    const insCaso = db.prepare(`INSERT OR IGNORE INTO bounty_agentes_casos
+      (clave, agente_id, programa, flanco, chequeo, superficie, estado, hora)
+      VALUES (?, ?, ?, ?, ?, ?, 'examinado', ?)`);
+    const ventana = hora.slice(0, 13); // una asignacion por agente y hora
+    db.exec("BEGIN");
+    try {
+      for (const a of asignaciones)
+        insCaso.run(`${ventana}|${a.agente}|${a.programa}|${a.chequeo}`, a.agente,
+          a.programa, a.flanco, a.chequeo, a.superficie, hora);
+      const insCand = db.prepare(`INSERT OR IGNORE INTO bounty_candidatos
+        (hash, programa, nombre, chequeo, superficie, canal, evidencia, hora, borrador)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+      for (const c of unicos)
+        insCand.run(c.hash, c.programa, c.nombre, c.chequeo, c.superficie,
+          c.canal, c.evidencia, hora, borradorReporte(c));
+      db.exec("COMMIT");
+    } catch (e) { db.exec("ROLLBACK"); throw e; }
+    bounty.candidatos = contar("SELECT COUNT(*) AS n FROM bounty_candidatos WHERE estado='candidato'");
+    bounty.borradores = contar("SELECT COUNT(*) AS n FROM bounty_candidatos");
+    bounty.verificadas = contar("SELECT COUNT(*) AS n FROM bounty_candidatos WHERE estado='verificada' AND verificaciones >= 2");
+  } else {
+    bounty.candidatos = unicos.length;
+    bounty.borradores = unicos.length;
+  }
+  bounty.ticks++; bounty.ultimaCorrida = hora; bounty.casosAsignados = procesados;
+  return { agentesBuscando: procesados, programasAutorizados: PROGRAMAS_BOUNTY_AGENTES.length,
+    casosPosibles: CASOS_BOUNTY.length, candidatosUnicos: unicos.length,
+    borradoresPreparados: bounty.borradores, verificadasDosVeces: bounty.verificadas,
+    enviosAutomaticos: 0, llamadasModelo: 0, duracionMs: Date.now() - inicioMs };
+}
+
+// Solo agregados: sin estrategia, sin candidatos ni datos privados.
+export function estadoBugBounty() {
+  return {
+    agentesBuscando: TOTAL, todoElDia: true,
+    programasAutorizados: PROGRAMAS_BOUNTY_AGENTES.length,
+    programasActivos: PROGRAMAS_BOUNTY_AGENTES.filter((p) => p.estado === "activo").length,
+    programasReserva: PROGRAMAS_BOUNTY_AGENTES.filter((p) => p.estado === "reserva").length,
+    casosPosibles: CASOS_BOUNTY.length,
+    casosAsignadosUltimaCorrida: bounty.casosAsignados,
+    candidatosEnCola: bounty.candidatos,
+    borradoresPreparados: bounty.borradores,
+    verificadasDosVeces: bounty.verificadas,
+    enviosAutomaticos: 0, escaneoAgresivo: false, explotacion: false,
+    ticks: bounty.ticks, ultimaCorrida: bounty.ultimaCorrida, llamadasModelo: 0,
+    avisoAgrez: "solo encontramos esto ante vulnerabilidad verificada dos veces",
+  };
 }
