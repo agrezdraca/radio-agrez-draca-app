@@ -2082,10 +2082,16 @@ const AGZC_NAME_B=["metal","gutural","radio","death","core","sombra","norte","su
 const AGZC_REGISTERED=AGZC_PROFILES.length; /* 200 */
 const AGZC_WAVE_SIZE=12;
 function agzcWave(now,extraName){
- const waveIndex=Math.floor(now/(20*60000));
- const start=((waveIndex*AGZC_WAVE_SIZE)%AGZC_REGISTERED+AGZC_REGISTERED)%AGZC_REGISTERED;
+ /* Uso real por lapsos (orden Agrez 2026-12-30 10:15 CST): nadie activo
+    todo el dia. Lapso corto de 7 minutos, ola natural de 5 a 9 perfiles,
+    salto amplio entre lapsos para que nunca entre la misma persona en
+    lapsos seguidos y la rotacion recorra los 200. Solo activos los del
+    lapso en uso; el resto espera sin presencia simulada. */
+ const lapso=Math.floor(now/(7*60000));
+ const size=5+(Math.abs(lapso*31)%5); /* 5-9 */
+ const start=((lapso*37)%AGZC_REGISTERED+AGZC_REGISTERED)%AGZC_REGISTERED;
  const wave=[];
- for(let k=0;k<AGZC_WAVE_SIZE;k++)wave.push(AGZC_PROFILES[(start+k)%AGZC_REGISTERED]);
+ for(let k=0;k<size;k++)wave.push(AGZC_PROFILES[(start+k*13)%AGZC_REGISTERED]);
  if(extraName){const ex=AGZC_PROFILES.find(p=>p[0]===extraName);if(ex&&!wave.includes(ex))wave.push(ex);}
  return wave;
 }
@@ -2732,7 +2738,7 @@ let __counterMasterCache = { at: 0, total: 0 };
 async function counterMasterTotal(env) {
   const url = env && env.COUNTER_MASTER_URL;
   if (!url) return 0;
-  if (__counterMasterCache.total && Date.now() - __counterMasterCache.at < 10000)
+  if (__counterMasterCache.total && Date.now() - __counterMasterCache.at < 2000)
     return __counterMasterCache.total;
   try {
     const r = await fetch(url, { headers: { "user-agent":

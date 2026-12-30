@@ -278,6 +278,36 @@ export function estadoAgentes() {
     soulMind: metricasSoulMind(),
     auditoriaRadio: estadoAuditoria(),
     bugBounty: estadoBugBounty(),
+    // Orden Agrez 2026-12-30 10:46 CST: no apartar las auditorias,
+    // mantener numeros y resultados juntos en una sola vista interna,
+    // con desglose por origen. Contador publico = cargas y visitas
+    // reales en tiempo real; auditorias internas se reportan junto a
+    // Agrez y nunca se venden como audiencia verificada a prospectos.
+    numerosResultadosJuntos: (() => {
+      const aud = estadoAuditoria();
+      const bb = estadoBugBounty();
+      const snap = aud.ultimoSnapshot || {};
+      return {
+        contadorMaestroPublico: snap.contador ?? null,
+        bloque: snap.contador != null ? Math.floor(snap.contador / 1000) + 1 : null,
+        avanceBloque: snap.contador != null ? snap.contador % 1000 : null,
+        origenPublico: "cargas y visitas reales, una vez por llegada, idempotente",
+        auditoriasAgentes: aud.agentesAuditando,
+        ticksAuditoria: aud.ticks,
+        hallazgosAbiertos: aud.hallazgosAbiertos,
+        colaObservadaCanciones: aud.cancionesCola,
+        colaObservadaDuracionSeg: aud.duracionColaSeg,
+        cancionActual: snap.cancion ?? null,
+        bugBountyProgramas: bb.programasAutorizados,
+        bugBountyCasos: bb.casosPosibles,
+        bugBountyCandidatos: bb.candidatosEnCola,
+        bugBountyBorradores: bb.borradoresPreparados,
+        origenInterno: "auditorias y lecturas de salud internas, registro fechado, no audiencia publica",
+        reporteAgrez: "conjunto, sin apartar auditorias",
+        prospectos: "paises y estimacion, nunca auditorias como audiencia verificada",
+        llamadasModelo: 0,
+      };
+    })(),
   };
 }
 
