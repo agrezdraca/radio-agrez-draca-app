@@ -1,0 +1,1002 @@
+{
+ "version": "cuadro-externo-20261227",
+ "generado": "2026-12-27",
+ "orden": "Agrez 2026-12-27: agentes indicados repartidos en reales y externos; cuadro y 10 millones registrados al servidor externo; bucle al 100% sin alterar valores editados",
+ "cuadro": {
+  "nombre": "Tabla del organismo Agrez Draca",
+  "slug": "tabla-del-organismo-agrez-draca",
+  "valoresEditados": "preservados, este registro no los altera",
+  "limiteUsoEditablePorcentaje": 10,
+  "buclePorcentaje": 100
+ },
+ "conteos": {
+  "indicado": 10000000,
+  "registradoEnRangos": 10000000,
+  "poolCarrilesReales": 5000000,
+  "poolExternoEnEspera": 5000000,
+  "carrilesRealesExistentes": 55,
+  "clases": {
+   "B": 17,
+   "A": 22,
+   "C": 16
+  },
+  "agentesRegistradosPrevios": 2000,
+  "nodosRegistradosPrevios": 14689,
+  "agentesCorriendoAfirmados": 0
+ },
+ "estados": {
+  "indicado": "valor pedido por Agrez",
+  "registrado": "rangos deterministas en este archivo del servidor",
+  "realActivo": "solo carriles, agentes y nodos ya existentes",
+  "externoEnEspera": "rangos en servidor externo, no corriendo, sin cuentas ni personas"
+ },
+ "filas": [
+  {
+   "rango": [
+    1,
+    86207
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-adsense-revision",
+   "clase": "B",
+   "superficie": "AdSense",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "revisión monetización"
+  },
+  {
+   "rango": [
+    86208,
+    215517
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-auditoria-cumplimiento-carriles",
+   "clase": "A",
+   "superficie": "organismo completo",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "auditoría carriles simultáneos"
+  },
+  {
+   "rango": [
+    215518,
+    258621
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-bandlab-inicio-minuto",
+   "clase": "C",
+   "superficie": "BandLab Inicio",
+   "idioma": "según publicación",
+   "mercado": "global",
+   "contexto": "feed BandLab"
+  },
+  {
+   "rango": [
+    258622,
+    301725
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-bandlab-microfono",
+   "clase": "C",
+   "superficie": "BandLab micrófono abierto",
+   "idioma": "según publicación",
+   "mercado": "global",
+   "contexto": "salas subgénero BandLab"
+  },
+  {
+   "rango": [
+    301726,
+    431035
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-01-radio-titulo",
+   "clase": "A",
+   "superficie": "radio web",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "título exacto"
+  },
+  {
+   "rango": [
+    431036,
+    560345
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-02-rotacion-100",
+   "clase": "A",
+   "superficie": "radio web",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "rotación 100 recientes"
+  },
+  {
+   "rango": [
+    560346,
+    689655
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-03-cola-peticiones",
+   "clase": "A",
+   "superficie": "radio web",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "cola y peticiones"
+  },
+  {
+   "rango": [
+    689656,
+    818965
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-04-contador-sincronia",
+   "clase": "A",
+   "superficie": "web/app/widget",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "contador y sincronía"
+  },
+  {
+   "rango": [
+    818966,
+    905172
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-05-chat-reales",
+   "clase": "B",
+   "superficie": "chat radio",
+   "idioma": "según usuario",
+   "mercado": "global",
+   "contexto": "usuarios reales chat"
+  },
+  {
+   "rango": [
+    905173,
+    1034482
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-06-portafolio",
+   "clase": "A",
+   "superficie": "portafolio Netlify",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "portafolio"
+  },
+  {
+   "rango": [
+    1034483,
+    1163792
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-07-academia",
+   "clase": "A",
+   "superficie": "academia",
+   "idioma": "es",
+   "mercado": "MX/global",
+   "contexto": "academia y estudio"
+  },
+  {
+   "rango": [
+    1163793,
+    1293102
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-08-presskit-empresas",
+   "clase": "A",
+   "superficie": "presskit/empresas",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "empresas y presskit"
+  },
+  {
+   "rango": [
+    1293103,
+    1422412
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-09-seo-canonica",
+   "clase": "A",
+   "superficie": "radio canónica",
+   "idioma": "es",
+   "mercado": "MX",
+   "contexto": "SEO canónica español"
+  },
+  {
+   "rango": [
+    1422413,
+    1508619
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-10-search-console",
+   "clase": "B",
+   "superficie": "Search Console/Bing/IndexNow",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "indexación"
+  },
+  {
+   "rango": [
+    1508620,
+    1637929
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-11-neocities",
+   "clase": "A",
+   "superficie": "Neocities",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "espejo Neocities"
+  },
+  {
+   "rango": [
+    1637930,
+    1767239
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-12-netlify-oficial",
+   "clase": "A",
+   "superficie": "Netlify oficial",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "espejo Netlify oficial"
+  },
+  {
+   "rango": [
+    1767240,
+    1896549
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-13-social-covers",
+   "clase": "A",
+   "superficie": "Social Covers",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "covers sociales"
+  },
+  {
+   "rango": [
+    1896550,
+    2025859
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-14-app-widget",
+   "clase": "A",
+   "superficie": "app/widget",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "app y widget"
+  },
+  {
+   "rango": [
+    2025860,
+    2068963
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-15-facebook",
+   "clase": "C",
+   "superficie": "Facebook",
+   "idioma": "según publicación",
+   "mercado": "global",
+   "contexto": "artistas Facebook"
+  },
+  {
+   "rango": [
+    2068964,
+    2112067
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-16-instagram",
+   "clase": "C",
+   "superficie": "Instagram",
+   "idioma": "según publicación",
+   "mercado": "global",
+   "contexto": "Instagram"
+  },
+  {
+   "rango": [
+    2112068,
+    2198274
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-17-youtube",
+   "clase": "B",
+   "superficie": "YouTube",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "YouTube"
+  },
+  {
+   "rango": [
+    2198275,
+    2241378
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-18-bandlab",
+   "clase": "C",
+   "superficie": "BandLab",
+   "idioma": "según publicación",
+   "mercado": "global",
+   "contexto": "BandLab carril extra"
+  },
+  {
+   "rango": [
+    2241379,
+    2284482
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-19-correo",
+   "clase": "C",
+   "superficie": "correo Agares",
+   "idioma": "idioma destinatario",
+   "mercado": "global",
+   "contexto": "prospección correo"
+  },
+  {
+   "rango": [
+    2284483,
+    2413792
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-carril-extra-20-merch-libros-clases",
+   "clase": "A",
+   "superficie": "merch/libros/clases",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "productos y precios"
+  },
+  {
+   "rango": [
+    2413793,
+    2543102
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-cola-videos-agentes-extra",
+   "clase": "A",
+   "superficie": "radio web",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "cola 100 agentes"
+  },
+  {
+   "rango": [
+    2543103,
+    2672412
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-contador-visitas-24-7",
+   "clase": "A",
+   "superficie": "radio web",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "contador visitas"
+  },
+  {
+   "rango": [
+    2672413,
+    2715516
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-correos-10-cada-10m-extra",
+   "clase": "C",
+   "superficie": "correo Agares",
+   "idioma": "idioma destinatario",
+   "mercado": "10 países por ronda",
+   "contexto": "10 correos segmentados"
+  },
+  {
+   "rango": [
+    2715517,
+    2758620
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-facebook-artistas-apoyo-minuto",
+   "clase": "C",
+   "superficie": "Facebook grupos",
+   "idioma": "según publicación",
+   "mercado": "global",
+   "contexto": "artistas buscando apoyo"
+  },
+  {
+   "rango": [
+    2758621,
+    2844827
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-google-ads-reembolso-verificacion",
+   "clase": "B",
+   "superficie": "Google Ads/Gmail",
+   "idioma": "es",
+   "mercado": "MX",
+   "contexto": "reembolso Ads"
+  },
+  {
+   "rango": [
+    2844828,
+    2931034
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-keywords-universo-extra",
+   "clase": "B",
+   "superficie": "buscadores",
+   "idioma": "es/en y rotación",
+   "mercado": "global",
+   "contexto": "universo keywords"
+  },
+  {
+   "rango": [
+    2931035,
+    2974138
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-manager-promocion-30m",
+   "clase": "C",
+   "superficie": "redes/correo manager",
+   "idioma": "idioma destinatario",
+   "mercado": "global",
+   "contexto": "promoción manager"
+  },
+  {
+   "rango": [
+    2974139,
+    3017242
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-publicaciones-20-cada-20m",
+   "clase": "C",
+   "superficie": "redes sociales",
+   "idioma": "según superficie",
+   "mercado": "global",
+   "contexto": "publicaciones segmentadas"
+  },
+  {
+   "rango": [
+    3017243,
+    3146552
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-radio-app-widget-tres-extra",
+   "clase": "A",
+   "superficie": "web+app+widget simultáneas",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "tres superficies a la vez"
+  },
+  {
+   "rango": [
+    3146553,
+    3275862
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-radio-carril-b-minuto",
+   "clase": "A",
+   "superficie": "radio web carril B",
+   "idioma": "es",
+   "mercado": "MX",
+   "contexto": "verificación radio B"
+  },
+  {
+   "rango": [
+    3275863,
+    3405172
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-radio-carril-c-minuto",
+   "clase": "A",
+   "superficie": "radio web carril C",
+   "idioma": "en",
+   "mercado": "US/EU",
+   "contexto": "verificación radio C inglés"
+  },
+  {
+   "rango": [
+    3405173,
+    3534482
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-radio-encendido-medianoche",
+   "clase": "A",
+   "superficie": "radio web",
+   "idioma": "es",
+   "mercado": "America/Merida",
+   "contexto": "arranque medianoche"
+  },
+  {
+   "rango": [
+    3534483,
+    3577586
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-radio-oferta-minuto",
+   "clase": "C",
+   "superficie": "BandLab oferta radio",
+   "idioma": "según publicación",
+   "mercado": "global",
+   "contexto": "oferta radio BandLab"
+  },
+  {
+   "rango": [
+    3577587,
+    3706896
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-radio-verificacion-minuto",
+   "clase": "A",
+   "superficie": "radio web principal",
+   "idioma": "es",
+   "mercado": "MX",
+   "contexto": "verificación radio principal"
+  },
+  {
+   "rango": [
+    3706897,
+    3793103
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-radio-vivo-sonido-video-extra",
+   "clase": "B",
+   "superficie": "radio web video",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "sonido y video en vivo"
+  },
+  {
+   "rango": [
+    3793104,
+    3879310
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-reporte-conversaciones-10m",
+   "clase": "B",
+   "superficie": "conversaciones",
+   "idioma": "según conversación",
+   "mercado": "global",
+   "contexto": "reporte conversaciones"
+  },
+  {
+   "rango": [
+    3879311,
+    3965517
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-reporte-correos-diario",
+   "clase": "B",
+   "superficie": "Gmail",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "reporte diario correos"
+  },
+  {
+   "rango": [
+    3965518,
+    4008621
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-repost-09h",
+   "clase": "C",
+   "superficie": "Facebook/Instagram",
+   "idioma": "es",
+   "mercado": "MX",
+   "contexto": "repost mañana"
+  },
+  {
+   "rango": [
+    4008622,
+    4051725
+   ],
+   "cantidadIndicada": 43104,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-repost-13h",
+   "clase": "C",
+   "superficie": "Facebook/Instagram",
+   "idioma": "es",
+   "mercado": "MX",
+   "contexto": "repost mediodía"
+  },
+  {
+   "rango": [
+    4051726,
+    4094828
+   ],
+   "cantidadIndicada": 43103,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-repost-17h",
+   "clase": "C",
+   "superficie": "Facebook/Instagram",
+   "idioma": "es",
+   "mercado": "MX",
+   "contexto": "repost tarde"
+  },
+  {
+   "rango": [
+    4094829,
+    4137931
+   ],
+   "cantidadIndicada": 43103,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-repost-diario",
+   "clase": "C",
+   "superficie": "Facebook/Instagram",
+   "idioma": "es",
+   "mercado": "MX",
+   "contexto": "repost noche"
+  },
+  {
+   "rango": [
+    4137932,
+    4224138
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-respuestas-correo-30m-extra",
+   "clase": "B",
+   "superficie": "Gmail respuestas",
+   "idioma": "idioma remitente",
+   "mercado": "global",
+   "contexto": "respuestas correo"
+  },
+  {
+   "rango": [
+    4224139,
+    4310345
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-resumen-conversaciones-diario",
+   "clase": "B",
+   "superficie": "conversaciones",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "resumen diario"
+  },
+  {
+   "rango": [
+    4310346,
+    4439655
+   ],
+   "cantidadIndicada": 129310,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-senal-maestra-2000-extra",
+   "clase": "A",
+   "superficie": "radio web señal maestra",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "señal maestra 2000"
+  },
+  {
+   "rango": [
+    4439656,
+    4525862
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-seo-carril-b-minuto",
+   "clase": "B",
+   "superficie": "buscadores carril B",
+   "idioma": "idioma rotado B",
+   "mercado": "mercado rotado B",
+   "contexto": "SEO B segmentado"
+  },
+  {
+   "rango": [
+    4525863,
+    4612069
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-seo-carril-c-minuto",
+   "clase": "B",
+   "superficie": "buscadores carril C",
+   "idioma": "idioma rotado C",
+   "mercado": "mercado rotado C",
+   "contexto": "SEO C segmentado"
+  },
+  {
+   "rango": [
+    4612070,
+    4698276
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-seo-keywords-20-minuto",
+   "clase": "B",
+   "superficie": "buscadores keywords",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "keywords transaccionales"
+  },
+  {
+   "rango": [
+    4698277,
+    4784483
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-telarana-aprendizaje-diario",
+   "clase": "B",
+   "superficie": "telaraña completa",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "aprendizaje diario"
+  },
+  {
+   "rango": [
+    4784484,
+    4870690
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-verificacion-reglas-5m",
+   "clase": "B",
+   "superficie": "organismo/reglas",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "verificación reglas"
+  },
+  {
+   "rango": [
+    4870691,
+    4913793
+   ],
+   "cantidadIndicada": 43103,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-video-diario-fb-ig",
+   "clase": "C",
+   "superficie": "Facebook/Instagram video",
+   "idioma": "es",
+   "mercado": "MX",
+   "contexto": "video diario"
+  },
+  {
+   "rango": [
+    4913794,
+    5000000
+   ],
+   "cantidadIndicada": 86207,
+   "estado": "registrado-en-carril-real",
+   "carril": "agrez-youtube-radio-5m",
+   "clase": "B",
+   "superficie": "YouTube/radio",
+   "idioma": "es/en",
+   "mercado": "global",
+   "contexto": "YouTube hacia radio"
+  },
+  {
+   "rango": [
+    5000001,
+    5622406
+   ],
+   "cantidadIndicada": 622406,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "transaccional"
+  },
+  {
+   "rango": [
+    5622407,
+    6195911
+   ],
+   "cantidadIndicada": 573505,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "en",
+   "mercado": "global",
+   "contexto": "transaccional"
+  },
+  {
+   "rango": [
+    6195912,
+    6349326
+   ],
+   "cantidadIndicada": 153415,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "transaccional-local"
+  },
+  {
+   "rango": [
+    6349327,
+    6490688
+   ],
+   "cantidadIndicada": 141362,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "en",
+   "mercado": "global",
+   "contexto": "transaccional-local"
+  },
+  {
+   "rango": [
+    6490689,
+    6532959
+   ],
+   "cantidadIndicada": 42271,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "navegacional"
+  },
+  {
+   "rango": [
+    6532960,
+    6571909
+   ],
+   "cantidadIndicada": 38950,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "en",
+   "mercado": "global",
+   "contexto": "navegacional"
+  },
+  {
+   "rango": [
+    6571910,
+    7975603
+   ],
+   "cantidadIndicada": 1403694,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "informacional"
+  },
+  {
+   "rango": [
+    7975604,
+    9269010
+   ],
+   "cantidadIndicada": 1293407,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "en",
+   "mercado": "global",
+   "contexto": "informacional"
+  },
+  {
+   "rango": [
+    9269011,
+    9474171
+   ],
+   "cantidadIndicada": 205161,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "local"
+  },
+  {
+   "rango": [
+    9474172,
+    9663213
+   ],
+   "cantidadIndicada": 189042,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "en",
+   "mercado": "global",
+   "contexto": "local"
+  },
+  {
+   "rango": [
+    9663214,
+    9667950
+   ],
+   "cantidadIndicada": 4737,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "abecedario"
+  },
+  {
+   "rango": [
+    9667951,
+    9672315
+   ],
+   "cantidadIndicada": 4365,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "en",
+   "mercado": "global",
+   "contexto": "abecedario"
+  },
+  {
+   "rango": [
+    9672316,
+    9842857
+   ],
+   "cantidadIndicada": 170542,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "es",
+   "mercado": "global",
+   "contexto": "abecedario-combinacion"
+  },
+  {
+   "rango": [
+    9842858,
+    10000000
+   ],
+   "cantidadIndicada": 157143,
+   "estado": "externo-en-espera",
+   "carril": "registro-externo",
+   "clase": "externo",
+   "superficie": "servidor-externo",
+   "idioma": "en",
+   "mercado": "global",
+   "contexto": "abecedario-combinacion"
+  }
+ ],
+ "sha256Filas": "efa7c12f929539b780727339ae6b8fcee4c9c2bb0a1215e2ebff06492ed5868a"
+}
