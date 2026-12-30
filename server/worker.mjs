@@ -2336,41 +2336,100 @@ function agzcIntentOf(profile,lang){
  const dict=AGZC_INTENT[lang]||AGZC_INTENT.es;
  return dict[profile[4]]||dict.fan;
 }
+function agzcPeerShort(peer){
+ const s=String(peer||"").split(/[._]/)[0].replace(/[^A-Za-zÀ-ÿ0-9]/g,"").replace(/\d+$/,"");
+ if(["user","no","el","la","sr","xX"].includes(s))return "";
+ return (s.length>=3&&s.length<=12)?s:"";
+}
+function agzcNormBody(b){return String(b||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"")}
 function agzcCompose(profile,kind,peer,track,rng,langOverride,history,contextText){
- /* Orden Agrez 2026-12-30 13:15 CST: comentarios realistas de
-    participacion minima. Sin citar nada, sin mencionar cancion, artista,
-    libro, curso, precio ni pais, sin pitch ni plantilla larga. Solo
-    reaccion corta y pertinente en idioma del perfil, interaccion ligera. */
+ /* Orden Agrez 2026-12-30 14:30 CST: ningun comentario repite lo mismo
+    que otros y entre ellos hacen conversacion. Cada mensaje responde al
+    contexto del mensaje anterior (risa, asombro, acuerdo, broma o
+    seguimiento) en el idioma del perfil, texto minimo natural sin
+    puntos en medio, sin citar titulos ni artistas, sin pitch y sin
+    preguntas al publico. Combinaciones amplias por acto de dialogo y
+    hash normalizado con ventana de 72 horas en agzcInsertInternal. */
  const lang=AGZC_LANGS[langOverride||profile[1]]?(langOverride||profile[1]):"es";
  const pick=a=>a[Math.floor(rng()*a.length)];
+ const prev=String(contextText||"").toLowerCase();
  const idxP=Math.max(0,AGZC_PROFILES.findIndex(x=>x[0]===profile[0]));
- const pools={
-  es:["xd","jaja","lol","awesome","brutal","wow","eso","va","órale","ufff","no manches","jajaja","qué bueno","me quedo","otra vez xd","ese momento","sí pues","a huevo","uff brutal","jaja va","órale pues","qué loco","me late","así nomás","bien ahí","jaja eso","wow sí","brutal xd","va va","eso mero"],
-  en:["lol","awesome","wow","xd","brutal","lmao","sick","nice","yeah","for real","oh wow","haha","lets go","that part","so good","again lol","yep","wild","love it","ok ok","damn","haha yes","awesome lol","woah","right","same","fire","cool","lol yeah","nice one"],
-  pt:["kkkk","brutal","wow","lol","awesome","isso","vai","caramba","haha","muito bom","de novo kkkk","sério","uau","boa","isso aí","kkk sim","top","que isso","bem isso","haha vai"],
-  ru:["лол","wow","brutal","awesome","хаха","да","вот это да","круто","ещё раз лол","ого","да уж","хорошо","ха","точно","сильно","ого да","лол да","нормально","вот так","класс"],
-  zh:["哈哈","wow","awesome","lol","厉害","对","哇","再来一次哈哈","好听","真的","嗯嗯","太强了","哈哈对","可以","哇塞","就是这个","好","笑死","不错","继续"],
-  ja:["草","wow","awesome","lol","すごい","うん","わあ","もう一回草","いいね","ほんと","やばい","草そう","わかる","最高","おお","それな","笑った","いい","続けて","なるほど"]};
- const troll={es:["yo nomás vine a ver xd","jaja yo","este chat xd","vengo de metiche lol"],en:["just here lol","lol me","this chat lol","came to lurk lol"],pt:["só vim olhar kkkk","esse chat kkkk"],ru:["я просто посмотреть лол"],zh:["我就看看哈哈"],ja:["見に来ただけ草"]};
- /* Intencion del agente auditando se expresa como actividad realista entre perfiles, sin invitar ni preguntar directo al publico. */
- let body;
- if((idxP%7===0||profile[4]==="hater")&&rng()<0.3)body=pick(troll[lang]||troll.es);
- else body=pick(pools[lang]||pools.es);
- if(rng()<0.35)body+=" "+pick(["🔥","💀","🤘","😂"]);
+ let act="open";
+ if(/jaja|xd|lol|lmao|kkk|ха|哈哈|草|haha|😂/.test(prev))act=pick(["laugh","laugh","agree","tease","follow"]);
+ else if(/wow|brutal|uff|órale|orales|awesome|sick|wild|caramba|uau|ого|круто|哇|厉害|すごい|やばい|💀|🔥/.test(prev))act=pick(["wow","wow","agree","follow","laugh"]);
+ else if(/metiche|lurk|olhar|посмотреть|看看|見に/.test(prev))act="tease";
+ else if(prev)act=pick(["agree","follow","laugh","wow","tease"]);
+ if((idxP%7===0||profile[4]==="hater")&&rng()<0.18)act="tease";
+ const D={
+  es:{open:[["órale","va","eso","ufff","wow","brutal","no manches","qué loco","me late","bien ahí","a huevo","sí pues","así nomás","jaja","xd","eso mero"],["qué bueno","me quedo","otra vez","ese momento","justo así","sin palabras","qué fuerte","me encanta","así se siente","qué nivel","me atrapó","seguimos","qué vibra","totalmente","me sumo","va pues"]],
+      laugh:[["jaja sí","xd sí","jaja eso","me matas","no puedo","jaja órale","eso mismo","me río igual","jaja va","qué risa"],["tal cual","justo eso","me pasó","confirmo","así yo","sin duda","qué bueno","me sumo","totalmente","va pues","órale sí","me encanta","seguimos","qué momento","así mero","jaja total"]],
+      wow:[["sí brutal","totalmente","eso mismo","uff sí","tal cual","brutal sí","confirmo","así mero","qué fuerte","me pasó igual"],["qué nivel","sin palabras","me atrapó","justo así","qué vibra","me quedo","seguimos","qué bueno","totalmente","va pues","órale sí","me encanta","así se siente","qué momento","me sumo","bien ahí"]],
+      agree:[["va va","eso eso","sí sí","órale va","de acuerdo","justo eso","me sumo","va pues","eso mero","tal cual"],["seguimos","qué bueno","totalmente","así mero","confirmo","me quedo","bien ahí","qué vibra","justo así","me encanta","va total","órale sí","así se siente","qué momento","sin duda","me atrapó"]],
+      tease:[["jaja metiche","tú siempre","ya empezaste","clásico tuyo","jaja ya sé","no cambias","otra vez tú","se te nota","jaja cómo no","ya te vi"],["qué risa","tal cual","así eres","confirmo","me matas","qué bueno","seguimos","va pues","órale sí","jaja total","sin duda","me sumo","qué momento","así mero","bien ahí","totalmente"]],
+      follow:[["y luego","sigue sigue","cuenta más","a ver a ver","sigue pues","órale sigue","va sigue","eso y más","cuenta cuenta","sigue contando"],["qué bueno","me quedo","seguimos","va pues","órale sí","tal cual","me encanta","qué momento","así mero","confirmo","me sumo","bien ahí","totalmente","justo así","qué vibra","sin duda"]]},
+  en:{open:[["wow","brutal","awesome","sick","nice","yeah","for real","oh wow","lets go","that part","so good","wild","love it","damn","woah","fire"],["so good","staying here","again please","that moment","just like that","no words","so strong","love this","that feeling","what a level","got me","keep going","that vibe","totally","count me in","alright then"]],
+      laugh:[["haha yes","lol yes","haha that","you kill me","cant stop","haha wow","same here","laughing too","haha alright","so funny"],["exactly","just that","same for me","confirmed","thats me","no doubt","so good","count me in","totally","alright then","oh yes","love this","keep going","that moment","just so","haha total"]],
+      wow:[["yes brutal","totally","same here","oh yes","exactly","brutal yes","confirmed","just so","so strong","same for me"],["what a level","no words","got me","just like that","that vibe","staying here","keep going","so good","totally","alright then","oh yes","love this","that feeling","that moment","count me in","nice one"]],
+      agree:[["yeah yeah","that that","yes yes","alright go","agreed","just that","count me in","alright then","that one","exactly"],["keep going","so good","totally","just so","confirmed","staying here","nice one","that vibe","just like that","love this","yeah total","oh yes","that feeling","that moment","no doubt","got me"]],
+      tease:[["haha lurker","you always","here we go","classic you","haha i know","never change","you again","it shows","haha of course","saw you"],["so funny","exactly","thats you","confirmed","you kill me","so good","keep going","alright then","oh yes","haha total","no doubt","count me in","that moment","just so","nice one","totally"]],
+      follow:[["and then","keep going","tell more","wait wait","go on then","alright continue","yeah continue","that and more","tell tell","keep telling"],["so good","staying here","keep going","alright then","oh yes","exactly","love this","that moment","just so","confirmed","count me in","nice one","totally","just like that","that vibe","no doubt"]]},
+  pt:{open:[["caramba","brutal","wow","isso","vai","uau","boa","muito bom","top","que isso"],["muito bom","fico aqui","de novo","esse momento","bem assim","sem palavras","que forte","adoro","bem isso","que nível","me pegou","seguimos","que vibe","totalmente","tô dentro","vai então"]],
+      laugh:[["kkk sim","haha isso","me mata","não aguento","kkk caramba","isso mesmo","rio junto","kkk vai"],["bem isso","justo isso","comigo também","confirmo","bem eu","sem dúvida","muito bom","tô dentro","totalmente","vai então","boa sim","adoro","seguimos","que momento","bem assim","kkk total"]],
+      wow:[["sim brutal","totalmente","isso mesmo","uau sim","bem isso","brutal sim","confirmo","bem assim"],["que nível","sem palavras","me pegou","bem assim","que vibe","fico aqui","seguimos","muito bom","totalmente","vai então","boa sim","adoro","bem isso","que momento","tô dentro","boa"]],
+      agree:[["vai vai","isso isso","sim sim","boa vai","concordo","justo isso","tô dentro","vai então"],["seguimos","muito bom","totalmente","bem assim","confirmo","fico aqui","boa","que vibe","bem assim","adoro","vai total","boa sim","bem isso","que momento","sem dúvida","me pegou"]],
+      tease:[["kkk curioso","você sempre","já começou","clássico seu","kkk eu sei","não muda","você de novo","dá pra ver"],["que riso","bem isso","bem você","confirmo","me mata","muito bom","seguimos","vai então","boa sim","kkk total","sem dúvida","tô dentro","que momento","bem assim","boa","totalmente"]],
+      follow:[["e depois","segue segue","conta mais","pera pera","segue então","boa segue","vai segue","isso e mais"],["muito bom","fico aqui","seguimos","vai então","boa sim","bem isso","adoro","que momento","bem assim","confirmo","tô dentro","boa","totalmente","bem assim","que vibe","sem dúvida"]]},
+  ru:{open:[["ого","круто","wow","brutal","да","вот это да","сильно","класс"],["очень хорошо","остаюсь","ещё раз","этот момент","именно так","нет слов","как сильно","обожаю","вот чувство","какой уровень","зацепило","продолжаем","какая волна","полностью","я с вами","давай тогда"]],
+      laugh:[["ха да","лол да","ха это","убиваешь","не могу","ха ого","то же самое","смеюсь тоже"],["именно","прямо это","у меня так же","подтверждаю","это я","без сомнений","очень хорошо","я с вами","полностью","давай тогда","о да","обожаю","продолжаем","какой момент","именно так","ха итого"]],
+      wow:[["да сильно","полностью","то же самое","ого да","именно","сильно да","подтверждаю","именно так"],["какой уровень","нет слов","зацепило","именно так","какая волна","остаюсь","продолжаем","очень хорошо","полностью","давай тогда","о да","обожаю","вот чувство","какой момент","я с вами","класс"]],
+      agree:[["да да","это это","да конечно","давай вперёд","согласен","прямо это","я с вами","давай тогда"],["продолжаем","очень хорошо","полностью","именно так","подтверждаю","остаюсь","класс","какая волна","именно так","обожаю","да итого","о да","вот чувство","какой момент","без сомнений","зацепило"]],
+      tease:[["ха наблюдатель","ты всегда","началось","классика твоя","ха знаю","не меняешься","снова ты","видно же"],["как смешно","именно","это ты","подтверждаю","убиваешь","очень хорошо","продолжаем","давай тогда","о да","ха итого","без сомнений","я с вами","какой момент","именно так","класс","полностью"]],
+      follow:[["и потом","продолжай","расскажи ещё","подожди подожди","давай дальше","хорошо продолжай","да продолжай","это и ещё"],["очень хорошо","остаюсь","продолжаем","давай тогда","о да","именно","обожаю","какой момент","именно так","подтверждаю","я с вами","класс","полностью","именно так","какая волна","без сомнений"]]},
+  zh:{open:[["哇","厉害","wow","对","真的","太强了","可以","不错"],["很好","留下来","再来一次","这一刻","就是这样","没话说","好强","太喜欢","这种感觉","什么水平","抓住我了","继续","这种氛围","完全同意","算我一个","那好吧"]],
+      laugh:[["哈哈对","笑死","哈哈这个","你太逗了","停不下来","哈哈哇","我也一样","一起笑"],["就是这个","正好这个","我也这样","确认","这就是我","毫无疑问","很好","算我一个","完全同意","那好吧","哦对","太喜欢","继续","这一刻","就是这样","哈哈总之"]],
+      wow:[["对太强","完全同意","我也一样","哇对","就是这个","太强对","确认","就是这样"],["什么水平","没话说","抓住我了","就是这样","这种氛围","留下来","继续","很好","完全同意","那好吧","哦对","太喜欢","这种感觉","这一刻","算我一个","不错"]],
+      agree:[["对对","这个这个","对对对","好走起","同意","正好这个","算我一个","那好吧"],["继续","很好","完全同意","就是这样","确认","留下来","不错","这种氛围","就是这样","太喜欢","对总之","哦对","这种感觉","这一刻","毫无疑问","抓住我了"]],
+      tease:[["哈哈潜水员","你总是","又开始了","你的经典","哈哈我懂","从不改变","又是你","看得出来"],["太好笑","就是这个","这就是你","确认","你太逗了","很好","继续","那好吧","哦对","哈哈总之","毫无疑问","算我一个","这一刻","就是这样","不错","完全同意"]],
+      follow:[["然后呢","继续继续","多说点","等等等等","那继续","好继续","对继续","这个还有"],["很好","留下来","继续","那好吧","哦对","就是这个","太喜欢","这一刻","就是这样","确认","算我一个","不错","完全同意","就是这样","这种氛围","毫无疑问"]]},
+  ja:{open:[["わあ","すごい","wow","うん","ほんと","やばい","いいね","最高"],["すごくいい","残るよ","もう一回","この瞬間","まさにそう","言葉ない","強いね","大好き","この感じ","何このレベル","掴まれた","続けよう","この雰囲気","完全に","私も入る","じゃあ行こう"]],
+      laugh:[["草そう","笑った","草これ","殺す気か","止まらない","草わあ","私も同じ","一緒に笑う"],["まさに","ちょうどそれ","私もそう","確認","それ私","疑いなし","すごくいい","私も入る","完全に","じゃあ行こう","おおそう","大好き","続けよう","この瞬間","まさにそう","草まとめ"]],
+      wow:[["うん強い","完全に","私も同じ","わあそう","まさに","強いねそう","確認","まさにそう"],["何このレベル","言葉ない","掴まれた","まさにそう","この雰囲気","残るよ","続けよう","すごくいい","完全に","じゃあ行こう","おおそう","大好き","この感じ","この瞬間","私も入る","いいね"]],
+      agree:[["うんうん","それそれ","うんそう","よし行こう","同意","ちょうどそれ","私も入る","じゃあ行こう"],["続けよう","すごくいい","完全に","まさにそう","確認","残るよ","いいね","この雰囲気","まさにそう","大好き","うんまとめ","おおそう","この感じ","この瞬間","疑いなし","掴まれた"]],
+      tease:[["草見てるだけ","君はいつも","始まった","君の定番","草わかる","変わらない","また君か","バレてる"],["面白すぎ","まさに","それ君","確認","殺す気か","すごくいい","続けよう","じゃあ行こう","おおそう","草まとめ","疑いなし","私も入る","この瞬間","まさにそう","いいね","完全に"]],
+      follow:[["それから","続けて続けて","もっと話して","待って待って","じゃあ続けて","よし続けて","うん続けて","それともっと"],["すごくいい","残るよ","続けよう","じゃあ行こう","おおそう","まさに","大好き","この瞬間","まさにそう","確認","私も入る","いいね","完全に","まさにそう","この雰囲気","疑いなし"]]}
+ };
+ const pair=(D[lang]||D.es)[act]||(D[lang]||D.es).open;
+ let body="";
+ for(let t=0;t<14;t++){
+  body=pick(pair[0])+" "+pick(pair[1]);
+  const words=body.toLowerCase().split(/\s+/).filter(w=>w.length>2);
+  if(new Set(words).size===words.length)break;
+ }
+ const short=agzcPeerShort(peer);
+ if(short&&prev&&rng()<0.32){
+  const addressed=rng()<0.5?(short+" "+body):(body+" "+short);
+  if(addressed.length<=40)body=addressed;
+ }
+ if(rng()<0.25)body+=" "+pick(["🔥","💀","🤘","😂"]);
  return body.trim().slice(0,40);
 }
 async function agzcHistory(env,name){
  try{return await env.DB.prepare("SELECT last_topic,last_peer,last_kind,talks FROM agzc_memory WHERE profile_name=?").bind(name).first()}catch(e){return null}
 }
 async function agzcInsertInternal(env,profile,body,now,eventType,kind,peer){
- /* Participacion minima: una reaccion corta puede volver en otro lapso,
-    nunca repetida dentro de la vista de 5 minutos. */
- await env.DB.prepare("DELETE FROM agzc_used WHERE created_at<?").bind(now-AGZC_TTL_MS).run().catch(()=>{});
- await env.DB.prepare("DELETE FROM agzc_messages WHERE kind='internal' AND (created_at<? OR length(body)>40)").bind(now-AGZC_TTL_MS).run().catch(()=>{});
- const hash=agzcHash(body.toLowerCase().replace(/\s+/g," ").trim());
+ /* Anti repeticion ventana amplia 72 horas con hash normalizado sin
+    emoji ni signos: ningun comentario repite lo mismo que otro, y el
+    mismo perfil no habla dos veces entre los ultimos tres turnos. */
+ const AGZC_USED_MS=72*3600000;
+ await env.DB.prepare("DELETE FROM agzc_used WHERE created_at<?").bind(now-AGZC_USED_MS).run().catch(()=>{});
+ await env.DB.prepare("DELETE FROM agzc_messages WHERE kind='internal' AND (created_at<? OR length(body)>40 OR event_type='internal_donation')").bind(now-AGZC_TTL_MS).run().catch(()=>{});
+ const recentTurns=((await env.DB.prepare("SELECT display_name,body FROM agzc_messages WHERE kind='internal' ORDER BY id DESC LIMIT 12").all().catch(()=>({results:[]}))).results||[]);
+ if(recentTurns.slice(0,3).some(r=>r.display_name===profile[0]))return null;
+ if(recentTurns.some(r=>agzcNormBody(r.body)===agzcNormBody(body)))return null;
+ const hash=agzcHash("body:"+agzcNormBody(body));
  const used=await env.DB.prepare("INSERT OR IGNORE INTO agzc_used (body_hash,created_at) VALUES (?,?)").bind(hash,now).run();
  if(!(used.meta&&used.meta.changes))return null; /* hash unico global: ningun comentario se repite */
- const agentHash=agzcHash(profile[0].toLowerCase()+"|"+body.toLowerCase().replace(/\s+/g," ").trim());
+ const agentHash=agzcHash("agent:"+profile[0].toLowerCase()+"|"+agzcNormBody(body));
  const usedAgent=await env.DB.prepare("INSERT OR IGNORE INTO agzc_used (body_hash,created_at) VALUES (?,?)").bind(agentHash,now).run();
  if(!(usedAgent.meta&&usedAgent.meta.changes))return null; /* y menos por el mismo agente */
  const res=await env.DB.prepare("INSERT OR IGNORE INTO agzc_messages (user_id,kind,display_name,photo_data_url,color,lang,country,body,body_hash,event_type,created_at) VALUES (NULL,'internal',?,?,?,?,?,?,?,?,?)")
@@ -2495,7 +2554,7 @@ async function agzcGenerate(env,request){
    const sameLang=pool.filter(p=>p[1]===replyLang);
    const profile=mentioned||agzcPick(sameLang.length?sameLang:pool,rng,replyLang,country);
    if(profile){
-    for(let attempt=0;attempt<16;attempt++){
+    for(let attempt=0;attempt<40;attempt++){
      const body=agzcCompose(profile,pend.kind,pend.peer_name,track,rng,replyLang,await agzcHistory(env,profile[0]),pend.peer_body);
      const id=await agzcInsertInternal(env,profile,body,now,"",pend.kind,pend.peer_name);
      if(id){await env.DB.prepare("UPDATE agzc_pending SET status='done' WHERE id=?").bind(pend.id).run();
@@ -2521,13 +2580,11 @@ async function agzcGenerate(env,request){
   await env.DB.prepare("UPDATE agzc_state SET commercial_slot=? WHERE id=1").bind(slot).run();
   st.commercial_slot=slot;
  }
- const lastDon=await env.DB.prepare("SELECT created_at FROM agzc_messages WHERE kind='internal' AND event_type='internal_donation' ORDER BY id DESC LIMIT 1").first().catch(()=>null);
- const donationDue=!lastDon||now-Number(lastDon.created_at||0)>=8*60000;
  const last=await env.DB.prepare("SELECT display_name,kind,body FROM agzc_messages ORDER BY id DESC LIMIT 1").first();
  const lastBody=String((last&&last.body)||"").toLowerCase();
  const trackLow=String(track||"").toLowerCase();
  let kind;
- if(donationDue)kind="donation";
+ if(last&&last.kind==="internal"&&rng()<0.82)kind="reply"; /* conversacion entre perfiles: casi siempre responde al anterior */
  else if(st.block_pos===st.commercial_slot)kind="commercial";
  else{
   /* Probabilidades por postura y contexto cancion/conversacion. */
@@ -2552,7 +2609,10 @@ async function agzcGenerate(env,request){
   for(const k in w){r-=Math.max(0,w[k]);if(r<=0){kind=k;break}}
  }
  const peer=last?String(last.display_name||"banda"):"banda";
- let pool=active.filter(p=>p[0]!==peer);
+ const recentSpeakers=((await env.DB.prepare("SELECT display_name FROM agzc_messages WHERE kind='internal' ORDER BY id DESC LIMIT 8").all().catch(()=>({results:[]}))).results||[]).map(r=>r.display_name);
+ let pool=active.filter(p=>p[0]!==peer&&!recentSpeakers.slice(0,3).includes(p[0]));
+ const freshPool=pool.filter(p=>!recentSpeakers.includes(p[0]));
+ if(freshPool.length>=2)pool=freshPool;
  const byRole=roles=>pool.filter(p=>roles.includes(p[4]));
  if(kind==="commercial"){const f=byRole(["artist","business","fan"]);if(f.length)pool=f}
  if(kind==="book"){const f=byRole(["book","fan","artist"]);if(f.length)pool=f}
@@ -2567,11 +2627,10 @@ async function agzcGenerate(env,request){
  const np=st.block_pos+1;
  await env.DB.prepare("UPDATE agzc_state SET block_pos=?,block_id=block_id+? WHERE id=1").bind(np%8,np>=8?1:0).run();
  if(!profile)return {audience,activeProfiles:active.length};
- for(let attempt=0;attempt<18;attempt++){
+ for(let attempt=0;attempt<40;attempt++){
   const body=agzcCompose(profile,kind,peer,track,rng,null,await agzcHistory(env,profile[0]),lastBody);
-  const id=await agzcInsertInternal(env,profile,body,now,kind==="donation"?"internal_donation":"",kind,peer);
+  const id=await agzcInsertInternal(env,profile,body,now,"",kind,peer);
   if(id){
-   if(kind==="donation")await agzcScheduleReply(env,"donation_react",profile[0],body,profile[1]);
    return {audience,activeProfiles:active.length,generated:true,kind,profile:profile[0]};
   }
  }
@@ -2650,7 +2709,8 @@ async function handleChat(request,env,method,path,url){
    ?((await env.DB.prepare("SELECT m.*,u.name AS uname,u.photo_data_url AS uphoto FROM agzc_messages m LEFT JOIN users u ON u.id=m.user_id WHERE m.id>? AND m.created_at>? AND (m.kind<>'internal' OR length(m.body)<=40) ORDER BY m.id ASC LIMIT ?").bind(after,cutoff,limit).all()).results||[])
    :((await env.DB.prepare("SELECT m.*,u.name AS uname,u.photo_data_url AS uphoto FROM agzc_messages m LEFT JOIN users u ON u.id=m.user_id WHERE m.created_at>? AND (m.kind<>'internal' OR length(m.body)<=40) ORDER BY m.id DESC LIMIT ?").bind(cutoff,limit).all()).results||[]).reverse();
   const banned=/[«»“”"?¿@]|rag|enterprise|agrez|libro|curso|precio|paquete|país|pais|country|book|price|pack|cover|rotaci|queue|cola|título|titulo|title|gutural|radio packs|search|busca/i;
-  const cleanRows=rows.filter(r=>r.kind!=="internal"||(String(r.body||"").length<=40&&!banned.test(String(r.body||""))));
+  const seenBodies=new Set();
+  const cleanRows=rows.filter(r=>{if(r.kind!=="internal")return true;if(r.event_type==="internal_donation")return false;const b=String(r.body||"");if(b.length>40||banned.test(b))return false;const nb=agzcNormBody(b);if(seenBodies.has(nb))return false;seenBodies.add(nb);return true});
   const out=cleanRows.map(r=>agzcOut({...r,display_name:r.display_name||r.uname,photo_data_url:r.kind==="internal"?"":(r.photo_data_url||r.uphoto||"")}));
   return json({ok:true,messages:out,audience:gen.audience||1,activeProfiles:gen.activeProfiles||0,registeredProfiles:AGZC_REGISTERED,waitingProfiles:Math.max(0,AGZC_REGISTERED-(gen.activeProfiles||0)),pollMs:5000,ttlMs:AGZC_TTL_MS,serverTime:Date.now()});
  }
