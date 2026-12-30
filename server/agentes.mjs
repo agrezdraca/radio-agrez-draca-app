@@ -491,13 +491,25 @@ for (const p of PROGRAMAS_BOUNTY_AGENTES)
       programa: p.id, nombre: p.nombre, flanco: p.flanco || "general",
       chequeo, superficie: p.url_alcance, canal: p.url_canal || p.url_alcance,
       estadoPrograma: p.estado, cadenciaHoras: p.cadencia_horas || 24,
+      prioridad: p.prioridad || 10, recompensaMaxUsd: p.recompensa_max_usd || null,
     });
+// Orden Agrez 2026-12-30 13:40 CST: todos los agentes buscan
+// vulnerabilidades en Meta y Muse para bug bounty mejor
+// recompensados. Asignacion ponderada determinista: Meta y Muse
+// reciben la totalidad de carriles en esta ventana, repartidos por
+// categoria permitida y recompensa potencial. Servidor no prueba
+// activos ni cuentas: lee alcance publico, prepara hipotesis con
+// cuentas y material propios, deduplica y deja borrador. Modelo
+// verifica dos veces dentro de alcance antes de cualquier reporte.
+export const CASOS_META_MUSE = CASOS_BOUNTY.filter((c) => c.programa === "meta" || c.programa === "meta-muse");
+export const PRIORIDAD_BOUNTY = { foco: "meta_y_muse", agentesEnFoco: TOTAL, programasFoco: ["meta", "meta-muse"], recompensaMaxUsd: 300000, canalOficial: "https://bugbounty.meta.com/scope/", payoutGuidelines: "https://bugbounty.meta.com/payout-guidelines/" };
 
 let bounty = { ticks: 0, ultimaCorrida: null, casosAsignados: 0, candidatos: 0, borradores: 0, verificadas: 0 };
 let ultimaVentanaBounty = null;
 
 export function asignacionBounty(agente, indice) {
-  const caso = CASOS_BOUNTY[indice % CASOS_BOUNTY.length];
+  const pool = CASOS_META_MUSE.length ? CASOS_META_MUSE : CASOS_BOUNTY;
+  const caso = pool[indice % pool.length];
   return { agente: agente.id, carril: agente.carril, idioma: agente.idioma, mercado: agente.mercado, ...caso };
 }
 
@@ -527,6 +539,7 @@ export function borradorReporte(c) {
     `Chequeo: ${c.chequeo}`,
     `Evidencia minima: ${c.evidencia}`,
     "Cuenta: propia declarada. Material: propio. Prueba segura minima, sin datos ajenos, con limpieza.",
+    "Folio: pendiente, se registra solo tras envio manual por canal oficial.",
     "Pendiente: verificacion 1 y 2 del modelo dentro de alcance antes de reportar.",
     "Divulgacion responsable por el canal oficial. Recompensa a la billetera de Agrez Draca si el programa la otorga.",
   ].join("\n");
@@ -604,8 +617,8 @@ export async function correrBugBountyAgentes() {
     bounty.borradores = unicos.length;
   }
   bounty.ticks++; bounty.ultimaCorrida = hora; bounty.casosAsignados = procesados;
-  return { agentesBuscando: procesados, programasAutorizados: PROGRAMAS_BOUNTY_AGENTES.length,
-    casosPosibles: CASOS_BOUNTY.length, candidatosUnicos: unicos.length,
+  return { agentesBuscando: procesados, foco: PRIORIDAD_BOUNTY.foco, agentesEnFoco: procesados, programasFoco: PRIORIDAD_BOUNTY.programasFoco, recompensaMaxUsd: PRIORIDAD_BOUNTY.recompensaMaxUsd, programasAutorizados: PROGRAMAS_BOUNTY_AGENTES.length,
+    casosPosibles: CASOS_BOUNTY.length, casosMetaMuse: CASOS_META_MUSE.length, candidatosUnicos: unicos.length,
     borradoresPreparados: bounty.borradores, verificadasDosVeces: bounty.verificadas,
     enviosAutomaticos: 0, llamadasModelo: 0, duracionMs: Date.now() - inicioMs };
 }
@@ -617,7 +630,9 @@ export function estadoBugBounty() {
     programasAutorizados: PROGRAMAS_BOUNTY_AGENTES.length,
     programasActivos: PROGRAMAS_BOUNTY_AGENTES.filter((p) => p.estado === "activo").length,
     programasReserva: PROGRAMAS_BOUNTY_AGENTES.filter((p) => p.estado === "reserva").length,
-    casosPosibles: CASOS_BOUNTY.length,
+    casosPosibles: CASOS_BOUNTY.length, casosMetaMuse: CASOS_META_MUSE.length,
+    foco: PRIORIDAD_BOUNTY.foco, agentesEnFoco: TOTAL, programasFoco: PRIORIDAD_BOUNTY.programasFoco,
+    recompensaMaxUsd: PRIORIDAD_BOUNTY.recompensaMaxUsd, canalOficial: PRIORIDAD_BOUNTY.canalOficial,
     casosAsignadosUltimaCorrida: bounty.casosAsignados,
     candidatosEnCola: bounty.candidatos,
     borradoresPreparados: bounty.borradores,
