@@ -93,7 +93,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "content-type": "application/json", ...cors });
       return res.end(JSON.stringify(estadoCuadro()));
     }
-    // 12,000 agentes activos y paralelos en el servidor (2026-12-30):
+    // 32,000 agentes activos y paralelos en 16 nodos de 2,000 en el servidor (2026-12-30):
     // solo conteos agregados, sin datos privados ni estrategia.
     if (req.method === "GET" && rutaProcesos === "/api/agentes/estado") {
       res.writeHead(200, { "content-type": "application/json", ...cors });
@@ -184,7 +184,7 @@ try {
 try {
   console.log("cuadro", JSON.stringify(arrancarBucleCuadro()));
 } catch (e) { console.error("cuadro", e); }
-// 12,000 agentes activos y paralelos en el servidor, sin modelo.
+// 32,000 agentes activos y paralelos en 16 nodos de 2,000 en el servidor, sin modelo.
 try {
   const a = arrancarAgentes({ database: db });
   console.log("agentes", JSON.stringify({

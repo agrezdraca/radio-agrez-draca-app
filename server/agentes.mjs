@@ -1,4 +1,6 @@
-// 12,000 agentes registrados (2,000 + 10,000, orden 2026-12-30 10:40 CST) alojados en el servidor propio.
+// 32,000 agentes registrados (12,000 previos + otros 20,000, orden
+// Agrez 2026-12-30 12:11 CST) alojados en el servidor propio,
+// repartidos en 16 nodos independientes de 2,000 agentes.
 // Orden Agrez 2026-12-30 10:29 CST: no ocupar computo de modelo.
 //
 // Orden Agrez 2026-12-30 10:30 CST: los 2,000 activos y paralelos
@@ -18,7 +20,41 @@ import { createHash } from "node:crypto";
 const registro = JSON.parse(
   readFileSync(new URL("./agentes-registro.json", import.meta.url), "utf8"),
 );
-const AGENTES = registro.agentes;
+// Registro compacto expandido al arrancar: 20 carriles x 10 roles x
+// 20 idioma/mercado x 8 intenciones = 32,000 contextos unicos sin
+// contar el identificador. Subcarril y buzon tambien unicos por
+// combinacion; desfase, memoria de lugares y soul/mind por agente.
+// Nodo por permutacion coprima 997: mezcla completa de dimensiones
+// en cada uno de los 16 nodos de 2,000, sin simular pais/IP/sesion.
+function expandirAgentes() {
+  const { carriles, roles, mercados, intenciones } = registro.dimensiones;
+  const total = carriles.length * roles.length * mercados.length * intenciones.length;
+  const porNodo = total / (registro.nodos || 16);
+  const agentes = [];
+  for (let n = 0; n < total; n++) {
+    const carril = carriles[n % carriles.length];
+    const rol = roles[Math.floor(n / carriles.length) % roles.length];
+    const mercado = mercados[Math.floor(n / (carriles.length * roles.length)) % mercados.length];
+    const intencion = intenciones[Math.floor(n / (carriles.length * roles.length * mercados.length)) % intenciones.length];
+    const posicion = (n * 997) % total;
+    agentes.push({
+      id: `AG-${String(n + 1).padStart(5, "0")}`,
+      carril: carril[0], carrilNombre: carril[1], rol,
+      idioma: mercado[0], mercado: mercado[1], intencion,
+      nodo: Math.floor(posicion / porNodo) + 1,
+      subcarril: `SL-${carril[0]}-${rol}-${mercado[0].toLowerCase()}-${intencion}`,
+      buzon: `MB-${mercado[0].toLowerCase()}-${intencion}-${carril[0]}-${rol}`,
+      desfaseMinuto: posicion % 60,
+      desfaseSegundo: Math.floor(posicion / 60) % 60,
+      contexto: `${carril[1]} · ${rol} · ${mercado[0]} · ${mercado[1]} · ${intencion}`,
+      memoriaLugares: [], soulMind: "SM1",
+    });
+  }
+  return agentes;
+}
+const AGENTES = expandirAgentes();
+const IDENTIDADES_UNICAS = new Set(AGENTES.map((a) => a.id)).size;
+const CONTEXTOS_UNICOS = new Set(AGENTES.map((a) => a.contexto)).size;
 const TOTAL = AGENTES.length;
 const ACTIVOS_POR_LAPSO = TOTAL;
 const CONCURRENCIA_SERVIDOR = registro.concurrenciaServidor || 50;
@@ -198,18 +234,29 @@ export function arrancarAgentes({ database = null } = {}) {
   db = database;
   asegurarTablas();
   if (temporizador) return estadoAgentes();
-  correrParaleloDeterminista().then(() => correrAuditoriaRadio()).then(() => correrBugBountyAgentes()).then(() => correrNodos()).catch((e) => console.error("agentes", e));
+  const ciclo = () => correrParaleloDeterminista()
+    .then(() => correrAuditoriaRadio())
+    .then(() => correrBugBountyAgentes())
+    .then(() => correrPrediccionTrafico())
+    .then(() => correrConcordancia())
+    .then(() => correrEvolucion())
+    .then(() => correrNodos());
+  ciclo().catch((e) => console.error("agentes", e));
   temporizador = setInterval(() => {
-    correrParaleloDeterminista().then(() => correrAuditoriaRadio()).then(() => correrBugBountyAgentes()).then(() => correrNodos()).catch((e) => console.error("agentes", e));
+    ciclo().catch((e) => console.error("agentes", e));
   }, TICK_SEGUNDOS * 1000);
   if (temporizador.unref) temporizador.unref();
   return estadoAgentes();
 }
 
+const conteosCache = {};
 function conteoPor(campo) {
-  const out = {};
-  for (const a of AGENTES) out[a[campo]] = (out[a[campo]] || 0) + 1;
-  return out;
+  if (!conteosCache[campo]) {
+    const out = {};
+    for (const a of AGENTES) out[a[campo]] = (out[a[campo]] || 0) + 1;
+    conteosCache[campo] = out;
+  }
+  return conteosCache[campo];
 }
 
 function contar(sql) {
@@ -251,7 +298,9 @@ export function estadoAgentes() {
   const lapso = lapsoDe();
   const activos = seleccionarLapso(lapso);
   return {
-    ok: TOTAL === 12000 && new Set(AGENTES.map((a) => a.id)).size === 12000,
+    ok: TOTAL === 32000 && IDENTIDADES_UNICAS === 32000 && CONTEXTOS_UNICOS === 32000,
+    identidadesUnicas: IDENTIDADES_UNICAS,
+    contextosUnicosSinId: CONTEXTOS_UNICOS,
     version: registro.version,
     totalRegistrado: TOTAL,
     activosPorLapso: ACTIVOS_POR_LAPSO,
@@ -290,6 +339,8 @@ export function estadoAgentes() {
     numerosResultadosJuntos: (() => {
       const aud = estadoAuditoria();
       const bb = estadoBugBounty();
+      const evo = estadoEvolucion();
+      const nod = estadoNodos();
       const snap = aud.ultimoSnapshot || {};
       return {
         contadorMaestroPublico: snap.contador ?? null,
@@ -310,13 +361,13 @@ export function estadoAgentes() {
         auditoriaVideosTareas: TAREAS_AUDITORIA_VIDEO,
         concordanciaRutas: RUTAS_CONCORDANCIA,
         concordanciaLandings: LANDINGS_CONCORDANCIA,
-        evolucionGanadores: estadoEvolucion().ganadores,
-        evolucionAprendizajes: estadoEvolucion().aprendizajesPropagados,
-        evolucionComputoAhorradoPct: estadoEvolucion().computoAhorradoPct,
-        nodosIndependientes: estadoNodos().totalNodos,
-        agentesPorNodo: estadoNodos().agentesPorNodo,
-        nodos: estadoNodos().nodos.map((n) => ({ id: n.id, agentes: n.agentes, scorePromedio: n.scorePromedio, completadas: n.cola.completadas, ganadores: n.ganadores, degradados: n.degradados, pausados: n.pausados })),
-        aprendizajesEntreNodos: estadoNodos().aprendizajesEntreNodos,
+        evolucionGanadores: evo.ganadores,
+        evolucionAprendizajes: evo.aprendizajesPropagados,
+        evolucionComputoAhorradoPct: evo.computoAhorradoPct,
+        nodosIndependientes: nod.totalNodos,
+        agentesPorNodo: nod.agentesPorNodo,
+        nodos: nod.nodos.map((n) => ({ id: n.id, agentes: n.agentes, scorePromedio: n.scorePromedio, completadas: n.cola.completadas, ganadores: n.ganadores, degradados: n.degradados, pausados: n.pausados })),
+        aprendizajesEntreNodos: nod.aprendizajesEntreNodos,
         origenInterno: "auditorias y lecturas de salud internas, registro fechado, no audiencia publica",
         reporteAgrez: "conjunto, sin apartar auditorias",
         prospectos: "paises y estimacion, nunca auditorias como audiencia verificada",
@@ -409,8 +460,8 @@ export function estadoAuditoria() {
   return { sesionId: auditoria.sesionId, agentesAuditando: TOTAL, todoElDia: true, seQuedanTodaLaCola: true, cancionesCola: auditoria.cancionesCola, duracionColaSeg: auditoria.duracionColaSeg, finColaMs: auditoria.finColaMs, ticks: auditoria.ticks, ultimaLectura: auditoria.ultimaLectura, hallazgosAbiertos: auditoria.hallazgosAbiertos, ultimoSnapshot: auditoria.ultimoSnapshot, chequeos: CHEQUEOS_RADIO.length, superficies: SUPERFICIES_RADIO.length, llamadasModelo: 0 };
 }
 
-// --- Bug bounty con los 12,000 agentes, solo programas autorizados ---
-// Orden Agrez 2026-12-30 10:44 CST: que los 12 mil agentes busquen
+// --- Bug bounty con los 32,000 agentes, solo programas autorizados ---
+// Orden Agrez 2026-12-30 10:44 CST: que los agentes busquen
 // vulnerabilidades y hagan reportes de bug bounty.
 //
 // Fronteras duras (soul y mind): solo programas publicos autorizados
@@ -423,7 +474,7 @@ export function estadoAuditoria() {
 // cero salir de alcance y cero envios automaticos: el servidor no
 // contacta empresas ni prueba activos. La lectura publica de alcance
 // ya la hace el proceso bounty-50-casos una vez por hora con pausa y
-// allowlist; este modulo reparte ese trabajo entre los 12,000
+// allowlist; este modulo reparte ese trabajo entre los 32,000
 // carriles, deduplica candidatos y prepara el borrador. El modelo
 // verifica cada candidato dos veces dentro de alcance y solo
 // entonces se reporta por el canal oficial; aviso a Agrez solo
@@ -443,6 +494,7 @@ for (const p of PROGRAMAS_BOUNTY_AGENTES)
     });
 
 let bounty = { ticks: 0, ultimaCorrida: null, casosAsignados: 0, candidatos: 0, borradores: 0, verificadas: 0 };
+let ultimaVentanaBounty = null;
 
 export function asignacionBounty(agente, indice) {
   const caso = CASOS_BOUNTY[indice % CASOS_BOUNTY.length];
@@ -507,7 +559,7 @@ export async function correrBugBountyAgentes() {
   }
   const unicos = [...new Map(candidatos.map((c) => [c.hash, c])).values()];
 
-  // Reparto determinista entre los 12,000 carriles en paralelo.
+  // Reparto determinista entre los 32,000 carriles en paralelo.
   let indice = 0, procesados = 0;
   const asignaciones = new Array(AGENTES.length);
   async function trabajador() {
@@ -527,9 +579,15 @@ export async function correrBugBountyAgentes() {
     const ventana = hora.slice(0, 13); // una asignacion por agente y hora
     db.exec("BEGIN");
     try {
-      for (const a of asignaciones)
-        insCaso.run(`${ventana}|${a.agente}|${a.programa}|${a.chequeo}`, a.agente,
-          a.programa, a.flanco, a.chequeo, a.superficie, hora);
+      // Con 32,000 agentes la asignacion se persiste una vez por
+      // ventana horaria, no en cada tick de 60 s: mismo reparto,
+      // servidor gratuito protegido.
+      if (ventana !== ultimaVentanaBounty) {
+        for (const a of asignaciones)
+          insCaso.run(`${ventana}|${a.agente}|${a.programa}|${a.chequeo}`, a.agente,
+            a.programa, a.flanco, a.chequeo, a.superficie, hora);
+        ultimaVentanaBounty = ventana;
+      }
       const insCand = db.prepare(`INSERT OR IGNORE INTO bounty_candidatos
         (hash, programa, nombre, chequeo, superficie, canal, evidencia, hora, borrador)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
@@ -760,33 +818,44 @@ export function estadoEvolucion() {
   };
 }
 
-// --- Nodos independientes de 2,000 agentes, orden Agrez 2026-12-30 11:30 CST ---
-// 6 nodos deterministas independientes de 2,000 agentes unicos cada
+// --- Nodos independientes de 2,000 agentes, ordenes Agrez 2026-12-30
+// 11:30 CST (6 nodos) y 12:11 CST (otros 20,000 en nodos) ---
+// 16 nodos deterministas independientes de 2,000 agentes unicos cada
 // uno, contexto, memoria, score, evolucion y cola propios por nodo.
 // Soul y mind se comparten como aprendizaje verificado entre nodos:
 // procesos ganadores propagan, procesos sin resultado se degradan.
 // Nodos sobre superficies y cuentas propias permitidas de Agrez Draca,
 // sin instalar en equipos ajenos, sin simular pais IP sesion y sin
-// cuentas alternas. No son 12,000 modelos IA: son nodos
+// cuentas alternas. No son 32,000 modelos IA: son nodos
 // deterministicos independientes en el servidor propio, cero modelo
 // en el bucle; el modelo entra solo ante respuesta, interes, pago o
 // error real.
 export const AGENTES_POR_NODO = 2000;
 export const NODOS_AGENTES = [
-  { id: "nodo-1-radio", nombre: "Nodo 1 Radio", superficiePropia: "radio.agrezdraca.dpdns.org", enfoque: "radio, cola, contador y chat" },
+  { id: "nodo-1-radio", nombre: "Nodo 1 Radio", superficiePropia: "radio.agrezdraca.dpdns.org", enfoque: "radio, cola y contador" },
   { id: "nodo-2-pages", nombre: "Nodo 2 Pages", superficiePropia: "agrezdraca.pages.dev", enfoque: "espejo radio, SEO y landings" },
-  { id: "nodo-3-dpdns", nombre: "Nodo 3 DPDNS", superficiePropia: "agrezdraca.dpdns.org y covers.agrezdraca.dpdns.org", enfoque: "raiz oficial, covers, schema y sitemaps" },
+  { id: "nodo-3-dpdns", nombre: "Nodo 3 DPDNS", superficiePropia: "agrezdraca.dpdns.org", enfoque: "raiz oficial, schema y sitemaps" },
   { id: "nodo-4-neocities", nombre: "Nodo 4 Neocities", superficiePropia: "agrezdraca.neocities.org", enfoque: "espejo, videos y paridad" },
   { id: "nodo-5-netlify", nombre: "Nodo 5 Netlify", superficiePropia: "agrezdracaoficial.netlify.app y agrezdraca.netlify.app", enfoque: "espejo oficial y portafolio" },
-  { id: "nodo-6-servidor", nombre: "Nodo 6 Servidor", superficiePropia: "api.agrezdraca.dpdns.org", enfoque: "procesos, auditoria, prediccion y bug bounty autorizado" },
+  { id: "nodo-6-servidor", nombre: "Nodo 6 Servidor", superficiePropia: "api.agrezdraca.dpdns.org", enfoque: "procesos y auditoria radio" },
+  { id: "nodo-7-chat", nombre: "Nodo 7 Chat", superficiePropia: "radio.agrezdraca.dpdns.org", enfoque: "chat, perfiles y fotos unicas" },
+  { id: "nodo-8-covers", nombre: "Nodo 8 Covers", superficiePropia: "covers.agrezdraca.dpdns.org", enfoque: "social covers y precios de zona" },
+  { id: "nodo-9-academia", nombre: "Nodo 9 Academia", superficiePropia: "arquitectura-del-gutural.pages.dev", enfoque: "academia, clases y libros" },
+  { id: "nodo-10-tienda", nombre: "Nodo 10 Tienda", superficiePropia: "agrez-draca-shop.fourthwall.com", enfoque: "merch, libros y clases" },
+  { id: "nodo-11-concordancia", nombre: "Nodo 11 Concordancia", superficiePropia: "agrezdraca.pages.dev", enfoque: "384 landings de concordancia por intencion" },
+  { id: "nodo-12-prediccion", nombre: "Nodo 12 Prediccion", superficiePropia: "api.agrezdraca.dpdns.org", enfoque: "prediccion de trafico y busqueda con intencion" },
+  { id: "nodo-13-bounty", nombre: "Nodo 13 Bug Bounty", superficiePropia: "api.agrezdraca.dpdns.org", enfoque: "bug bounty solo programas autorizados" },
+  { id: "nodo-14-evolucion", nombre: "Nodo 14 Evolucion", superficiePropia: "api.agrezdraca.dpdns.org", enfoque: "evolucion por score, soul y mind" },
+  { id: "nodo-15-espejos", nombre: "Nodo 15 Espejos", superficiePropia: "superficies propias de Agrez Draca", enfoque: "paridad de espejos y rescate" },
+  { id: "nodo-16-contador", nombre: "Nodo 16 Contador", superficiePropia: "radio.agrezdraca.dpdns.org", enfoque: "contador maestro unico y senal maestra" },
 ];
-// Reparto entrelazado determinista: cada nodo recibe mezcla completa
-// de carriles, roles, idiomas y mercados, 2,000 agentes unicos.
-const agentesPorNodo = NODOS_AGENTES.map((_, n) => AGENTES.filter((__, i) => i % NODOS_AGENTES.length === n));
-const nodoDeIndice = (i) => NODOS_AGENTES[i % NODOS_AGENTES.length].id;
+// Reparto determinista por permutacion coprima en el registro: cada
+// nodo recibe mezcla completa de carriles, roles, idiomas, mercados
+// e intenciones, 2,000 agentes unicos con contexto propio.
+const agentesPorNodo = NODOS_AGENTES.map((_, n) => AGENTES.filter((a) => a.nodo === n + 1));
 export function nodoDeAgente(agenteId) {
-  const i = AGENTES.findIndex((a) => a.id === agenteId);
-  return i < 0 ? null : nodoDeIndice(i);
+  const a = AGENTES.find((x) => x.id === agenteId);
+  return a ? NODOS_AGENTES[a.nodo - 1].id : null;
 }
 const nodosEstado = NODOS_AGENTES.map((nodo, n) => ({
   ...nodo,
@@ -816,7 +885,7 @@ export function registrarResultadoNodo(nodoId, proceso, detalle, valor = 1) {
     hora: new Date().toISOString(), soul: SOUL_EVOLUCION, mind: MIND_EVOLUCION };
   origen.memoriaVerificada.push(aprendizaje);
   // Soul y mind compartidos: el aprendizaje verificado del ganador
-  // se propaga a la memoria de los otros cinco nodos.
+  // se propaga a la memoria de los otros quince nodos.
   for (const destino of nodosEstado) {
     if (destino.id === nodoId) continue;
     destino.memoriaVerificada.push(aprendizaje);
@@ -852,7 +921,7 @@ export async function correrNodos() {
     }
   }
   if (aud.ticks > 0) registrarResultadoNodo("nodo-1-radio", "auditoria-radio", `cola ${aud.cancionesCola} canciones hallazgos ${aud.hallazgosAbiertos}`, 1);
-  if (bb.ticks > 0) registrarResultadoNodo("nodo-6-servidor", "bug-bounty-autorizado", `programas ${bb.programasAutorizados} casos ${bb.casosPosibles}`, 1);
+  if (bb.ticks > 0) registrarResultadoNodo("nodo-13-bounty", "bug-bounty-autorizado", `programas ${bb.programasAutorizados} casos ${bb.casosPosibles}`, 1);
   return { nodos: nodosEstado.length, agentesPorNodo: AGENTES_POR_NODO,
     agentesProcesados: procesados, duracionMs: Date.now() - inicio, llamadasModelo: 0 };
 }
@@ -865,7 +934,7 @@ export function estadoNodos() {
     agentesUnicos: new Set(asignados.map((a) => a.id)).size,
     independientes: true,
     modelosIA: false,
-    aclaracion: "nodos deterministas independientes en servidor propio, no 12,000 modelos IA",
+    aclaracion: "nodos deterministas independientes en servidor propio, no 32,000 modelos IA",
     soulMindCompartidos: "aprendizaje verificado de procesos ganadores se propaga entre nodos",
     superficies: "solo superficies y cuentas propias permitidas, sin equipos ajenos, sin simular pais IP sesion, sin cuentas alternas",
     nodos: nodosEstado.map((nodo) => {
