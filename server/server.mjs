@@ -8,6 +8,7 @@ import { initProcesos, arrancarProcesos, estadoProcesos, correrTrabajo, TRABAJOS
 import { estadoPrediccion, predecirBusquedas } from "./prediccion-busquedas.mjs";
 import { arrancarBucleCuadro, estadoCuadro } from "./cuadro.mjs";
 import { arrancarAgentes, estadoAgentes } from "./agentes.mjs";
+import { arrancarNodoCriterio, estadoCriterio } from "./criterio-bandlab.mjs";
 
 const db = new DatabaseSync(process.env.DB_PATH || "./agrez-radio.sqlite");
 db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;");
@@ -97,7 +98,12 @@ const server = http.createServer(async (req, res) => {
     // solo conteos agregados, sin datos privados ni estrategia.
     if (req.method === "GET" && rutaProcesos === "/api/agentes/estado") {
       res.writeHead(200, { "content-type": "application/json", ...cors });
-      return res.end(JSON.stringify(estadoAgentes()));
+      return res.end(JSON.stringify({ ...estadoAgentes(), nodoCriterioBandLab: estadoCriterio() }));
+    }
+    // Nodo 17 criterio BandLab cada 10 minutos, determinista, sin modelo ni login.
+    if (req.method === "GET" && rutaProcesos === "/api/criterio/bandlab/estado") {
+      res.writeHead(200, { "content-type": "application/json", ...cors });
+      return res.end(JSON.stringify(estadoCriterio()));
     }
     // Predicción invisible de búsquedas de interés: código de servidor,
     // sin tocar diseño ni estructura visible de la página.
@@ -194,4 +200,7 @@ try {
     llamadasModelo: a.llamadasModelo,
   }));
 } catch (e) { console.error("agentes", e); }
+try {
+  console.log("criterio-bandlab", JSON.stringify(arrancarNodoCriterio({ database: db })));
+} catch (e) { console.error("criterio-bandlab", e); }
 server.listen(port, () => console.log(`agrez-radio-api en :${port}`));
