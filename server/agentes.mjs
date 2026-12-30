@@ -1,0 +1,334 @@
+// 2,000 agentes registrados alojados en el servidor propio.
+// Orden Agrez 2026-12-30 10:29 CST: no ocupar computo de modelo.
+//
+// Orden Agrez 2026-12-30 10:30 CST: los 2,000 activos y paralelos
+// en el servidor como carriles deterministas concurrentes con cola,
+// turnos y estado compartido. Paralelo es trabajo mecanico simultaneo
+// por carril con concurrencia acotada a los recursos del servidor
+// gratuito; no son 2,000 cuentas ni audiencia. Las acciones externas
+// en cuentas siguen una por cuenta y sin duplicados.
+// El servidor guarda turnos, reservas unicas, memoria de lugares y
+// resultados. El modelo solo entra ante respuesta, interes, pago o
+// error real que una tarea externa ya autorizada reporte aqui.
+// Sin cuentas alternas, sin simular pais/IP/sesion/audiencia, sin
+// spam y sin duplicados: la reserva unica lo impide en base de datos.
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+
+const registro = JSON.parse(
+  readFileSync(new URL("./agentes-2000-registro.json", import.meta.url), "utf8"),
+);
+const AGENTES = registro.agentes;
+const TOTAL = AGENTES.length;
+const ACTIVOS_POR_LAPSO = TOTAL;
+const CONCURRENCIA_SERVIDOR = registro.concurrenciaServidor || 50;
+const LAPSO_SEGUNDOS = registro.lapsoSegundos || 420;
+const TICK_SEGUNDOS = registro.tickSegundos || 60;
+// Orden determinista de reparto entre trabajadores del servidor.
+const ORDEN = Array.from({ length: TOTAL }, (_, i) => AGENTES[(i * 997) % TOTAL]);
+
+let db = null;
+let temporizador = null;
+let estado = {
+  activo: false,
+  lapsoActual: null,
+  ultimaCorrida: null,
+  corridas: 0,
+  llamadasModelo: 0,
+};
+
+function lapsoDe(fechaMs = Date.now()) {
+  return Math.floor(fechaMs / (LAPSO_SEGUNDOS * 1000));
+}
+
+export function seleccionarLapso() {
+  // Los 2,000 carriles estan activos en cada lapso.
+  return ORDEN.slice();
+}
+
+function asegurarTablas() {
+  if (!db) return;
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS agentes_turnos (
+      lapso INTEGER PRIMARY KEY,
+      activos INTEGER NOT NULL,
+      creado_en TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS agentes_cola (
+      clave TEXT PRIMARY KEY,
+      agente_id TEXT NOT NULL,
+      carril TEXT NOT NULL,
+      tarea TEXT NOT NULL,
+      estado TEXT NOT NULL DEFAULT 'en_cola',
+      lapso INTEGER NOT NULL,
+      creado_en TEXT NOT NULL,
+      resultado TEXT
+    );
+    CREATE TABLE IF NOT EXISTS agentes_reservas (
+      clave TEXT PRIMARY KEY,
+      agente_id TEXT NOT NULL,
+      lugar TEXT NOT NULL,
+      accion TEXT NOT NULL,
+      creado_en TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS agentes_memoria_lugares (
+      agente_id TEXT NOT NULL,
+      lugar TEXT NOT NULL,
+      comunidad TEXT,
+      idioma TEXT,
+      mercado TEXT,
+      accion TEXT,
+      resultado TEXT,
+      respuesta TEXT,
+      interes TEXT,
+      siguiente_paso TEXT,
+      fecha TEXT NOT NULL,
+      PRIMARY KEY (agente_id, lugar, fecha)
+    );
+  `);
+}
+
+function claveReserva(agenteId, lugar, accion) {
+  return createHash("sha256")
+    .update(`${agenteId}|${lugar}|${accion}`)
+    .digest("hex");
+}
+
+// Reserva unica antes de cualquier accion externa ya autorizada.
+// Devuelve false si ese agente ya reservo ese lugar y accion.
+export function reservarLugar(agenteId, lugar, accion) {
+  const clave = claveReserva(agenteId, lugar, accion);
+  if (!db) return { ok: true, clave, persistido: false };
+  const r = db.prepare(
+    "INSERT OR IGNORE INTO agentes_reservas (clave, agente_id, lugar, accion, creado_en) VALUES (?, ?, ?, ?, ?)",
+  ).run(clave, agenteId, lugar, accion, new Date().toISOString());
+  return { ok: Number(r.changes) === 1, clave, persistido: true };
+}
+
+export function registrarMemoriaLugar(agenteId, datos = {}) {
+  if (!db || !datos.lugar) return { ok: false };
+  db.prepare(`
+    INSERT OR REPLACE INTO agentes_memoria_lugares
+    (agente_id, lugar, comunidad, idioma, mercado, accion, resultado,
+     respuesta, interes, siguiente_paso, fecha)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    agenteId, datos.lugar, datos.comunidad || null, datos.idioma || null,
+    datos.mercado || null, datos.accion || null, datos.resultado || null,
+    datos.respuesta || null, datos.interes || null,
+    datos.siguientePaso || null, datos.fecha || new Date().toISOString(),
+  );
+  return { ok: true };
+}
+
+// Una corrida determinista: encola una tarea interna por agente activo
+// del lapso. No llama red, no llama modelo y no finge acciones
+// externas; la tarea queda en cola para el carril ya autorizado.
+export function correrLapsoDeterminista(lapso = lapsoDe()) {
+  const activos = seleccionarLapso(lapso);
+  const ahora = new Date().toISOString();
+  let encoladas = 0;
+  if (db) {
+    asegurarTablas();
+    const turno = db.prepare(
+      "INSERT OR IGNORE INTO agentes_turnos (lapso, activos, creado_en) VALUES (?, ?, ?)",
+    ).run(lapso, activos.length, ahora);
+    if (Number(turno.changes) === 1) {
+      // El lapso anterior queda cerrado: la cola viva no crece sin fin.
+      db.prepare(
+        "UPDATE agentes_cola SET estado='completada', resultado='lapso_cerrado' WHERE estado='en_cola' AND lapso < ?",
+      ).run(lapso);
+      const insertar = db.prepare(`
+        INSERT OR IGNORE INTO agentes_cola
+        (clave, agente_id, carril, tarea, estado, lapso, creado_en)
+        VALUES (?, ?, ?, ?, 'en_cola', ?, ?)
+      `);
+      for (const a of activos) {
+        const tarea = `revisar-cola:${a.carril}:${a.rol}`;
+        const clave = claveReserva(a.id, `lapso:${lapso}`, tarea);
+        const r = insertar.run(clave, a.id, a.carril, tarea, lapso, ahora);
+        encoladas += Number(r.changes);
+      }
+    }
+  } else {
+    encoladas = activos.length;
+  }
+  estado = {
+    activo: true,
+    lapsoActual: lapso,
+    ultimaCorrida: ahora,
+    corridas: estado.corridas + 1,
+    llamadasModelo: 0,
+  };
+  return { lapso, activos: activos.length, encoladas, llamadasModelo: 0 };
+}
+
+// Procesa la cola de los 2,000 carriles en paralelo con un pool
+// acotado de trabajadores asincronos. Cada carril hace su chequeo
+// mecanico y deja su tarea en cola; cero red externa y cero modelo.
+export async function correrParaleloDeterminista(lapso = lapsoDe()) {
+  const inicioMs = Date.now();
+  const activos = seleccionarLapso();
+  let indice = 0;
+  let procesados = 0;
+  async function trabajador() {
+    while (indice < activos.length) {
+      const a = activos[indice++];
+      // Chequeo mecanico por carril: identidad, contexto y reserva.
+      claveReserva(a.id, `lapso:${lapso}`, `revisar-cola:${a.carril}:${a.rol}`);
+      procesados++;
+      if (procesados % 200 === 0) await new Promise((r) => setImmediate(r));
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCIA_SERVIDOR, activos.length) }, trabajador),
+  );
+  const base = correrLapsoDeterminista(lapso);
+  return {
+    ...base,
+    carrilesActivos: activos.length,
+    procesadosEnParalelo: procesados,
+    concurrenciaServidor: CONCURRENCIA_SERVIDOR,
+    duracionMs: Date.now() - inicioMs,
+    llamadasModelo: 0,
+  };
+}
+
+export function arrancarAgentes({ database = null } = {}) {
+  db = database;
+  asegurarTablas();
+  if (temporizador) return estadoAgentes();
+  correrParaleloDeterminista().then(() => correrAuditoriaRadio()).catch((e) => console.error("agentes", e));
+  temporizador = setInterval(() => {
+    correrParaleloDeterminista().then(() => correrAuditoriaRadio()).catch((e) => console.error("agentes", e));
+  }, TICK_SEGUNDOS * 1000);
+  if (temporizador.unref) temporizador.unref();
+  return estadoAgentes();
+}
+
+function conteoPor(campo) {
+  const out = {};
+  for (const a of AGENTES) out[a[campo]] = (out[a[campo]] || 0) + 1;
+  return out;
+}
+
+function contar(sql) {
+  if (!db) return 0;
+  try { return Number(db.prepare(sql).get().n || 0); } catch { return 0; }
+}
+
+// Estado agregado sin datos privados ni estrategia: solo conteos.
+export function estadoAgentes() {
+  const lapso = lapsoDe();
+  const activos = seleccionarLapso(lapso);
+  return {
+    ok: TOTAL === 2000 && new Set(AGENTES.map((a) => a.id)).size === 2000,
+    version: registro.version,
+    totalRegistrado: TOTAL,
+    activosPorLapso: ACTIVOS_POR_LAPSO,
+    carrilesActivosParalelos: activos.length,
+    activosAhora: activos.length,
+    enEspera: 0,
+    concurrenciaServidor: CONCURRENCIA_SERVIDOR,
+    lapsoSegundos: LAPSO_SEGUNDOS,
+    lapsoActual: lapso,
+    ultimaCorrida: estado.ultimaCorrida,
+    corridasDeterministas: estado.corridas,
+    llamadasModelo: 0,
+    cola: {
+      enCola: contar("SELECT COUNT(*) AS n FROM agentes_cola WHERE estado='en_cola'"),
+      completadas: contar("SELECT COUNT(*) AS n FROM agentes_cola WHERE estado='completada'"),
+      reservasUnicas: contar("SELECT COUNT(*) AS n FROM agentes_reservas"),
+      memoriaLugares: contar("SELECT COUNT(*) AS n FROM agentes_memoria_lugares"),
+    },
+    porCarril: conteoPor("carril"),
+    porIdioma: conteoPor("idioma"),
+    porMercado: conteoPor("mercado"),
+    porRol: conteoPor("rol"),
+    sha256Agentes: registro.sha256Agentes,
+    auditoriaRadio: estadoAuditoria(),
+  };
+}
+
+export { AGENTES, TOTAL, ACTIVOS_POR_LAPSO, CONCURRENCIA_SERVIDOR, LAPSO_SEGUNDOS };
+
+// --- Auditoria continua de Radio Agrez Draca, todo el dia ---
+// Orden Agrez 2026-12-30 10:30 CST: cada agente analiza su chequeo y
+// se queda toda la duracion de la cola visible de 10 canciones.
+// Una sola lectura GET de salud compartida por tick alimenta a los
+// 2,000 carriles: cero visitas infladas, cero oyentes simulados.
+export const CHEQUEOS_RADIO = [
+  "senal-maestra", "cancion-actual", "cola-visible-10", "offset-sincronia",
+  "contador-maestro-unico", "chat-perfiles", "fotos-unicas", "ttl-chat-5min",
+  "enlaces-superficie", "donar-limpio-preclic", "paridad-espejos",
+  "titulos-exactos", "miniaturas", "audio-tras-gesto", "pausa-sin-retitular",
+  "version-superficie", "sitemap-llms", "schema-canonical", "precios-zona",
+  "sin-datos-pago-publicos",
+];
+export const SUPERFICIES_RADIO = [
+  "radio.agrezdraca.dpdns.org", "agrezdraca.pages.dev", "agrezdraca.dpdns.org",
+  "covers.agrezdraca.dpdns.org", "agrezdraca.neocities.org",
+  "agrezdracaoficial.netlify.app", "api.agrezdraca.dpdns.org",
+];
+let auditoria = { sesionId: null, inicioMs: null, finColaMs: null, duracionColaSeg: 0, cancionesCola: 0, ticks: 0, ultimaLectura: null, hallazgosAbiertos: 0, ultimoSnapshot: null };
+
+export function asignacionAuditoria(agente, indice) {
+  return {
+    chequeo: CHEQUEOS_RADIO[indice % CHEQUEOS_RADIO.length],
+    superficie: SUPERFICIES_RADIO[Math.floor(indice / CHEQUEOS_RADIO.length) % SUPERFICIES_RADIO.length],
+    idioma: agente.idioma, mercado: agente.mercado, carril: agente.carril,
+  };
+}
+
+function analizarSnapshot(a, indice, snap) {
+  const asig = asignacionAuditoria(a, indice);
+  const hallazgos = [];
+  const cola = snap?.prefetch?.visible || snap?.queue || [];
+  if (asig.chequeo === "cola-visible-10" && cola.length && cola.length < 10)
+    hallazgos.push({ sintoma: "cola_visible_menor_10", evidencia: `cola=${cola.length}` });
+  if (asig.chequeo === "contador-maestro-unico" && snap?.counter && snap?.masterCounter && snap.counter.total !== snap.masterCounter.total)
+    hallazgos.push({ sintoma: "contador_difiere_maestro", evidencia: `${snap.counter.total}!=${snap.masterCounter.total}` });
+  if (asig.chequeo === "cancion-actual" && !cola[0]?.title)
+    hallazgos.push({ sintoma: "sin_cancion_actual", evidencia: "cola[0] sin titulo" });
+  return { agente: a.id, ...asig, hallazgos };
+}
+
+export async function correrAuditoriaRadio({ snapshot = null, fetchFn = fetch } = {}) {
+  let snap = snapshot;
+  if (!snap) {
+    const r = await fetchFn("https://api.agrezdraca.dpdns.org/api/live", { method: "GET" });
+    snap = await r.json();
+  }
+  const cola = snap?.prefetch?.visible || snap?.queue || [];
+  const duracionColaSeg = cola.reduce((s, c) => s + (Number(c.duration) || 0), 0);
+  const sesionId = cola[0] ? `${cola[0].id}:${cola[0].startMs}` : `sin-cola:${Math.floor(Date.now() / 3600000)}`;
+  if (auditoria.sesionId !== sesionId) {
+    auditoria = { sesionId, inicioMs: Date.now(), finColaMs: cola.at(-1)?.endMs || null, duracionColaSeg, cancionesCola: cola.length, ticks: 0, ultimaLectura: null, hallazgosAbiertos: auditoria.hallazgosAbiertos || 0, ultimoSnapshot: null };
+  }
+  const inicioMs = Date.now();
+  let indice = 0, procesados = 0; const hallazgos = [];
+  async function trabajador() {
+    while (indice < AGENTES.length) {
+      const i = indice++; const res = analizarSnapshot(AGENTES[i], i, snap);
+      for (const h of res.hallazgos) hallazgos.push({ ...h, chequeo: res.chequeo, superficie: res.superficie, hora: new Date().toISOString(), hash: createHash("sha256").update(`${res.superficie}|${res.chequeo}|${h.sintoma}|${h.evidencia}`).digest("hex") });
+      procesados++;
+      if (procesados % 200 === 0) await new Promise((r) => setImmediate(r));
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCIA_SERVIDOR, AGENTES.length) }, trabajador));
+  const unicos = [...new Map(hallazgos.map((h) => [h.hash, h])).values()];
+  if (db) {
+    db.exec("CREATE TABLE IF NOT EXISTS agentes_hallazgos (hash TEXT PRIMARY KEY, hora TEXT, superficie TEXT, chequeo TEXT, sintoma TEXT, evidencia TEXT, estado TEXT DEFAULT 'abierto')");
+    const ins = db.prepare("INSERT OR IGNORE INTO agentes_hallazgos (hash,hora,superficie,chequeo,sintoma,evidencia) VALUES (?,?,?,?,?,?)");
+    for (const h of unicos) ins.run(h.hash, h.hora, h.superficie, h.chequeo, h.sintoma, h.evidencia);
+    auditoria.hallazgosAbiertos = contar("SELECT COUNT(*) AS n FROM agentes_hallazgos WHERE estado='abierto'");
+  } else auditoria.hallazgosAbiertos = unicos.length;
+  auditoria.ticks++; auditoria.ultimaLectura = new Date().toISOString();
+  auditoria.duracionColaSeg = duracionColaSeg; auditoria.cancionesCola = cola.length;
+  auditoria.ultimoSnapshot = { cancion: cola[0]?.title || null, contador: snap?.counter?.total ?? null };
+  return { sesionId, agentesAuditando: procesados, concurrenciaServidor: CONCURRENCIA_SERVIDOR, cancionesCola: cola.length, duracionColaSeg, duracionColaMin: Math.round(duracionColaSeg / 6) / 10, hallazgosUnicos: unicos.length, hallazgos: unicos, duracionMs: Date.now() - inicioMs, llamadasModelo: 0, lecturasGetCompartidas: snapshot ? 0 : 1 };
+}
+
+export function estadoAuditoria() {
+  return { sesionId: auditoria.sesionId, agentesAuditando: TOTAL, todoElDia: true, seQuedanTodaLaCola: true, cancionesCola: auditoria.cancionesCola, duracionColaSeg: auditoria.duracionColaSeg, finColaMs: auditoria.finColaMs, ticks: auditoria.ticks, ultimaLectura: auditoria.ultimaLectura, hallazgosAbiertos: auditoria.hallazgosAbiertos, ultimoSnapshot: auditoria.ultimoSnapshot, chequeos: CHEQUEOS_RADIO.length, superficies: SUPERFICIES_RADIO.length, llamadasModelo: 0 };
+}

@@ -7,6 +7,7 @@ import worker from "./worker.mjs";
 import { initProcesos, arrancarProcesos, estadoProcesos, correrTrabajo, TRABAJOS, actualizarCasoBounty } from "./procesos.mjs";
 import { estadoPrediccion, predecirBusquedas } from "./prediccion-busquedas.mjs";
 import { arrancarBucleCuadro, estadoCuadro } from "./cuadro.mjs";
+import { arrancarAgentes, estadoAgentes } from "./agentes.mjs";
 
 const db = new DatabaseSync(process.env.DB_PATH || "./agrez-radio.sqlite");
 db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;");
@@ -91,6 +92,12 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && rutaProcesos === "/api/cuadro/estado") {
       res.writeHead(200, { "content-type": "application/json", ...cors });
       return res.end(JSON.stringify(estadoCuadro()));
+    }
+    // 2,000 agentes activos y paralelos en el servidor (2026-12-30):
+    // solo conteos agregados, sin datos privados ni estrategia.
+    if (req.method === "GET" && rutaProcesos === "/api/agentes/estado") {
+      res.writeHead(200, { "content-type": "application/json", ...cors });
+      return res.end(JSON.stringify(estadoAgentes()));
     }
     // Predicción invisible de búsquedas de interés: código de servidor,
     // sin tocar diseño ni estructura visible de la página.
@@ -177,4 +184,14 @@ try {
 try {
   console.log("cuadro", JSON.stringify(arrancarBucleCuadro()));
 } catch (e) { console.error("cuadro", e); }
+// 2,000 agentes activos y paralelos en el servidor, sin modelo.
+try {
+  const a = arrancarAgentes({ database: db });
+  console.log("agentes", JSON.stringify({
+    totalRegistrado: a.totalRegistrado,
+    carrilesActivosParalelos: a.carrilesActivosParalelos,
+    concurrenciaServidor: a.concurrenciaServidor,
+    llamadasModelo: a.llamadasModelo,
+  }));
+} catch (e) { console.error("agentes", e); }
 server.listen(port, () => console.log(`agrez-radio-api en :${port}`));
