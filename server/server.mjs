@@ -9,7 +9,8 @@ import { estadoPrediccion, predecirBusquedas } from "./prediccion-busquedas.mjs"
 import { arrancarBucleCuadro, estadoCuadro } from "./cuadro.mjs";
 import { arrancarAgentes, estadoAgentes } from "./agentes.mjs";
 import { arrancarNodoCriterio, estadoCriterio } from "./criterio-bandlab.mjs";
-import { arrancarMaestro, estadoMaestro } from "./maestro.mjs";
+import { arrancarMaestro, estadoMaestro, correrMaestro } from "./maestro.mjs";
+import { arrancarConsola, estadoConsola, ejecutarOrden, actualizarLimites, paginaConsola } from "./consola.mjs";
 
 const db = new DatabaseSync(process.env.DB_PATH || "./agrez-radio.sqlite");
 db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;");
@@ -110,6 +111,18 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && rutaProcesos === "/api/maestro/estado") {
       res.writeHead(200, { "content-type": "application/json", ...cors });
       return res.end(JSON.stringify(estadoMaestro()));
+    }
+    if (req.method === "GET" && rutaProcesos === "/consola") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8", ...cors }); return res.end(paginaConsola());
+    }
+    if (req.method === "GET" && rutaProcesos === "/api/consola/estado") {
+      res.writeHead(200, { "content-type": "application/json", ...cors }); return res.end(JSON.stringify(estadoConsola()));
+    }
+    if (req.method === "POST" && (rutaProcesos === "/api/consola/orden" || rutaProcesos === "/api/consola/limites")) {
+      const chunks=[]; for await (const c of req) chunks.push(c);
+      let datos={}; try{datos=JSON.parse(Buffer.concat(chunks).toString()||"{}")}catch{}
+      const r=rutaProcesos.endsWith("/orden")?ejecutarOrden(datos.texto||datos.orden||""):actualizarLimites(datos);
+      res.writeHead(r.ok?200:400,{"content-type":"application/json",...cors}); return res.end(JSON.stringify(r));
     }
     // Predicción invisible de búsquedas de interés: código de servidor,
     // sin tocar diseño ni estructura visible de la página.
@@ -212,4 +225,5 @@ try {
 try {
   console.log("maestro", JSON.stringify(arrancarMaestro({ database: db, estadoAgentes, estadoCriterio, estadoProcesos })));
 } catch (e) { console.error("maestro", e); }
+try{console.log("consola",JSON.stringify(arrancarConsola({database:db,estadoAgentes,estadoCriterio,estadoMaestro,correrMaestro})));}catch(e){console.error("consola",e);}
 server.listen(port, () => console.log(`agrez-radio-api en :${port}`));
