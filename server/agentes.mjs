@@ -198,9 +198,9 @@ export function arrancarAgentes({ database = null } = {}) {
   db = database;
   asegurarTablas();
   if (temporizador) return estadoAgentes();
-  correrParaleloDeterminista().then(() => correrAuditoriaRadio()).then(() => correrBugBountyAgentes()).catch((e) => console.error("agentes", e));
+  correrParaleloDeterminista().then(() => correrAuditoriaRadio()).then(() => correrBugBountyAgentes()).then(() => correrNodos()).catch((e) => console.error("agentes", e));
   temporizador = setInterval(() => {
-    correrParaleloDeterminista().then(() => correrAuditoriaRadio()).then(() => correrBugBountyAgentes()).catch((e) => console.error("agentes", e));
+    correrParaleloDeterminista().then(() => correrAuditoriaRadio()).then(() => correrBugBountyAgentes()).then(() => correrNodos()).catch((e) => console.error("agentes", e));
   }, TICK_SEGUNDOS * 1000);
   if (temporizador.unref) temporizador.unref();
   return estadoAgentes();
@@ -281,6 +281,7 @@ export function estadoAgentes() {
     prediccionTrafico: estadoPrediccionTrafico(),
     concordanciaIntencion: estadoConcordanciaIntencion(),
     evolucion: estadoEvolucion(),
+    nodos: estadoNodos(),
     // Orden Agrez 2026-12-30 10:46 CST: no apartar las auditorias,
     // mantener numeros y resultados juntos en una sola vista interna,
     // con desglose por origen. Contador publico = cargas y visitas
@@ -312,6 +313,10 @@ export function estadoAgentes() {
         evolucionGanadores: estadoEvolucion().ganadores,
         evolucionAprendizajes: estadoEvolucion().aprendizajesPropagados,
         evolucionComputoAhorradoPct: estadoEvolucion().computoAhorradoPct,
+        nodosIndependientes: estadoNodos().totalNodos,
+        agentesPorNodo: estadoNodos().agentesPorNodo,
+        nodos: estadoNodos().nodos.map((n) => ({ id: n.id, agentes: n.agentes, scorePromedio: n.scorePromedio, completadas: n.cola.completadas, ganadores: n.ganadores, degradados: n.degradados, pausados: n.pausados })),
+        aprendizajesEntreNodos: estadoNodos().aprendizajesEntreNodos,
         origenInterno: "auditorias y lecturas de salud internas, registro fechado, no audiencia publica",
         reporteAgrez: "conjunto, sin apartar auditorias",
         prospectos: "paises y estimacion, nunca auditorias como audiencia verificada",
@@ -752,5 +757,142 @@ export function estadoEvolucion() {
     propagacion: "aprendizaje soul y mind de ganadores a agentes del mismo cluster intencion mercado en cada tarea",
     desecho: "procesos sin resultado se degradan y pausan para ahorrar computo",
     ticks: evolucion.ticks, ultimaCorrida: evolucion.ultimaCorrida, llamadasModelo: 0,
+  };
+}
+
+// --- Nodos independientes de 2,000 agentes, orden Agrez 2026-12-30 11:30 CST ---
+// 6 nodos deterministas independientes de 2,000 agentes unicos cada
+// uno, contexto, memoria, score, evolucion y cola propios por nodo.
+// Soul y mind se comparten como aprendizaje verificado entre nodos:
+// procesos ganadores propagan, procesos sin resultado se degradan.
+// Nodos sobre superficies y cuentas propias permitidas de Agrez Draca,
+// sin instalar en equipos ajenos, sin simular pais IP sesion y sin
+// cuentas alternas. No son 12,000 modelos IA: son nodos
+// deterministicos independientes en el servidor propio, cero modelo
+// en el bucle; el modelo entra solo ante respuesta, interes, pago o
+// error real.
+export const AGENTES_POR_NODO = 2000;
+export const NODOS_AGENTES = [
+  { id: "nodo-1-radio", nombre: "Nodo 1 Radio", superficiePropia: "radio.agrezdraca.dpdns.org", enfoque: "radio, cola, contador y chat" },
+  { id: "nodo-2-pages", nombre: "Nodo 2 Pages", superficiePropia: "agrezdraca.pages.dev", enfoque: "espejo radio, SEO y landings" },
+  { id: "nodo-3-dpdns", nombre: "Nodo 3 DPDNS", superficiePropia: "agrezdraca.dpdns.org y covers.agrezdraca.dpdns.org", enfoque: "raiz oficial, covers, schema y sitemaps" },
+  { id: "nodo-4-neocities", nombre: "Nodo 4 Neocities", superficiePropia: "agrezdraca.neocities.org", enfoque: "espejo, videos y paridad" },
+  { id: "nodo-5-netlify", nombre: "Nodo 5 Netlify", superficiePropia: "agrezdracaoficial.netlify.app y agrezdraca.netlify.app", enfoque: "espejo oficial y portafolio" },
+  { id: "nodo-6-servidor", nombre: "Nodo 6 Servidor", superficiePropia: "api.agrezdraca.dpdns.org", enfoque: "procesos, auditoria, prediccion y bug bounty autorizado" },
+];
+// Reparto entrelazado determinista: cada nodo recibe mezcla completa
+// de carriles, roles, idiomas y mercados, 2,000 agentes unicos.
+const agentesPorNodo = NODOS_AGENTES.map((_, n) => AGENTES.filter((__, i) => i % NODOS_AGENTES.length === n));
+const nodoDeIndice = (i) => NODOS_AGENTES[i % NODOS_AGENTES.length].id;
+export function nodoDeAgente(agenteId) {
+  const i = AGENTES.findIndex((a) => a.id === agenteId);
+  return i < 0 ? null : nodoDeIndice(i);
+}
+const nodosEstado = NODOS_AGENTES.map((nodo, n) => ({
+  ...nodo,
+  agentes: agentesPorNodo[n],
+  ticks: 0,
+  ultimaCorrida: null,
+  cola: { enCola: 0, completadas: 0, ultimasTareas: [] },
+  memoriaVerificada: [],
+  aprendizajesRecibidos: 0,
+  aprendizajesPropagados: 0,
+  procesos: new Map(PROCESOS_EVOLUCION.map(([id, base], p) => [id, {
+    id, score: Math.max(0, Math.min(100, base + ((n * 7 + p * 3) % 5) - 2)),
+    corridas: 0, resultados: 0, estado: "activo", degradaciones: 0,
+  }])),
+}));
+function scoreNodo(nodo) {
+  const lista = [...nodo.procesos.values()];
+  return Math.round(lista.reduce((s, p) => s + p.score, 0) / lista.length);
+}
+export function registrarResultadoNodo(nodoId, proceso, detalle, valor = 1) {
+  const origen = nodosEstado.find((n) => n.id === nodoId);
+  const p = origen?.procesos.get(proceso);
+  if (!origen || !p) return { ok: false };
+  p.resultados += valor;
+  p.score = Math.min(100, p.score + valor);
+  const aprendizaje = { nodoOrigen: nodoId, proceso, detalle: String(detalle).slice(0, 160),
+    hora: new Date().toISOString(), soul: SOUL_EVOLUCION, mind: MIND_EVOLUCION };
+  origen.memoriaVerificada.push(aprendizaje);
+  // Soul y mind compartidos: el aprendizaje verificado del ganador
+  // se propaga a la memoria de los otros cinco nodos.
+  for (const destino of nodosEstado) {
+    if (destino.id === nodoId) continue;
+    destino.memoriaVerificada.push(aprendizaje);
+    destino.aprendizajesRecibidos += 1;
+    if (destino.memoriaVerificada.length > 200) destino.memoriaVerificada.splice(0, destino.memoriaVerificada.length - 200);
+  }
+  origen.aprendizajesPropagados += nodosEstado.length - 1;
+  if (origen.memoriaVerificada.length > 200) origen.memoriaVerificada.splice(0, origen.memoriaVerificada.length - 200);
+  return { ok: true, nodo: nodoId, proceso, score: p.score, propagadoA: nodosEstado.length - 1 };
+}
+export async function correrNodos() {
+  const inicio = Date.now();
+  const hora = new Date().toISOString();
+  // Senales verificadas del servidor alimentan a cada nodo por igual;
+  // cada nodo las registra en su propia memoria y evolucion.
+  const aud = estadoAuditoria(), bb = estadoBugBounty();
+  let procesados = 0;
+  for (const nodo of nodosEstado) {
+    nodo.ticks += 1;
+    nodo.ultimaCorrida = hora;
+    nodo.cola.enCola = nodo.agentes.length;
+    nodo.cola.ultimasTareas = nodo.agentes.slice(0, 5).map((a) => `${a.id}:${a.carril}:${a.rol}`);
+    for (const a of nodo.agentes) {
+      claveReserva(a.id, nodo.id, `revisar-cola:${a.carril}:${a.rol}`);
+      procesados += 1;
+    }
+    nodo.cola.completadas += nodo.agentes.length;
+    nodo.cola.enCola = 0;
+    for (const p of nodo.procesos.values()) {
+      p.corridas += 1;
+      if (p.resultados === 0 && p.corridas >= 10) { p.score -= 2; p.degradaciones += 1; }
+      p.estado = p.score < 60 ? "pausado" : p.score < 80 ? "degradado" : "activo";
+    }
+  }
+  if (aud.ticks > 0) registrarResultadoNodo("nodo-1-radio", "auditoria-radio", `cola ${aud.cancionesCola} canciones hallazgos ${aud.hallazgosAbiertos}`, 1);
+  if (bb.ticks > 0) registrarResultadoNodo("nodo-6-servidor", "bug-bounty-autorizado", `programas ${bb.programasAutorizados} casos ${bb.casosPosibles}`, 1);
+  return { nodos: nodosEstado.length, agentesPorNodo: AGENTES_POR_NODO,
+    agentesProcesados: procesados, duracionMs: Date.now() - inicio, llamadasModelo: 0 };
+}
+export function estadoNodos() {
+  const asignados = agentesPorNodo.flat();
+  return {
+    totalNodos: NODOS_AGENTES.length,
+    agentesPorNodo: AGENTES_POR_NODO,
+    agentesAsignados: asignados.length,
+    agentesUnicos: new Set(asignados.map((a) => a.id)).size,
+    independientes: true,
+    modelosIA: false,
+    aclaracion: "nodos deterministas independientes en servidor propio, no 12,000 modelos IA",
+    soulMindCompartidos: "aprendizaje verificado de procesos ganadores se propaga entre nodos",
+    superficies: "solo superficies y cuentas propias permitidas, sin equipos ajenos, sin simular pais IP sesion, sin cuentas alternas",
+    nodos: nodosEstado.map((nodo) => {
+      const lista = [...nodo.procesos.values()];
+      return {
+        id: nodo.id, nombre: nodo.nombre, superficiePropia: nodo.superficiePropia, enfoque: nodo.enfoque,
+        agentes: nodo.agentes.length,
+        primerAgente: nodo.agentes[0]?.id ?? null,
+        ultimoAgente: nodo.agentes[nodo.agentes.length - 1]?.id ?? null,
+        carriles: new Set(nodo.agentes.map((a) => a.carril)).size,
+        roles: new Set(nodo.agentes.map((a) => a.rol)).size,
+        idiomas: new Set(nodo.agentes.map((a) => a.idioma)).size,
+        mercados: new Set(nodo.agentes.map((a) => a.mercado)).size,
+        contextoPropio: true, memoriaPropia: true, colaPropia: true, evolucionPropia: true,
+        cola: { enCola: nodo.cola.enCola, completadas: nodo.cola.completadas, ultimasTareas: nodo.cola.ultimasTareas },
+        memoriaResultadosVerificados: nodo.memoriaVerificada.length,
+        aprendizajesRecibidos: nodo.aprendizajesRecibidos,
+        aprendizajesPropagados: nodo.aprendizajesPropagados,
+        scorePromedio: scoreNodo(nodo),
+        procesos: lista.map((p) => ({ id: p.id, score: p.score, estado: p.estado, resultados: p.resultados })),
+        ganadores: lista.filter((p) => p.estado === "activo").length,
+        degradados: lista.filter((p) => p.estado === "degradado").length,
+        pausados: lista.filter((p) => p.estado === "pausado").length,
+        ticks: nodo.ticks, ultimaCorrida: nodo.ultimaCorrida, llamadasModelo: 0,
+      };
+    }),
+    aprendizajesEntreNodos: nodosEstado.reduce((s, n) => s + n.aprendizajesRecibidos, 0),
+    llamadasModelo: 0,
   };
 }
