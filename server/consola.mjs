@@ -22,12 +22,13 @@ const ORDENES = {
  estado_total:"Estado total nodos agentes",
  agregar_parametro:"Agregar parametro seguro personalizado",
  quitar_parametro:"Quitar parametro personalizado",
- editar_parametro:"Editar parametro seguro" };
+ editar_parametro:"Editar parametro seguro", agregar_agentes:"Agregar agentes reales y externos indicados" };
 const INSTRUCCIONES = [
  "agrega parametro <nombre> valor <valor>",
  "agrega parametro <nombre> opciones <a,b,c> valor <a>",
  "quita parametro <nombre>",
  "pon parametro <nombre> en <valor>",
+ "agrega agentes reales 1 nodo externos 1000",
  "auditar radio | concordancia | prediccion | bug bounty | bandlab cola | evolucion | contador real | maestro | estado total" ];
 // Parametros y ordenes de riesgo: nunca se crean, editan ni ejecutan.
 const RIESGO = /(credencial|contrase|password|passwd|token|secret|secreto|api[_ -]?key|clabe|cuenta bancaria|spam|gasto|gastar|comprar|compra|pagar|pago|mineria|minar|visitas? indicadas?|audiencia (indicada|publica|aparente)|login|iniciar sesion|publicar|enviar|borrar|eliminar cuenta|proxy|rotar ip|simular (pais|ip|sesion|audiencia))/i;
@@ -61,7 +62,11 @@ export function estadoConsola() {
  const seg = (fn, d) => { try { return fn ? fn() : d; } catch { return d; } };
  return { ok:true, live:true, version:"consola-servidor-parametros-20261230", llamadasModelo:0,
   ejecucionInmediataServidor:true,
-  agentes: seg(fuentes.estadoAgentes, {}).totalRegistrado || 32000, nodos:17,
+  agentes: seg(fuentes.estadoAgentes, {}).totalRegistrado || 32000,
+  nodos: (seg(fuentes.estadoAgentes, {}).nodos?.totalNodos || 16) + 1,
+  agentesRealesServidor: seg(fuentes.estadoAgentes, {}).agentesRealesServidor || seg(fuentes.estadoAgentes, {}).totalRegistrado || 32000,
+  agentesExternosIndicados: seg(fuentes.estadoAgentes, {}).agentesExternosIndicados || 0,
+  externosIndicadosCorriendo: 0,
   maestro: seg(fuentes.estadoMaestro, {}), criterioBandLab: seg(fuentes.estadoCriterio, {}),
   instrucciones: INSTRUCCIONES, ordenesDisponibles: ORDENES, ordenesRecientes: ordenes.slice(-20),
   limites, limitesEditables:true, parametros, parametrosPersonalizados: parametros,
@@ -73,7 +78,9 @@ function slug(texto) {
 }
 function registrar(clave, descripcion, texto) {
  const orden = { id:"ORD-" + Date.now(), clave, descripcion, texto:String(texto).slice(0, 300),
-  estado:"ejecutada_inmediata_servidor", llamadasModelo:0, fecha:new Date().toISOString(), agentes:32000, nodos:17 };
+  estado:"ejecutada_inmediata_servidor", llamadasModelo:0, fecha:new Date().toISOString(),
+  agentes: (() => { try { return fuentes.estadoAgentes?.().totalRegistrado || 32000; } catch { return 32000; } })(),
+  nodos: (() => { try { return (fuentes.estadoAgentes?.().nodos?.totalNodos || 16) + 1; } catch { return 17; } })() };
  ordenes.push(orden); guardar(); return orden;
 }
 export function agregarParametro(datos = {}) {
@@ -172,6 +179,13 @@ function ordenParametro(t, textoOriginal) {
  }
  return null;
 }
+export function agregarAgentesConsola(datos = {}) {
+ if (!fuentes.agregarAgentes) return { ok:false, error:"agregar_agentes_no_disponible" };
+ const r = fuentes.agregarAgentes(datos);
+ if (r.ok) { try { fuentes.correrMaestro?.(); } catch {} r.orden = registrar("agregar_agentes", ORDENES.agregar_agentes,
+  `reales ${datos.nodosReales ?? 1} nodos externos indicados ${datos.externosIndicados ?? 0}`); }
+ return r;
+}
 export function ejecutarOrden(texto = "") {
  const original = String(texto).trim();
  const t = original.toLowerCase().trim();
@@ -179,6 +193,12 @@ export function ejecutarOrden(texto = "") {
  // pero agregarParametro/editarParametro rechazan todo nombre o valor de riesgo.
  const rp = ordenParametro(original, original);
  if (rp) return rp;
+ if (/agrega.*agentes|agregar_agentes/.test(t)) {
+  const mn = t.match(/reales?\s+(\d+)\s*nodos?/);
+  const me = t.match(/externos?(?:\s+indicados?)?\s+([\d.,]+)/);
+  return agregarAgentesConsola({ nodosReales: mn ? Number(mn[1]) : 1,
+   externosIndicados: me ? Number(me[1].replace(/[.,]/g, "")) : 0 });
+ }
  if (RIESGO.test(t)) return { ok:false, error:"orden_rechazada" };
  let clave = Object.keys(ORDENES).find(k => t === k || t.includes(k.replaceAll("_", " ")));
  if (!clave) {
@@ -217,11 +237,16 @@ export function paginaConsola() {
 button{background:#e11;color:white;border:0;cursor:pointer}.row{display:grid;grid-template-columns:1fr 180px auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #2a2a35}
 pre{white-space:pre-wrap;word-break:break-word;color:#b7ffb7}.flex{display:flex;gap:8px;flex-wrap:wrap}.flex input{flex:1;min-width:140px}</style>
 <main><h1>Consola servidor Agrez Draca</h1>
-<p>Órdenes directas a maestro, 17 nodos y 32,000 agentes. Ejecución inmediata en servidor, sin intervención de modelo.</p>
+<p>Órdenes directas a maestro, nodos y agentes reales del servidor. Ejecución inmediata en servidor, sin intervención de modelo.</p>
 <section class="card"><h2>Orden inmediata e instrucciones</h2>
 <p>Escribe por ejemplo: <b>agrega parametro foco ciudad valor Celaya</b> · <b>agrega parametro nivel opciones bajo,medio,alto valor medio</b> · <b>quita parametro foco ciudad</b> · <b>pon parametro nivel en alto</b></p>
 <div class="flex"><select id="orden">${Object.entries(ORDENES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
 <input id="texto" placeholder="O escribe tu orden interna"><button onclick="enviar()">Ejecutar ahora</button></div><pre id="salida"></pre></section>
+<section class="card"><h2>Agregar agentes reales y externos</h2>
+<p>Reales: nodos completos de 2,000 agentes en este servidor, contexto único y soul/mind. Externos: solo indicados registrados separados, no corren ni son audiencia.</p>
+<div class="flex"><label>Nodos reales <input id="a-nodos" type="number" min="0" max="16" value="1"></label>
+<label>Externos indicados <input id="a-externos" type="number" min="0" max="1000000000" value="0"></label>
+<button onclick="agregarAgentes()">Agregar agentes</button></div></section>
 <section class="card"><h2>Agregar parámetro seguro</h2><div class="flex">
 <input id="p-nombre" placeholder="Nombre del parámetro">
 <select id="p-tipo"><option value="texto">texto</option><option value="numero">número</option><option value="seleccion">selección</option></select>
@@ -235,13 +260,14 @@ function control(p,i,prefijo){return p.tipo==='numero'?'<input type="number" id=
 p.tipo==='seleccion'?'<select id="'+prefijo+i+'">'+p.opciones.map(o=>'<option '+(o===String(p.valor)?'selected':'')+'>'+o+'</option>').join('')+'</select>':
 '<input id="'+prefijo+i+'" value="'+String(p.valor).replaceAll('"','&quot;')+'">';}
 async function cargar(){const e=await(await fetch('/api/consola/estado')).json();L=e.limites;P=e.parametros||[];
-document.getElementById('estado').textContent=JSON.stringify({agentes:e.agentes,nodos:e.nodos,parametros:P,ordenesRecientes:e.ordenesRecientes},null,2);
+document.getElementById('estado').textContent=JSON.stringify({agentesRealesServidor:e.agentesRealesServidor,agentesExternosIndicados:e.agentesExternosIndicados,externosIndicadosCorriendo:0,nodos:e.nodos,parametros:P,ordenesRecientes:e.ordenesRecientes},null,2);
 document.getElementById('limites').innerHTML=L.map((l,i)=>'<div class="row"><label>'+l.nombre+'</label>'+control(l,i,'l')+'<span></span></div>').join('');
 document.getElementById('parametros').innerHTML=P.length?P.map((p,i)=>'<div class="row"><label>'+p.nombre+' ('+p.tipo+')</label>'+control(p,i,'p')+
 '<span><button onclick="editarP('+i+')">Guardar</button> <button onclick="quitarP('+i+')">Quitar</button></span></div>').join(''):'<p>Sin parámetros personalizados todavía.</p>';}
 async function post(ruta,datos){const r=await(await fetch(ruta,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(datos)})).json();
 document.getElementById('salida').textContent=JSON.stringify(r,null,2);cargar();}
 async function enviar(){post('/api/consola/orden',{texto:document.getElementById('texto').value||document.getElementById('orden').value});}
+async function agregarAgentes(){post('/api/consola/agentes',{nodosReales:Number(document.getElementById('a-nodos').value),externosIndicados:Number(document.getElementById('a-externos').value)});}
 async function agregar(){post('/api/consola/parametros',{accion:'agregar',nombre:document.getElementById('p-nombre').value,
 tipo:document.getElementById('p-tipo').value,valor:document.getElementById('p-valor').value,opciones:document.getElementById('p-opciones').value});}
 async function editarP(i){post('/api/consola/parametros',{accion:'editar',clave:P[i].clave,valor:document.getElementById('p'+i).value});}

@@ -30,7 +30,7 @@ export function correrMaestro(){
   const scoreNodos = Number(nodos.scorePromedio || evolucion.scorePromedio || 88);
   const scoreCriterio = Number(criterio.score || 88);
   estado.scoreGlobal = Math.max(0, Math.min(100, Math.round((scoreNodos + scoreCriterio) / 2)));
-  estado.nodosCoordinados = 17;
+  estado.nodosCoordinados = Number(nodos.totalNodos || 16) + 1;
   estado.agentesCoordinados = Number(agentes.totalRegistrado || agentes.total || 32000);
   estado.aprendizajesEntreNodos = Number(nodos.aprendizajesEntreNodos || evolucion.aprendizajesPropagados || 0) + Number(criterio.aprendizajes || 0);
   const colaPago = Number((criterio.porClase || {}).proceso_pago || 0);
@@ -48,9 +48,9 @@ export function correrMaestro(){
   ];
   estado.resumen = {
     agentes: estado.agentesCoordinados,
-    nodosAgentes: 16,
-    nodoCriterioBandLab: 17,
-    nodosTotales: 17,
+    nodosAgentes: Number(nodos.totalNodos || 16),
+    nodoCriterioBandLab: Number(nodos.totalNodos || 16) + 1,
+    nodosTotales: Number(nodos.totalNodos || 16) + 1,
     contadorTotal: contador.totalMaestro || contador.total || null,
     contadorBloque: contador.blockNumber || null,
     contadorAvance: contador.blockProgress || null,

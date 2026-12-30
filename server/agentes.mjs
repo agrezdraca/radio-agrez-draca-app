@@ -53,10 +53,14 @@ function expandirAgentes() {
   return agentes;
 }
 const AGENTES = expandirAgentes();
-const IDENTIDADES_UNICAS = new Set(AGENTES.map((a) => a.id)).size;
-const CONTEXTOS_UNICOS = new Set(AGENTES.map((a) => a.contexto)).size;
-const TOTAL = AGENTES.length;
-const ACTIVOS_POR_LAPSO = TOTAL;
+let IDENTIDADES_UNICAS = new Set(AGENTES.map((a) => a.id)).size;
+let CONTEXTOS_UNICOS = new Set(AGENTES.map((a) => a.contexto)).size;
+let TOTAL = AGENTES.length;
+let ACTIVOS_POR_LAPSO = TOTAL;
+let externosIndicados = 0;
+let nodosRealesExtra = 0;
+const MAX_NODOS_REALES_EXTRA = 16;
+const MAX_EXTERNOS_INDICADOS = 1000000000;
 const CONCURRENCIA_SERVIDOR = registro.concurrenciaServidor || 50;
 const LAPSO_SEGUNDOS = registro.lapsoSegundos || 420;
 const TICK_SEGUNDOS = registro.tickSegundos || 60;
@@ -233,6 +237,7 @@ export async function correrParaleloDeterminista(lapso = lapsoDe()) {
 export function arrancarAgentes({ database = null } = {}) {
   db = database;
   asegurarTablas();
+  cargarAgentesExtra();
   if (temporizador) return estadoAgentes();
   const ciclo = () => correrParaleloDeterminista()
     .then(() => correrAuditoriaRadio())
@@ -298,11 +303,18 @@ export function estadoAgentes() {
   const lapso = lapsoDe();
   const activos = seleccionarLapso(lapso);
   return {
-    ok: TOTAL === 32000 && IDENTIDADES_UNICAS === 32000 && CONTEXTOS_UNICOS === 32000,
+    ok: IDENTIDADES_UNICAS === TOTAL && CONTEXTOS_UNICOS === TOTAL,
     identidadesUnicas: IDENTIDADES_UNICAS,
     contextosUnicosSinId: CONTEXTOS_UNICOS,
     version: registro.version,
     totalRegistrado: TOTAL,
+    agentesRealesServidor: TOTAL,
+    agentesExternosIndicados: externosIndicados,
+    externosIndicadosCorriendo: 0,
+    externosSeparados: true,
+    nodosRealesExtra,
+    limiteNodosRealesExtra: MAX_NODOS_REALES_EXTRA,
+    limiteExternosIndicados: MAX_EXTERNOS_INDICADOS,
     activosPorLapso: ACTIVOS_POR_LAPSO,
     carrilesActivosParalelos: activos.length,
     activosAhora: activos.length,
@@ -979,4 +991,87 @@ export function estadoNodos() {
     aprendizajesEntreNodos: nodosEstado.reduce((s, n) => s + n.aprendizajesRecibidos, 0),
     llamadasModelo: 0,
   };
+}
+
+
+// Boton consola 2026-12-30 14:18 CST: agregar agentes reales del
+// servidor en nodos completos de 2,000, contexto unico y soul/mind.
+// Externos solo indicados registrados en rangos numericos separados:
+// no corren, no son cuentas, no audiencia y no se materializan.
+function tablaAgentesExtra() {
+  if (!db) return;
+  db.exec("CREATE TABLE IF NOT EXISTS agentes_extra_estado(id INTEGER PRIMARY KEY CHECK(id=1),nodos_reales_extra INTEGER NOT NULL DEFAULT 0,externos_indicados INTEGER NOT NULL DEFAULT 0,actualizado_ms INTEGER)");
+}
+function persistirAgentesExtra() {
+  tablaAgentesExtra();
+  if (db) db.prepare("INSERT INTO agentes_extra_estado(id,nodos_reales_extra,externos_indicados,actualizado_ms) VALUES(1,?,?,?) ON CONFLICT(id) DO UPDATE SET nodos_reales_extra=excluded.nodos_reales_extra,externos_indicados=excluded.externos_indicados,actualizado_ms=excluded.actualizado_ms").run(nodosRealesExtra, externosIndicados, Date.now());
+}
+function generarNodoRealExtra() {
+  const numeroNodo = NODOS_AGENTES.length + 1;
+  const lote = nodosRealesExtra + 1;
+  const nodo = { id:`nodo-${numeroNodo}-extra-${lote}`, nombre:`Nodo ${numeroNodo} Extra ${lote}`,
+    superficiePropia:"api.agrezdraca.dpdns.org", enfoque:"auditoria, concordancia, prediccion, bug bounty autorizado y evolucion" };
+  const { carriles, roles, mercados, intenciones } = registro.dimensiones;
+  const nuevos = [];
+  for (let i = 0; i < AGENTES_POR_NODO; i++) {
+    const n = TOTAL + i;
+    const carril = carriles[(i + lote) % carriles.length];
+    const rol = roles[Math.floor(i / carriles.length) % roles.length];
+    const mercado = mercados[Math.floor(i / (carriles.length * roles.length)) % mercados.length];
+    const intencion = intenciones[Math.floor(i / (carriles.length * roles.length * mercados.length)) % intenciones.length];
+    const agente = { id:`AG-${String(n + 1).padStart(5, "0")}`, carril:carril[0], carrilNombre:carril[1], rol,
+      idioma:mercado[0], mercado:mercado[1], intencion, nodo:numeroNodo,
+      subcarril:`SL-X${lote}-${carril[0]}-${rol}-${mercado[0].toLowerCase()}-${intencion}-${i}`,
+      buzon:`MB-X${lote}-${mercado[0].toLowerCase()}-${intencion}-${carril[0]}-${rol}-${i}`,
+      desfaseMinuto:(i * 7 + lote) % 60, desfaseSegundo:(i * 13 + lote) % 60,
+      contexto:`Extra ${lote} · ${carril[1]} · ${rol} · ${mercado[0]} · ${mercado[1]} · ${intencion} · ${i}`,
+      memoriaLugares:[], soulMind:"SM1" };
+    nuevos.push(agente); AGENTES.push(agente); ORDEN.push(agente);
+  }
+  NODOS_AGENTES.push(nodo); agentesPorNodo.push(nuevos);
+  nodosEstado.push({ ...nodo, agentes:nuevos, ticks:0, ultimaCorrida:null,
+    cola:{enCola:0,completadas:0,ultimasTareas:[]}, memoriaVerificada:[],
+    aprendizajesRecibidos:0, aprendizajesPropagados:0,
+    procesos:new Map(PROCESOS_EVOLUCION.map(([id, base], p) => [id, {
+      id, score:Math.max(0, Math.min(100, base + (((numeroNodo - 1) * 7 + p * 3) % 5) - 2)),
+      corridas:0, resultados:0, estado:"activo", degradaciones:0 }])) });
+  nodosRealesExtra += 1; TOTAL = AGENTES.length; ACTIVOS_POR_LAPSO = TOTAL;
+  IDENTIDADES_UNICAS = new Set(AGENTES.map((a) => a.id)).size;
+  CONTEXTOS_UNICOS = new Set(AGENTES.map((a) => a.contexto)).size;
+  for (const k of Object.keys(conteosCache)) delete conteosCache[k];
+  return nodo;
+}
+function cargarAgentesExtra() {
+  tablaAgentesExtra();
+  if (!db || nodosRealesExtra > 0 || externosIndicados > 0) return;
+  try {
+    const r = db.prepare("SELECT nodos_reales_extra,externos_indicados FROM agentes_extra_estado WHERE id=1").get();
+    if (!r) return;
+    const nodos = Math.max(0, Math.min(MAX_NODOS_REALES_EXTRA, Number(r.nodos_reales_extra || 0)));
+    for (let i = 0; i < nodos; i++) generarNodoRealExtra();
+    externosIndicados = Math.max(0, Math.min(MAX_EXTERNOS_INDICADOS, Number(r.externos_indicados || 0)));
+  } catch {}
+}
+export function agregarAgentes(datos = {}) {
+  const nodosPedidos = datos.nodosReales === undefined ? 1 : Number(datos.nodosReales);
+  const externosPedidos = datos.externosIndicados === undefined ? 0 : Number(datos.externosIndicados);
+  if (!Number.isInteger(nodosPedidos) || nodosPedidos < 0 || nodosPedidos > MAX_NODOS_REALES_EXTRA)
+    return { ok:false, error:"nodos_reales_0_a_16" };
+  if (!Number.isInteger(externosPedidos) || externosPedidos < 0 || externosPedidos > MAX_EXTERNOS_INDICADOS)
+    return { ok:false, error:"externos_indicados_0_a_1000000000" };
+  if (nodosRealesExtra + nodosPedidos > MAX_NODOS_REALES_EXTRA)
+    return { ok:false, error:"limite_memoria_servidor", maximoNodosExtra:MAX_NODOS_REALES_EXTRA, nodosRealesExtra };
+  if (externosIndicados + externosPedidos > MAX_EXTERNOS_INDICADOS)
+    return { ok:false, error:"limite_externos_indicados", maximo:MAX_EXTERNOS_INDICADOS, externosIndicados };
+  const creados = [];
+  for (let i = 0; i < nodosPedidos; i++) creados.push(generarNodoRealExtra().id);
+  externosIndicados += externosPedidos;
+  persistirAgentesExtra();
+  return { ok:true, accion:"agregar_agentes", nodosCreados:creados,
+    agentesRealesAgregados:nodosPedidos * AGENTES_POR_NODO,
+    agentesRealesServidor:TOTAL, nodosAgentes:NODOS_AGENTES.length,
+    agentesPorNodo:AGENTES_POR_NODO, contextosUnicos:CONTEXTOS_UNICOS,
+    soulMind:metricasSoulMind(), agentesExternosIndicados:externosIndicados,
+    externosIndicadosCorriendo:0, externosSeparados:true,
+    concurrenciaServidor:CONCURRENCIA_SERVIDOR, llamadasModelo:0 };
 }
