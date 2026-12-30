@@ -2221,7 +2221,7 @@ function agzcDailyAvatar(name,now){
   +"<circle cx='32' cy='27' r='13' fill='rgba(0,0,0,.38)' stroke='hsla("+hue2+",90%,80%,.9)' stroke-width='2'/>"
   +"<text x='32' y='33' text-anchor='middle' font-family='Arial,sans-serif' font-size='15' font-weight='900' fill='#fff3d6'>"+ini+"</text>"
   +"</svg>";
- return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
+ return "data:image/svg+xml;utf8,"+encodeURIComponent(svg).replace(/'/g,"%27");
 }
 function agzcHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
 function agzcRng(seed){let a=parseInt(agzcHash(seed),16)||1;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -2286,7 +2286,7 @@ async function agzcEnsure(env){
 function agzcOut(r){
  const real=r.kind!=="internal";
  return {id:r.id,userId:real?r.user_id:null,name:r.display_name||r.name||"Usuario",
-  photo:real?(r.photo_data_url||""):agzcPhoto(r.display_name,r.created_at),photoDataUrl:real?(r.photo_data_url||""):agzcPhoto(r.display_name,r.created_at),
+  photo:real?(r.photo_data_url||""):agzcPhoto(r.display_name,r.created_at),photoDataUrl:real?(r.photo_data_url||""):agzcPhoto(r.display_name,r.created_at),photoUrl:real?"":agzcPhotoUrl(r.display_name),
   verified:real&&!!r.photo_data_url,internal:!real,tag:real?"":"RADIO EN VIVO",
   color:r.color||"",lang:r.lang||"",country:r.country||"",
   body:real?r.body:agzcCleanBody(r.body),comment:real?r.body:agzcCleanBody(r.body),photoTag:real?"":"RADIO",photoMetadata:real?null:{tag:"RADIO",internal:true,verified:false},createdAt:r.created_at,eventType:r.event_type||"",
@@ -2330,7 +2330,8 @@ const AGZC_VOICE={
  ru:{open:["Слушайте","Блин","Так"],ctx:["с «{track}» в очереди","видя «{track}» в ротации"],hist:["в прошлый раз я говорил о {topic}"],intent:["мой поиск здесь — {intent}"],ask:{react:["кто ещё пришёл по этому поиску?"],reply:["{peer}, какой поиск тебя привёл?"],question:["как это ищут в твоей стране?"],book:["у кого книга под рукой?"],doubt:["цену своей зоны видели?"],commercial:["у кого есть проект для эфира?"],hater:["что оставило бы ещё на трек?"],donation:["если радио вам важно, кнопка Donate рядом"],identity:["я внутренний профиль RADIO, без галочки, не проверенный человек и не клиент"]},close:[""," 💀"]},
  zh:{open:["嘿","等等","说真的"],ctx:["队列里有《{track}》","看到《{track}》在轮播"],hist:["上次我聊的是{topic}"],intent:["我在这里搜的是{intent}"],ask:{react:["还有谁是这样搜进来的？"],reply:["{peer}，你是怎么搜进来的？"],question:["你们国家怎么搜这个？"],book:["谁手边有这本书？"],doubt:["看过你分区的价格吗？"],commercial:["谁有作品想播？"],hater:["什么能让你多留一首？"],donation:["如果电台对你有帮助，捐赠按钮就在那里"],identity:["我是电台内部 RADIO 档案，没有认证标记，不是真人客户"]},close:[""," 💀"]},
  ja:{open:["ねえ","待って","正直"],ctx:["キューに「{track}」がある","「{track}」がローテーション中"],hist:["前回は{topic}の話だった"],intent:["ここでの検索意図は{intent}"],ask:{react:["同じ検索で来た人は？"],reply:["{peer}、どんな検索で来た？"],question:["あなたの国ではどう検索する？"],book:["本を手元に持ってる人は？"],doubt:["ゾーン価格は見た？"],commercial:["流したいプロジェクトある？"],hater:["あと一曲残る理由は？"],donation:["ラジオが役立つなら寄付ボタンがある"],identity:["私は内部 RADIO プロフィール、認証なし、実在の顧客ではない"]},close:[""," 💀"]}};
-function agzcPhoto(name,now){const a=AGZC_AVATARS[name];return a?("https://radio.agrezdraca.dpdns.org"+a):("https://api.agrezdraca.dpdns.org/api/chat/avatar?name="+encodeURIComponent(String(name||"radio")))}
+function agzcPhoto(name,now){return agzcDailyAvatar(name,now||Date.now())}
+function agzcPhotoUrl(name){return "https://api.agrezdraca.dpdns.org/api/chat/avatar?name="+encodeURIComponent(String(name||"radio"))}
 function agzcCleanBody(b){let t=String(b||"").replace(/https?:\/\/\S+/gi," ").replace(/@\S+/g," ").replace(/^\S*[._]\S*\s+/,"").replace(/[«»“”"']/g,"").replace(/[.。…·]+/g," ").replace(/\s+/g," ").trim();const banned=/rag|enterprise|agrez|libro|curso|precio|paquete|país|pais|country|book|price|pack|cover|rotaci|queue|cola|título|titulo|title|gutural|search|busca|canción|cancion|song|track|artista|artist/i;if(!t||t.length>40||banned.test(t))return ["xd","jaja","brutal","wow","va","eso","ufff","órale"][parseInt(agzcHash(t||"radio"),16)%8];return t.slice(0,40)}
 function agzcIntentOf(profile,lang){
  const dict=AGZC_INTENT[lang]||AGZC_INTENT.es;
@@ -2697,7 +2698,7 @@ async function agzcAdminLearning(request,env,method){
  return json({ok:true,directive,byLane,byKind,repertoire:{entries:Number(rep&&rep.n)||0,successes:Number(rep&&rep.successes)||0}});
 }
 async function handleChat(request,env,method,path,url){
- if(path==="/api/chat/avatar"&&method==="GET"){const name=String(url.searchParams.get("name")||"radio").slice(0,80);const data=agzcDailyAvatar(name,Date.now());const svg=decodeURIComponent(data.slice(data.indexOf(",")+1));return new Response(svg,{headers:{"content-type":"image/svg+xml; charset=utf-8","cache-control":"public, max-age=86400","x-photo-metadata":"RADIO",...VISITS_CORS}})}
+ if(path==="/api/chat/avatar"&&(method==="GET"||method==="HEAD")){const name=String(url.searchParams.get("name")||"radio").slice(0,80);const data=agzcDailyAvatar(name,Date.now());const svg=decodeURIComponent(data.slice(data.indexOf(",")+1));return new Response(method==="HEAD"?null:svg,{headers:{"content-type":"image/svg+xml; charset=utf-8","content-length":String(new TextEncoder().encode(svg).length),"cache-control":"public, max-age=86400","x-photo-metadata":"RADIO",...VISITS_CORS}})}
  if(!env.DB||!env.SESSION_SECRET)return error("Chat no disponible todavía.",503);
  await agzcEnsure(env);
  if(path==="/api/chat/messages"&&method==="GET"){
