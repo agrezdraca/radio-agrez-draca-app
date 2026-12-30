@@ -10,7 +10,7 @@ import { arrancarBucleCuadro, estadoCuadro } from "./cuadro.mjs";
 import { arrancarAgentes, estadoAgentes } from "./agentes.mjs";
 import { arrancarNodoCriterio, estadoCriterio } from "./criterio-bandlab.mjs";
 import { arrancarMaestro, estadoMaestro, correrMaestro } from "./maestro.mjs";
-import { arrancarConsola, estadoConsola, ejecutarOrden, actualizarLimites, paginaConsola } from "./consola.mjs";
+import { arrancarConsola, estadoConsola, ejecutarOrden, actualizarLimites, gestionarParametro, paginaConsola } from "./consola.mjs";
 
 const db = new DatabaseSync(process.env.DB_PATH || "./agrez-radio.sqlite");
 db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;");
@@ -118,10 +118,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && rutaProcesos === "/api/consola/estado") {
       res.writeHead(200, { "content-type": "application/json", ...cors }); return res.end(JSON.stringify(estadoConsola()));
     }
-    if (req.method === "POST" && (rutaProcesos === "/api/consola/orden" || rutaProcesos === "/api/consola/limites")) {
+    if (req.method === "POST" && (rutaProcesos === "/api/consola/orden" || rutaProcesos === "/api/consola/limites" || rutaProcesos === "/api/consola/parametros")) {
       const chunks=[]; for await (const c of req) chunks.push(c);
       let datos={}; try{datos=JSON.parse(Buffer.concat(chunks).toString()||"{}")}catch{}
-      const r=rutaProcesos.endsWith("/orden")?ejecutarOrden(datos.texto||datos.orden||""):actualizarLimites(datos);
+      const r=rutaProcesos.endsWith("/orden")?ejecutarOrden(datos.texto||datos.orden||""):rutaProcesos.endsWith("/parametros")?gestionarParametro(datos):actualizarLimites(datos);
       res.writeHead(r.ok?200:400,{"content-type":"application/json",...cors}); return res.end(JSON.stringify(r));
     }
     // Predicción invisible de búsquedas de interés: código de servidor,
