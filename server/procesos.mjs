@@ -153,10 +153,65 @@ async function jobSaludSuperficies() {
   return resultados;
 }
 
+// Contador siempre activo en el servidor (orden Agrez 2026-12-30 10:11 CST:
+// «El contador no lo detengas. De hecho ese siempre debe estar activo, ponlo
+// en el servidor»). Maestro unico reparado 2026-12-27: GET /api/events en la
+// radio canonica (Cloudflare Pages + D1, piso verificado 4663). El /api/live
+// de este servidor (Render, SQLite propia) NO es maestro: solo se compara y
+// toda discrepancia queda registrada. GET de salud no cuenta como visita.
+export const CONTADOR_MAESTRO_URL =
+  process.env.COUNTER_MASTER_URL || "https://radio.agrezdraca.dpdns.org/api/events";
+export function bloqueDe(total) {
+  const t = Math.max(0, Math.floor(Number(total) || 0));
+  return { total: t, blocks: Math.floor(t / 1000),
+    blockNumber: Math.floor(t / 1000) + 1, blockProgress: t % 1000,
+    pendingInternal: t % 1000, blockSize: 1000 };
+}
+async function vigilarContador(totalLive) {
+  const r = await traer(CONTADOR_MAESTRO_URL, UA_SALUD, 65536);
+  let datos = {};
+  try { datos = JSON.parse(r.texto); } catch {}
+  const totalMaestro = Number(datos.total ?? datos.count ?? NaN);
+  if (r.status !== 200 || !Number.isFinite(totalMaestro)) {
+    const firma = `error|${r.status}`;
+    if (kvGet("contador:discrepancia:firma") !== firma) {
+      kvSet("contador:discrepancia:firma", firma);
+      evento("error", "senal-maestra", { contadorMaestroNoLegible: true,
+        url: CONTADOR_MAESTRO_URL, status: r.status, despertarModelo: true });
+    }
+    return { maestro: CONTADOR_MAESTRO_URL, status: r.status, total: null };
+  }
+  const previo = Number(kvGet("contador:ultimo") || 0);
+  if (previo && totalMaestro < previo)
+    evento("error", "senal-maestra", { contadorBajo: true, de: previo,
+      a: totalMaestro, fuente: "maestro-events", despertarModelo: true });
+  const total = Math.max(previo, totalMaestro); // nunca baja, nunca se inventa
+  kvSet("contador:ultimo", total);
+  kvSet("contador:maestro:total", totalMaestro);
+  kvSet("contador:maestro:ts", ahora());
+  const salida = { maestro: CONTADOR_MAESTRO_URL, status: r.status,
+    ...bloqueDe(total), totalMaestro };
+  if (Number.isFinite(totalLive)) {
+    salida.totalLive = totalLive;
+    salida.discrepancia = totalLive !== totalMaestro;
+    const firma = salida.discrepancia ? `${totalMaestro}|${totalLive}` : "ok";
+    if (kvGet("contador:discrepancia:firma") !== firma) {
+      kvSet("contador:discrepancia:firma", firma);
+      if (salida.discrepancia)
+        evento("hallazgo", "senal-maestra", { contadorDiscrepancia: true,
+          maestroEvents: totalMaestro, liveServidor: totalLive,
+          diferencia: totalMaestro - totalLive, despertarModelo: true,
+          nota: "live lee base propia vieja; el maestro unico es /api/events" });
+    }
+  }
+  return salida;
+}
+
 async function jobSenalMaestra() {
-  // En proceso contra el worker: sin llamada de red a si mismo, sin tocar el
-  // contador y sin contaminar visitas.
+  // En proceso contra el worker para cola/cancion; el contador se vigila
+  // siempre contra el maestro unico /api/events (GET, no cuenta visita).
   const salida = {};
+  let totalLive = NaN;
   for (const ruta of ["/api/health", "/api/time", "/api/live", "/api/history"]) {
     try {
       const r = await internalFetch(ruta);
@@ -169,11 +224,9 @@ async function jobSenalMaestra() {
           datos.song?.title || datos.title || null;
         const total = Number(datos.counter?.total ?? datos.counter ?? NaN);
         if (Number.isFinite(total)) {
-          salida[ruta].contador = total;
-          const previo = Number(kvGet("contador:ultimo") || 0);
-          if (previo && total < previo)
-            evento("error", "senal-maestra", { contadorBajo: true, de: previo, a: total, despertarModelo: true });
-          kvSet("contador:ultimo", Math.max(previo, total)); // nunca baja
+          // Solo comparacion: live no manda sobre el total guardado.
+          totalLive = total;
+          salida[ruta].contadorLive = total;
         }
       }
       if (r.status >= 500)
@@ -183,6 +236,7 @@ async function jobSenalMaestra() {
       evento("error", "senal-maestra", { ruta, error: String(e.name), despertarModelo: true });
     }
   }
+  salida.contador = await vigilarContador(totalLive);
   return salida;
 }
 
@@ -411,7 +465,12 @@ export function estadoProcesos() {
         porClase: lista.reduce((a, e) => ((a[e.clase] = (a[e.clase] || 0) + 1), a), {}) };
     } catch {}
   }
+  const contadorTotal = Number(kvGet("contador:ultimo") || 0);
   return { ok: true, servidor: "procesos-deterministas", ts: ahora(),
+    contador: { siempreActivo: true, cadenciaSeg: 60, maestro: CONTADOR_MAESTRO_URL,
+      ...bloqueDe(contadorTotal),
+      totalMaestro: Number(kvGet("contador:maestro:total") || 0) || null,
+      maestroTs: kvGet("contador:maestro:ts") },
     trabajos, eventosRecientes: eventos, bountyProgramas: bounty, bountyConteos: conteosBounty(), carriles,
     nota: "clase A corre aqui sin tokens; clase B detecta aqui y despierta al modelo ante cambio real; clase C sigue con modelo y cuentas" };
 }

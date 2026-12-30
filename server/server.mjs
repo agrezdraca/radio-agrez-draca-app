@@ -5,6 +5,8 @@ import http from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import worker from "./worker.mjs";
 import { initProcesos, arrancarProcesos, estadoProcesos, correrTrabajo, TRABAJOS, actualizarCasoBounty } from "./procesos.mjs";
+import { estadoPrediccion, predecirBusquedas } from "./prediccion-busquedas.mjs";
+import { arrancarBucleCuadro, estadoCuadro } from "./cuadro.mjs";
 
 const db = new DatabaseSync(process.env.DB_PATH || "./agrez-radio.sqlite");
 db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;");
@@ -40,6 +42,10 @@ const DB = {
 
 const env = {
   DB,
+  // Este servidor NO es maestro del contador: lee siempre el maestro unico
+  // /api/events de la radio canonica (orden Agrez 2026-12-30 10:11 CST).
+  COUNTER_MASTER_URL: process.env.COUNTER_MASTER_URL ||
+    "https://radio.agrezdraca.dpdns.org/api/events",
   ASSETS: { fetch: (req) => fetch(req) },
   SESSION_SECRET: process.env.SESSION_SECRET || "",
   ADMIN_PASSWORD_HASH: process.env.ADMIN_PASSWORD_HASH || "",
@@ -79,6 +85,23 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && (rutaProcesos === "/api/procesos/estado" || rutaProcesos === "/proxy/health")) {
       res.writeHead(200, { "content-type": "application/json", ...cors });
       return res.end(JSON.stringify(estadoProcesos()));
+    }
+    // Cuadro registrado en el servidor externo (2026-12-27): solo conteos
+    // agregados y estados; sin estrategia interna ni datos privados.
+    if (req.method === "GET" && rutaProcesos === "/api/cuadro/estado") {
+      res.writeHead(200, { "content-type": "application/json", ...cors });
+      return res.end(JSON.stringify(estadoCuadro()));
+    }
+    // Predicción invisible de búsquedas de interés: código de servidor,
+    // sin tocar diseño ni estructura visible de la página.
+    if (req.method === "GET" && rutaProcesos === "/api/prediccion/busquedas") {
+      const u = new URL(req.url, "https://api.agrezdraca.dpdns.org");
+      const mercado = u.searchParams.get("mercado") || "";
+      const limite = Number(u.searchParams.get("limite") || 50);
+      res.writeHead(200, { "content-type": "application/json", ...cors });
+      return res.end(JSON.stringify(mercado
+        ? { ok: true, mercado, resultados: predecirBusquedas({ mercado, limite }) }
+        : estadoPrediccion()));
     }
     if (req.method === "POST" && rutaProcesos === "/api/procesos/correr") {
       const token = process.env.PROCESOS_TOKEN || "";
@@ -150,4 +173,8 @@ try {
       { headers: { "user-agent": "AgaresHealthCheck/1.0 (interno)" } }), env, ctx) });
   console.log("procesos", JSON.stringify(arrancarProcesos()));
 } catch (e) { console.error("procesos", e); }
+// Bucle del cuadro al 100% sin alterar valores editados (2026-12-27).
+try {
+  console.log("cuadro", JSON.stringify(arrancarBucleCuadro()));
+} catch (e) { console.error("cuadro", e); }
 server.listen(port, () => console.log(`agrez-radio-api en :${port}`));

@@ -2049,107 +2049,83 @@ const AGZC_PROFILES=[
  ["yuki_metal_09","ja","JP",9,"fan","#fda4af","breakdown le eriza la piel","MIKASA_GROWL|xiaokulou_88","media"],
  ["sello.norte.interno","es","MX",-6,"business","#e2e8f0","postura empresa/sello interna: pregunta paquetes y colaboracion sin afirmar empresa real","BetoRios_666|CRISxDEATHCORE","corta"]
 ];
-const AGZC_AVATARS={"xX_LunaMorta_Xx": "/assets/chat-avatars/xx-lunamorta-xx.webp", "BetoRios_666": "/assets/chat-avatars/betorios-666.webp", "tortilla_de_mazapan": "/assets/chat-avatars/tortilla-de-mazapan.webp", "LaTortillaMetalera": "/assets/chat-avatars/latortillametalera.webp", "KEVIN.EL.PUERCO": "/assets/chat-avatars/kevin-el-puerco.webp", "DanyGutural": "/assets/chat-avatars/danygutural.webp", "ElProfeDelTunnel": "/assets/chat-avatars/elprofedeltunnel.webp", "vale.rockera": "/assets/chat-avatars/vale-rockera.webp", "LaDelBreakdown": "/assets/chat-avatars/ladelbreakdown.webp", "IVAN666MX": "/assets/chat-avatars/ivan666mx.webp", "sr.mazapan": "/assets/chat-avatars/sr-mazapan.webp", "PatoConTenis": "/assets/chat-avatars/patocontenis.webp", "FerchoBass": "/assets/chat-avatars/ferchobass.webp", "CRISxDEATHCORE": "/assets/chat-avatars/crisxdeathcore.webp", "AnaLu.666": "/assets/chat-avatars/analu-666.webp", "JaviSinVoz": "/assets/chat-avatars/javisinvoz.webp", "el_gordo_de_celaya": "/assets/chat-avatars/el-gordo-de-celaya.webp", "el.cuervo.de.la.plata": "/assets/chat-avatars/el-cuervo-de-la-plata.webp", "mati_bajo.ritual": "/assets/chat-avatars/mati-bajo-ritual.webp", "NereaSombra": "/assets/chat-avatars/nereasombra.webp", "Scarlet.Vex": "/assets/chat-avatars/scarlet-vex.webp", "DREX_THROAT": "/assets/chat-avatars/drex-throat.webp", "MIKASA_GROWL": "/assets/chat-avatars/mikasa-growl.webp", "user_483920": "/assets/chat-avatars/user-483920.webp", "no_soy_bot_27": "/assets/chat-avatars/no-soy-bot-27.webp", "rafa.caveira": "/assets/chat-avatars/rafa-caveira.webp", "agui_666": "/assets/chat-avatars/agui-666.webp", "xiaokulou_88": "/assets/chat-avatars/xiaokulou-88.webp", "misha_growl666": "/assets/chat-avatars/misha-growl666.webp", "igor.growl": "/assets/chat-avatars/igor-growl.webp", "yuki_metal_09": "/assets/chat-avatars/yuki-metal-09.webp", "sello.norte.interno": "/assets/chat-avatars/sello-norte-interno.webp"};
-const AGZC_OPEN={
- es:["","Ja, ","No mames, ","Oigan, ","La neta, ","Espérate, ","Banda, "],
- en:["","Ha, ","Yo, ","Wait, ","Honestly, ","Damn, "],
- pt:["","Caralho, ","Mano, ","Olha, "],
- ru:["","Блин, ","Слушайте, "],
- zh:["","我靠，","哈哈，"],
- ja:["","やばい、","ねえ、"]};
-const AGZC_CLOSE={
- es:[""," 💀"," 🔥"," Ja."," Neta."," Órale."],
- en:[""," 💀"," 🔥"," lol."," For real."],
- pt:[""," 💀"," 🔥"],
- ru:[""," 💀"],
- zh:[""," 💀"," 哈哈"],
- ja:[""," 💀"]};
-const AGZC_T={
- es:{
-  react:["qué pinches guturales en «{track}», ese cambio me agarró desprevenido","esos lows se sienten en el pecho, qué buena interpretación","de high a low sin cortarse, eso no cualquiera lo hace así","la batería y la voz van pegadas, no se pierde ni un golpe","en español se entiende la letra y pega más fuerte","ese tunnel salió redondo, ni forzado ni sucio, justo en el punto","la voz de cerdo ahí, qué asco de bonito","ese fry está limpio, controlado, no roto","el breakdown me hizo mover la cabeza solo, qué ritmo tan enfermo","adaptarlo al español y que siga brutal está re difícil"],
-  reply:["{peer}, eso mismo pensé cuando entró el cambio","{peer} tiene razón, escuchen otra vez el registro y luego hablamos","exacto {peer}, y en vivo eso debe tronar durísimo","{peer}, yo también me quedé por ese low","sí {peer}, compartan la radio y que llegue a más metaleros"],
-  question:["¿cómo pasa a ese low sin cortarse?","¿ese tunnel se aprende o se nace con eso?","¿cuánto dura «{track}» en la cola antes de que siga la otra?","¿quién más está escuchando desde otro país?","¿el libro explica ese cambio de registro paso a paso?"],
-  book:["ando con Arquitectura del Gutural y el ejercicio de tunnel por fin me salió en «{track}»","Premoniciones me dejó pensando en la voz como personaje, {peer}","en clase me corrigieron la colocación y ya no me destrozo la garganta","el libro trae técnica, no nomás gritar a lo loco, eso se nota aquí","identifiqué el false cord de «{track}» con lo que leí, qué asombro"],
-  doubt:["suena fuerte, pero ¿el paquete de radio sí cumple lo que promete? Quiero pruebas","¿el precio es el mismo para todos los países o cambia por zona?","antes de meter mi rola quiero ver cómo se ve la exposición real","¿y si pago y mi canción no entra? Necesito que me lo expliquen claro"],
-  commercial:["quiero meter mi rola aquí, ¿cómo está el paquete para sonar toda la semana?","artista a artista: si traen proyecto pregunten por la radio, aquí nos empujamos entre todos","¿cuánto sale sonar un mes? Quiero apartar lugar antes de que se llene","desde la postura de sello interno pregunto: ¿hay paquete para varios artistas? Sin humo, pásenme info","probé Poner la tuya gratis en puesto 10, ahora quiero la exposición programada con preferencia"],
-  hater:["meh, a mí no me convence, suena igual que todos","tanto grito me cansa, igual el ritmo está bueno","entré por curiosidad y sigo sin entender el hype"],
-  identity:["jaja {peer}, mi identidad privada es menos interesante que ese breakdown. Soy perfil interno de la radio, etiqueta RADIO, no persona real verificada ni empresa; volvamos a la música","sin humo {peer}: soy parte interna del chat, no un humano verificado ni cliente. Y dime, ¿ese low no te voló la cabeza?","evado lo privado {peer}, pero no te miento: perfil interno RADIO, no persona real verificada, sin palomita. Lo importante es «{track}»"],
-  manual:["{peer}, buena esa. Quédate a la siguiente rola y dime si el cambio te agarra igual","eso {peer}, así se habla en esta radio. ¿Ya compartiste el enlace?","{peer}, escucha el próximo breakdown y me dices si no pega en el pecho","órale {peer}, aquí la banda se empuja entre todos. Pon tu rola en Poner la tuya si traes proyecto"],
-  deescalate:["jaja {peer}, esa energía también suma. Quédate una rola más y si el low no te mueve, te vas en paz 💀","tranqui {peer}, aquí nadie pelea: escucha «{track}» completa y luego juzgas el control","{peer}, si traes proyecto mejor pregunta por la radio y conviertes el coraje en exposición"],
-  donation:["💀 Dejo calaveras de apoyo RADIO para «{track}». Sin humo: quedarse 3 minutos también suma","💀 Van mis calaveras de apoyo interno para que esto siga sonando. ¿Quién suma las suyas?"],
-  donation_react:["¡Eso {peer}! El ojo del vinilo se sorprendió 💀🔥","{peer} soltó calaveras y la radio lo sintió. ¡A sumar las nuestras!","venga {peer}, así se apoya. Yo me quedo otra rola para ganar las mías"]
- },
- en:{
-  react:["those highs are nasty, then the low hits and I'm just sitting here like damn","that tunnel throat is clean, no strain, just straight pressure","replay that breakdown in my head all day, absolutely filthy","the vocals keep switching up, this never gets boring","that pig squeal came out of nowhere, I actually laughed"],
-  reply:["{peer} is right, listen to the register switch again","exactly {peer}, share the radio so more maniacs find it","same {peer}, I stayed for that low too"],
-  question:["how does he switch high to low without cutting off?","who else is listening from another country right now?","does the book break down that tunnel step by step?"],
-  book:["I'm reading Arquitectura del Gutural and the tunnel exercise finally clicked on «{track}»","those guttural classes look serious, I need that explained right"],
-  doubt:["sounds huge, but does the radio pack actually deliver? I want proof first","is pricing the same everywhere or by zone?"],
-  commercial:["how does the featured pack work? Wanna get my band in rotation, send info pls","drop your track in Poner la tuya free at spot 10, then ask about scheduled exposure","artist to artist, ask about the radio pack before the queue fills"],
-  hater:["too much screaming for me, honestly, I don't get the hype","sounds like everyone else to me"],
-  identity:["ha {peer}, my private identity is less interesting than that breakdown. I'm an internal radio profile, RADIO tag, not a verified real person or company; back to the music","no smoke {peer}: internal chat profile, not a verified human or client. Now tell me that low didn't hit"],
-  manual:["{peer}, stay for the next track and tell me that switch doesn't grab you","that's it {peer}, share the link and keep it loud"],
-  deescalate:["ha {peer}, that energy counts too. Stay one more track, if the low doesn't move you, peace 💀","easy {peer}, no fighting here: hear «{track}» fully, then judge the control"],
-  donation:["💀 Leaving internal RADIO support skulls for «{track}». Staying 3 minutes earns yours too"],
-  donation_react:["yes {peer}! The vinyl eye just got surprised 💀🔥","{peer} dropped skulls and the radio felt it. Time to stack ours!"]
- },
- pt:{
-  react:["que vocal absurdo, esse pig squeal foi nojento de bom","o breakdown me arrepiou inteiro"],
-  reply:["{peer} tem razão, ouve a troca de registro de novo"],
-  question:["como ele troca do high pro low sem cortar?"],
-  book:["estou lendo Arquitectura del Gutural e o exercício de tunnel finalmente saiu"],
-  doubt:["soa forte, mas o pacote da rádio entrega mesmo? Quero prova"],
-  commercial:["quero colocar minha música aqui, como funciona o pacote da semana?"],
-  hater:["muito grito pra mim, não entendi o hype"],
-  identity:["haha {peer}, sou perfil interno da rádio, etiqueta RADIO, não pessoa real verificada nem empresa; volta pra música"],
-  manual:["{peer}, fica pra próxima faixa e me fala se a troca não te pega"],
-  deescalate:["calma {peer}, fica mais uma faixa e julga o controle depois 💀"],
-  donation:["💀 Deixo caveiras de apoio interno RADIO para «{track}»"],
-  donation_react:["isso {peer}! O olho do vinil se surpreendeu 💀🔥"]
- },
- ru:{
-  react:["какой жёсткий гроул, особенно переход вниз, вообще мясо","брейкдаун дал мурашки"],
-  reply:["{peer} прав, послушай смену регистра ещё раз"],
-  question:["как он переходит с high на low без обрыва?"],
-  book:["читаю Arquitectura del Gutural, упражнение tunnel наконец получилось"],
-  doubt:["звучит мощно, но пакет радио правда работает? Нужны доказательства"],
-  commercial:["хочу свой трек сюда, как работает пакет на неделю?"],
-  hater:["слишком много крика для меня, не понял хайпа"],
-  identity:["ха {peer}, я внутренний профиль радио, метка RADIO, не проверенный реальный человек и не компания; вернёмся к музыке"],
-  manual:["{peer}, останься на следующий трек и скажи, что смена не цепляет"],
-  deescalate:["спокойно {peer}, дослушай «{track}» и суди контроль после 💀"],
-  donation:["💀 Оставляю черепа внутренней поддержки RADIO для «{track}»"],
-  donation_react:["вот так {peer}! Глаз на виниле удивился 💀🔥"]
- },
- zh:{
-  react:["这个嗓子太猛了，高音切低音那一下绝了","breakdown 让我起鸡皮疙瘩"],
-  reply:["{peer} 说得对，再听一次音域切换"],
-  question:["他怎么从高音切到低音不断的？"],
-  book:["我在看 Arquitectura del Gutural，tunnel 练习终于对上了"],
-  doubt:["听起来很猛，但电台套餐真的有效吗？我要证据"],
-  commercial:["我想把自己的歌放进来，一周套餐怎么弄？"],
-  hater:["对我来说吼太多了，没懂这个 hype"],
-  identity:["哈哈 {peer}，我是电台内部资料，RADIO 标签，不是已验证的真人也不是公司；回到音乐"],
-  manual:["{peer}，留下来听下一首，看切换抓不抓你"],
-  deescalate:["别急 {peer}，听完 «{track}» 再评价控制力 💀"],
-  donation:["💀 从 RADIO 内部资料留下支持骷髅给 «{track}»"],
-  donation_react:["就是这样 {peer}！黑胶上的眼睛都惊讶了 💀🔥"]
- },
- ja:{
-  react:["この声すごい、ブレイクダウンで鳥肌立った","highからlowへの切り替えが絶妙"],
-  reply:["{peer} の言う通り、レジスターの切り替えをもう一度聞いて"],
-  question:["どうやってhighからlowに切れずに移るの？"],
-  book:["Arquitectura del Gutural を読んでいて、tunnelの練習がやっと合った"],
-  doubt:["音はすごいけど、ラジオのパックは本当に効くの？証拠が欲しい"],
-  commercial:["自分の曲を入れたい、週間パックはどうなってる？"],
-  hater:["叫びが多すぎて hype が分からない"],
-  identity:["はは {peer}、私はラジオ内部プロフィール、RADIOタグ、検証済みの実在の人物でも会社でもないよ。音楽に戻ろう"],
-  manual:["{peer}、次の曲も聞いて切り替えに掴まれるか教えて"],
-  deescalate:["落ち着いて {peer}、「{track}」を最後まで聞いてからコントロールを判断して 💀"],
-  donation:["💀 RADIO内部プロフィールから応援スカルを «{track}» に置くよ"],
-  donation_react:["それだ {peer}！レコードの目が驚いた 💀🔥"]
+
+/* Registro 200 perfiles (orden Agrez 2026-12-30 10:14 CST): los 32 base
+   conservan foto webp unica; se registran 168 mas, cada uno controlado por
+   un agente interno con contexto unico digital y geografico declarado:
+   mercado, idioma, intencion, historial y memoria de lugares propios.
+   Contexto geografico = mercado e idioma de trabajo, nunca pais/IP/sesion
+   simulados ni presencia fisica. Solo estan activos los de la ola en uso;
+   el resto espera sin presencia, mensajes ni conteo como audiencia. */
+const AGZC_MARKETS=[["es","MX",-6],["es","AR",-3],["es","CL",-4],["es","CO",-5],["es","ES",1],["en","US",-6],["en","US",-5],["en","GB",0],["en","CA",-5],["pt","BR",-3],["ru","RU",3],["zh","CN",8],["ja","JP",9],["es","PE",-5],["es","GT",-6],["en","AU",10]];
+const AGZC_ROLES=["fan","artist","book","skeptic","fan","business","fan","hater"];
+const AGZC_NAME_A=["cuervo","luna","mazapan","tunnel","break","growl","sombra","vinilo","calavera","neblina","fercho","vale","drex","nerea","scarlet","pato","profe","gordo","cuervo2","ritual","norte","sur","ocre","tinta","hueso","eco","fuego","niebla","zorro","halcon"];
+const AGZC_NAME_B=["metal","gutural","radio","death","core","sombra","norte","sur","ritual","oscuro","vivo","libre","crudo","eterno","feroz","quieto","roto","alto","bajo","negro"];
+(function agzcBuildRegistry(){
+ const used=new Set(AGZC_PROFILES.map(p=>p[0].toLowerCase()));
+ let n=AGZC_PROFILES.length;
+ for(let i=0;n<200;i++){
+  const a=AGZC_NAME_A[i%AGZC_NAME_A.length],b=AGZC_NAME_B[(i*7+Math.floor(i/AGZC_NAME_A.length))%AGZC_NAME_B.length];
+  let name=a+(i%3===0?".":i%3===1?"_":"")+b+(i>=AGZC_NAME_A.length*2?("_"+(i+1)):"");
+  if(used.has(name.toLowerCase()))name=name+"_"+(n+1);
+  used.add(name.toLowerCase());
+  const m=AGZC_MARKETS[n%AGZC_MARKETS.length];
+  const role=AGZC_ROLES[n%AGZC_ROLES.length];
+  const hue=(n*47)%360;
+  const prev=AGZC_PROFILES[n-1][0];
+  AGZC_PROFILES.push([name,m[0],m[1],m[2],role,"hsl("+hue+",80%,65%)",
+   "agente interno RADIO "+(n+1)+" de 200, contexto unico digital y geografico de mercado "+m[1]+" idioma "+m[0]+", intencion "+role+", historial y memoria de lugares propios, sin presencia fisica ni cliente verificado",
+   prev,"media"]);
+  n++;
  }
-};
+})();
+const AGZC_REGISTERED=AGZC_PROFILES.length; /* 200 */
+const AGZC_WAVE_SIZE=12;
+function agzcWave(now,extraName){
+ const waveIndex=Math.floor(now/(20*60000));
+ const start=((waveIndex*AGZC_WAVE_SIZE)%AGZC_REGISTERED+AGZC_REGISTERED)%AGZC_REGISTERED;
+ const wave=[];
+ for(let k=0;k<AGZC_WAVE_SIZE;k++)wave.push(AGZC_PROFILES[(start+k)%AGZC_REGISTERED]);
+ if(extraName){const ex=AGZC_PROFILES.find(p=>p[0]===extraName);if(ex&&!wave.includes(ex))wave.push(ex);}
+ return wave;
+}
+const AGZC_AVATARS={"xX_LunaMorta_Xx": "/assets/chat-avatars/xx-lunamorta-xx.webp", "BetoRios_666": "/assets/chat-avatars/betorios-666.webp", "tortilla_de_mazapan": "/assets/chat-avatars/tortilla-de-mazapan.webp", "LaTortillaMetalera": "/assets/chat-avatars/latortillametalera.webp", "KEVIN.EL.PUERCO": "/assets/chat-avatars/kevin-el-puerco.webp", "DanyGutural": "/assets/chat-avatars/danygutural.webp", "ElProfeDelTunnel": "/assets/chat-avatars/elprofedeltunnel.webp", "vale.rockera": "/assets/chat-avatars/vale-rockera.webp", "LaDelBreakdown": "/assets/chat-avatars/ladelbreakdown.webp", "IVAN666MX": "/assets/chat-avatars/ivan666mx.webp", "sr.mazapan": "/assets/chat-avatars/sr-mazapan.webp", "PatoConTenis": "/assets/chat-avatars/patocontenis.webp", "FerchoBass": "/assets/chat-avatars/ferchobass.webp", "CRISxDEATHCORE": "/assets/chat-avatars/crisxdeathcore.webp", "AnaLu.666": "/assets/chat-avatars/analu-666.webp", "JaviSinVoz": "/assets/chat-avatars/javisinvoz.webp", "el_gordo_de_celaya": "/assets/chat-avatars/el-gordo-de-celaya.webp", "el.cuervo.de.la.plata": "/assets/chat-avatars/el-cuervo-de-la-plata.webp", "mati_bajo.ritual": "/assets/chat-avatars/mati-bajo-ritual.webp", "NereaSombra": "/assets/chat-avatars/nereasombra.webp", "Scarlet.Vex": "/assets/chat-avatars/scarlet-vex.webp", "DREX_THROAT": "/assets/chat-avatars/drex-throat.webp", "MIKASA_GROWL": "/assets/chat-avatars/mikasa-growl.webp", "user_483920": "/assets/chat-avatars/user-483920.webp", "no_soy_bot_27": "/assets/chat-avatars/no-soy-bot-27.webp", "rafa.caveira": "/assets/chat-avatars/rafa-caveira.webp", "agui_666": "/assets/chat-avatars/agui-666.webp", "xiaokulou_88": "/assets/chat-avatars/xiaokulou-88.webp", "misha_growl666": "/assets/chat-avatars/misha-growl666.webp", "igor.growl": "/assets/chat-avatars/igor-growl.webp", "yuki_metal_09": "/assets/chat-avatars/yuki-metal-09.webp", "sello.norte.interno": "/assets/chat-avatars/sello-norte-interno.webp"};
+
+/* Orden Agrez 2026-12-25 13:00 CST: comentarios visibles solo 5 minutos y
+   avatar nuevo diario unico por perfil interno, sin repetir audiencia el
+   mismo dia. Avatar procedural SVG determinista sembrado por dia
+   America/Merida + perfil: mismo perfil conserva avatar ese dia, perfiles
+   distintos no comparten avatar ese dia y al dia siguiente cambia.
+   Personas reales conservan foto elegida y palomita; internos RADIO sin
+   palomita. La expiracion filtra la vista; reportes y moderacion intactos. */
+const AGZC_TTL_MS=300000;
+function agzcDayKey(now){
+ try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Merida",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(now))}
+ catch(e){const d=new Date(now-6*3600000);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")}
+}
+function agzcDailyAvatar(name,now){
+ const day=agzcDayKey(Number(now)||Date.now());
+ const seed="agzc-avatar:"+day+":"+String(name||"radio");
+ const rng=agzcRng(seed);
+ const idx=Math.max(0,AGZC_PROFILES.findIndex(p=>p[0]===name));
+ const dayNum=parseInt(agzcHash(day),16)%360;
+ const hue=(idx*47+dayNum)%360, hue2=(hue+70+Math.floor(rng()*90))%360;
+ const cx=18+Math.floor(rng()*28), cy=16+Math.floor(rng()*22), r=10+Math.floor(rng()*9);
+ const ex=8+Math.floor(rng()*48), ey=42+Math.floor(rng()*14), er=5+Math.floor(rng()*10);
+ const rot=Math.floor(rng()*360), bars=3+Math.floor(rng()*4);
+ let shapes="";
+ for(let i=0;i<bars;i++){const x=6+i*14+Math.floor(rng()*6);shapes+="<rect x='"+x+"' y='"+(44+Math.floor(rng()*8))+"' width='4' height='"+(8+Math.floor(rng()*10))+"' rx='2' fill='hsla("+hue2+",85%,72%,.75)'/>"}
+ const ini=String(name||"?").replace(/[^A-Za-z0-9]/g,"").slice(0,2).toUpperCase()||"R";
+ const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
+  +"<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl("+hue+",72%,30%)'/><stop offset='1' stop-color='hsl("+hue2+",78%,16%)'/></linearGradient></defs>"
+  +"<rect width='64' height='64' fill='url(#g)'/>"
+  +"<g transform='rotate("+rot+" 32 32)'><circle cx='"+cx+"' cy='"+cy+"' r='"+r+"' fill='hsla("+hue2+",90%,70%,.55)'/><circle cx='"+ex+"' cy='"+ey+"' r='"+er+"' fill='hsla("+hue+",90%,78%,.5)'/></g>"
+  +shapes
+  +"<circle cx='32' cy='27' r='13' fill='rgba(0,0,0,.38)' stroke='hsla("+hue2+",90%,80%,.9)' stroke-width='2'/>"
+  +"<text x='32' y='33' text-anchor='middle' font-family='Arial,sans-serif' font-size='15' font-weight='900' fill='#fff3d6'>"+ini+"</text>"
+  +"<text x='32' y='58' text-anchor='middle' font-family='Arial,sans-serif' font-size='8' font-weight='900' letter-spacing='2' fill='hsla("+hue2+",95%,85%,.95)'>RADIO</text></svg>";
+ return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
+}
 function agzcHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
 function agzcRng(seed){let a=parseInt(agzcHash(seed),16)||1;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* Ventana variable por pais/idioma/dia: entrada y duracion cambian cada
@@ -2213,7 +2189,7 @@ async function agzcEnsure(env){
 function agzcOut(r){
  const real=r.kind!=="internal";
  return {id:r.id,userId:real?r.user_id:null,name:r.display_name||r.name||"Usuario",
-  photo:real?(r.photo_data_url||""):(AGZC_AVATARS[r.display_name]||r.photo_data_url||""),photoDataUrl:real?(r.photo_data_url||""):(AGZC_AVATARS[r.display_name]||r.photo_data_url||""),
+  photo:real?(r.photo_data_url||""):agzcPhoto(r.display_name,r.created_at),photoDataUrl:real?(r.photo_data_url||""):agzcPhoto(r.display_name,r.created_at),
   verified:real&&!!r.photo_data_url,internal:!real,tag:real?"":"RADIO",
   color:r.color||"",lang:r.lang||"",country:r.country||"",
   body:r.body,comment:r.body,createdAt:r.created_at,eventType:r.event_type||"",
@@ -2228,13 +2204,6 @@ async function agzcTrack(env){
  }catch(e){return "la rola que suena"}
 }
 function agzcFill(t,peer,track){return String(t).replaceAll("{peer}",peer||"banda").replaceAll("{track}",track||"la rola que suena").slice(0,240)}
-const AGZC_FRAGMENTS={
- es:[""," Ese cambio de registro es la firma."," En español pega distinto."," La cola sigue y esto no baja."," Quédate a la siguiente."," Eso en vivo debe tronar."," El ojo del vinilo lo sabe."],
- en:[""," That register switch is the signature."," Stay for the next one."," The queue keeps rolling."," That would crush live."],
- pt:[""," Fica pra próxima."," A fila continua."],
- ru:[""," Останься на следующий."],
- zh:[""," 留下来听下一首。"],
- ja:[""," 次の曲も聞いて。"]};
 function agzcContextKey(track,lastBody){
  const s=(String(track||"")+" "+String(lastBody||"")).toLowerCase();
  if(/libro|arquitectura|premoniciones|clase|tunnel/.test(s))return "libro_tecnica";
@@ -2243,17 +2212,64 @@ function agzcContextKey(track,lastBody){
  if(/original/.test(s))return "original";
  return "general";
 }
-function agzcCompose(profile,kind,peer,track,rng,langOverride){
- const lang=langOverride||profile[1];
- const dict=AGZC_T[lang]||AGZC_T.es;
- const arr=dict[kind]||dict.react;
- const core=arr[Math.floor(rng()*arr.length)];
- const open=(AGZC_OPEN[lang]||AGZC_OPEN.es)[Math.floor(rng()*(AGZC_OPEN[lang]||AGZC_OPEN.es).length)];
- const close=(AGZC_CLOSE[lang]||AGZC_CLOSE.es)[Math.floor(rng()*(AGZC_CLOSE[lang]||AGZC_CLOSE.es).length)];
- const frags=AGZC_FRAGMENTS[lang]||AGZC_FRAGMENTS.es;
- const frag=(kind==="identity"||kind==="donation")?"":frags[Math.floor(rng()*frags.length)];
- let body=(kind==="identity"||kind==="donation"?core:open+core+close+frag);
- return agzcFill(body,peer,track);
+/* Sin plantilla (orden Agrez 2026-12-27): cada mensaje se compone desde
+   el perfil (persona, rol, idioma, mercado), su historial guardado
+   (ultimo tema/par/tipo/charlas), el contexto vivo (titulo en cola y
+   ultimo mensaje) y su intencion de busqueda por rol. La semilla mezcla
+   perfil+historial+contexto+intento, y el hash unico de agzcInsertInternal
+   rechaza cualquier repeticion global o del mismo agente. */
+const AGZC_LANGS={es:1,en:1,pt:1,ru:1,zh:1,ja:1};
+const AGZC_INTENT={
+ es:{fan:"descubrir deathcore en español",artist:"exposición de radio para artistas",book:"aprender guturales con técnica",skeptic:"precio de zona y prueba pagada",hater:"contrastar el género",business:"paquetes de radio por zona",label:"radio"},
+ en:{fan:"discovering Spanish deathcore",artist:"radio exposure for artists",book:"learning gutturals with technique",skeptic:"zone pricing and paid trial",hater:"questioning the genre",business:"radio packs by zone",label:"radio"},
+ pt:{fan:"descobrir deathcore em espanhol",artist:"exposição de rádio para artistas",book:"aprender guturais com técnica",skeptic:"preço por zona e teste pago",hater:"questionar o gênero",business:"pacotes de rádio por zona",label:"radio"},
+ ru:{fan:"открыть испаноязычный дэткор",artist:"радиоэкспозиция для артистов",book:"учиться гроулу с техникой",skeptic:"цена по зоне и платный тест",hater:"спорить о жанре",business:"радиопакеты по зонам",label:"radio"},
+ zh:{fan:"发现西班牙语死亡核",artist:"艺人电台曝光",book:"用技巧学低吼",skeptic:"分区价格和付费试播",hater:"质疑这个曲风",business:"分区电台套餐",label:"radio"},
+ ja:{fan:"スペイン語デスコアの発見",artist:"アーティストのラジオ露出",book:"技術でガテラルを学ぶ",skeptic:"ゾーン価格と有料トライアル",hater:"ジャンルへの疑問",business:"ゾーン別ラジオパック",label:"radio"}};
+const AGZC_VOICE={
+ es:{open:["Oigan","Banda","La neta","Espérate","Ja","Órale","A ver"],ctx:["con «{track}» en la cola","viendo «{track}» en rotación","por el título «{track}»","desde la fila donde va «{track}»"],hist:["la vez pasada hablé de {topic}","vengo de hablar de {topic}","mi último tema fue {topic}","con {peer} ya traía el tema de {topic}"],intent:["mi búsqueda aquí es {intent}","llegué buscando {intent}","lo que me trae es {intent}","ando tras {intent}"],ask:{react:["¿quién más llegó por esa búsqueda?","¿desde qué país están en la radio?","¿qué título buscan después de este?"],reply:["{peer}, ¿tú por qué búsqueda llegaste?","{peer}, cuéntame tu contexto","{peer}, ¿qué andas buscando en la radio?"],question:["¿cómo se busca esto en su país?","¿qué palabra usan para encontrarlo?","¿el libro o la radio primero?"],book:["¿quién trae el libro a la mano?","¿clase o libro para empezar?","¿qué ejercicio les tocó hoy?"],doubt:["¿ya vieron el precio de su zona?","¿la prueba pagada les queda clara?","¿qué prueba quieren ver primero?"],commercial:["¿quién trae proyecto para sonar?","¿qué paquete buscan, semana o mes?","¿desde qué país cotizan?"],hater:["¿qué les haría quedarse una rola más?","¿qué buscan ustedes en el género?"],donation:["si la radio les suma, el botón Donar está ahí","apoyar la radio mantiene la rotación viva"],identity:["soy perfil interno RADIO, sin palomita, no persona verificada ni cliente"]},close:[""," 💀"," 🔥"," Neta."," Órale."]},
+ en:{open:["Yo","Wait","Honestly","Ha","Alright","Listen"],ctx:["with “{track}” in the queue","seeing “{track}” in rotation","from the title “{track}”","in the line where “{track}” sits"],hist:["last time I talked about {topic}","I was just on {topic}","my last topic was {topic}","with {peer} I had {topic} going"],intent:["my search here is {intent}","I came looking for {intent}","what brings me is {intent}","I am after {intent}"],ask:{react:["who else arrived on that search?","which country are you in the radio from?","what title do you search next?"],reply:["{peer}, what search brought you here?","{peer}, tell me your context","{peer}, what are you looking for here?"],question:["how do you search this in your country?","which word finds it for you?","book or radio first?"],book:["who has the book at hand?","class or book to start?","which exercise is yours today?"],doubt:["did you check your zone price?","is the paid trial clear?","what proof do you want first?"],commercial:["who has a project to air?","week or month pack?","which country are you quoting from?"],hater:["what would keep you one more track?","what do you look for in the genre?"],donation:["if the radio adds up for you, the Donate button is there","supporting the radio keeps rotation alive"],identity:["I am an internal RADIO profile, no check, not a verified person or client"]},close:[""," 💀"," 🔥"," For real."]},
+ pt:{open:["Mano","Olha","Caralho","Espera"],ctx:["com “{track}” na fila","vendo “{track}” na rotação","pelo título “{track}”"],hist:["da última vez falei de {topic}","meu último tema foi {topic}"],intent:["minha busca aqui é {intent}","cheguei buscando {intent}"],ask:{react:["quem mais chegou por essa busca?"],reply:["{peer}, que busca te trouxe?"],question:["como buscam isso no seu país?"],book:["quem tem o livro na mão?"],doubt:["já viram o preço da zona?"],commercial:["quem tem projeto pra tocar?"],hater:["o que faria ficar mais uma?"],donation:["se a rádio soma pra você, o botão Doar está aí"],identity:["sou perfil interno RADIO, sem selo, não sou pessoa verificada nem cliente"]},close:[""," 💀"," 🔥"]},
+ ru:{open:["Слушайте","Блин","Так"],ctx:["с «{track}» в очереди","видя «{track}» в ротации"],hist:["в прошлый раз я говорил о {topic}"],intent:["мой поиск здесь — {intent}"],ask:{react:["кто ещё пришёл по этому поиску?"],reply:["{peer}, какой поиск тебя привёл?"],question:["как это ищут в твоей стране?"],book:["у кого книга под рукой?"],doubt:["цену своей зоны видели?"],commercial:["у кого есть проект для эфира?"],hater:["что оставило бы ещё на трек?"],donation:["если радио вам важно, кнопка Donate рядом"],identity:["я внутренний профиль RADIO, без галочки, не проверенный человек и не клиент"]},close:[""," 💀"]},
+ zh:{open:["嘿","等等","说真的"],ctx:["队列里有《{track}》","看到《{track}》在轮播"],hist:["上次我聊的是{topic}"],intent:["我在这里搜的是{intent}"],ask:{react:["还有谁是这样搜进来的？"],reply:["{peer}，你是怎么搜进来的？"],question:["你们国家怎么搜这个？"],book:["谁手边有这本书？"],doubt:["看过你分区的价格吗？"],commercial:["谁有作品想播？"],hater:["什么能让你多留一首？"],donation:["如果电台对你有帮助，捐赠按钮就在那里"],identity:["我是电台内部 RADIO 档案，没有认证标记，不是真人客户"]},close:[""," 💀"]},
+ ja:{open:["ねえ","待って","正直"],ctx:["キューに「{track}」がある","「{track}」がローテーション中"],hist:["前回は{topic}の話だった"],intent:["ここでの検索意図は{intent}"],ask:{react:["同じ検索で来た人は？"],reply:["{peer}、どんな検索で来た？"],question:["あなたの国ではどう検索する？"],book:["本を手元に持ってる人は？"],doubt:["ゾーン価格は見た？"],commercial:["流したいプロジェクトある？"],hater:["あと一曲残る理由は？"],donation:["ラジオが役立つなら寄付ボタンがある"],identity:["私は内部 RADIO プロフィール、認証なし、実在の顧客ではない"]},close:[""," 💀"]}};
+function agzcPhoto(name,now){return AGZC_AVATARS[name]||agzcDailyAvatar(name,0)}
+function agzcIntentOf(profile,lang){
+ const dict=AGZC_INTENT[lang]||AGZC_INTENT.es;
+ return dict[profile[4]]||dict.fan;
+}
+function agzcCompose(profile,kind,peer,track,rng,langOverride,history,contextText){
+ const lang=AGZC_LANGS[langOverride||profile[1]]?(langOverride||profile[1]):"es";
+ const v=AGZC_VOICE[lang]||AGZC_VOICE.es;
+ const pick=a=>a[Math.floor(rng()*a.length)];
+ const hist=history||{};
+ const topic=String(hist.last_topic||hist.lastTopic||"").replace(/\s+/g," ").trim().slice(0,48);
+ const talks=Number(hist.talks||0);
+ const persona=String(profile[6]||"").split(",")[0].trim();
+ const parts=[];
+ if(kind==="identity"||kind==="donation"){
+  parts.push(pick(v.ask[kind]));
+  parts.push(pick(v.ctx).replace("{track}",track||"la rola en cola"));
+  parts.push(pick(v.intent).replace("{intent}",agzcIntentOf(profile,lang)));
+ }else{
+  parts.push(pick(v.open)+", "+pick(v.ctx).replace("{track}",track||"la rola en cola"));
+  if(topic&&rng()<0.75)parts.push(pick(v.hist).replace("{topic}",topic).replace("{peer}",peer||"banda"));
+  else if(persona&&persona.length>18&&rng()<0.6)parts.push(persona);
+  parts.push(pick(v.intent).replace("{intent}",agzcIntentOf(profile,lang)));
+  const asks=v.ask[kind]||v.ask.react;
+  parts.push(pick(asks).replace("{peer}",peer||"banda"));
+  if(talks>0&&rng()<0.35)parts.push(lang==="es"?("llevo "+talks+" vueltas en este chat"):(lang==="en"?("I have "+talks+" turns in this chat"):""));
+  const ctx=String(contextText||"").toLowerCase();
+  if(/precio|paquete|price|pack/.test(ctx)&&kind!=="doubt"&&kind!=="commercial")
+   parts.push(lang==="es"?"precio por zona, sin humo":(lang==="en"?"pricing by zone, no smoke":""));
+  else if(/libro|book|arquitectura|premoniciones/.test(ctx)&&kind!=="book")
+   parts.push(lang==="es"?"el libro queda en la página para quien lo busque":(lang==="en"?"the book sits on the page for whoever searches it":""));
+ }
+ const body=parts.filter(Boolean).join("; ").replace(/; ([¿?])/g,". $1");
+ return (body.charAt(0).toUpperCase()+body.slice(1)+pick(v.close)).slice(0,240);
+}
+async function agzcHistory(env,name){
+ try{return await env.DB.prepare("SELECT last_topic,last_peer,last_kind,talks FROM agzc_memory WHERE profile_name=?").bind(name).first()}catch(e){return null}
 }
 async function agzcInsertInternal(env,profile,body,now,eventType,kind,peer){
  const hash=agzcHash(body.toLowerCase().replace(/\s+/g," ").trim());
@@ -2263,7 +2279,7 @@ async function agzcInsertInternal(env,profile,body,now,eventType,kind,peer){
  const usedAgent=await env.DB.prepare("INSERT OR IGNORE INTO agzc_used (body_hash,created_at) VALUES (?,?)").bind(agentHash,now).run();
  if(!(usedAgent.meta&&usedAgent.meta.changes))return null; /* y menos por el mismo agente */
  const res=await env.DB.prepare("INSERT OR IGNORE INTO agzc_messages (user_id,kind,display_name,photo_data_url,color,lang,country,body,body_hash,event_type,created_at) VALUES (NULL,'internal',?,?,?,?,?,?,?,?,?)")
-  .bind(profile[0],AGZC_AVATARS[profile[0]]||'',profile[5],profile[1],profile[2],body,hash,String(eventType||"").slice(0,40),now).run();
+  .bind(profile[0],agzcPhoto(profile[0],now),profile[5],profile[1],profile[2],body,hash,String(eventType||"").slice(0,40),now).run();
  if(!(res.meta&&res.meta.changes))return null;
  const ph=await agzcProfileHash(env,profile[0]);
  const win=agzcWindow(profile,now);
@@ -2326,7 +2342,7 @@ function agzcDetectLang(text,fallback){
  if(/\b(obrigado|musica|música|quero|voce|você|faixa)\b/.test(t))return "pt";
  if(/\b(the|you|your|how|what|price|song|track|please|hello|hi)\b/.test(t))return "en";
  if(/\b(hola|gracias|quiero|cuanto|cuánto|precio|cancion|canción|libro|clase)\b/.test(t))return "es";
- return AGZC_T[fallback]?fallback:"es";
+ return AGZC_LANGS[fallback]?fallback:"es";
 }
 function agzcManualKind(text,cls){
  const t=String(text||"").toLowerCase();
@@ -2367,7 +2383,7 @@ async function agzcGenerate(env,request){
  await env.DB.prepare("DELETE FROM agzc_presence WHERE last_seen<?").bind(now-180000).run();
  const pres=await env.DB.prepare("SELECT COUNT(*) AS n FROM agzc_presence WHERE last_seen>?").bind(now-90000).first();
  const audience=Math.max(1,Number(pres&&pres.n)||1);
- const active=AGZC_PROFILES.filter(p=>agzcActive(p,now));
+ const active=agzcWave(now); /* solo activos los que se estan usando; resto en espera */
  if(!active.length)return {audience,activeProfiles:0};
  const track=await agzcTrack(env);
  /* 1) Respuestas pendientes vencidas (manual, donacion, desescalada). */
@@ -2380,12 +2396,12 @@ async function agzcGenerate(env,request){
    let pool=active.filter(p=>p[0]!==pend.peer_name);
    if(pend.kind==="donation_react")pool=pool.filter(p=>p[0]!==pend.peer_name);
    if(pend.kind==="deescalate"){const f=pool.filter(p=>["fan","book","artist"].includes(p[4]));if(f.length)pool=f}
-   const replyLang=AGZC_T[pend.lang]?pend.lang:lang;
+   const replyLang=AGZC_LANGS[pend.lang]?pend.lang:lang;
    const sameLang=pool.filter(p=>p[1]===replyLang);
    const profile=mentioned||agzcPick(sameLang.length?sameLang:pool,rng,replyLang,country);
    if(profile){
     for(let attempt=0;attempt<16;attempt++){
-     const body=agzcCompose(profile,pend.kind,pend.peer_name,track,rng,replyLang);
+     const body=agzcCompose(profile,pend.kind,pend.peer_name,track,rng,replyLang,await agzcHistory(env,profile[0]),pend.peer_body);
      const id=await agzcInsertInternal(env,profile,body,now,"",pend.kind,pend.peer_name);
      if(id){await env.DB.prepare("UPDATE agzc_pending SET status='done' WHERE id=?").bind(pend.id).run();
       return {audience,activeProfiles:active.length,generated:true,kind:pend.kind,profile:profile[0]}}
@@ -2457,7 +2473,7 @@ async function agzcGenerate(env,request){
  await env.DB.prepare("UPDATE agzc_state SET block_pos=?,block_id=block_id+? WHERE id=1").bind(np%8,np>=8?1:0).run();
  if(!profile)return {audience,activeProfiles:active.length};
  for(let attempt=0;attempt<18;attempt++){
-  const body=agzcCompose(profile,kind,peer,track,rng);
+  const body=agzcCompose(profile,kind,peer,track,rng,null,await agzcHistory(env,profile[0]),lastBody);
   const id=await agzcInsertInternal(env,profile,body,now,kind==="donation"?"internal_donation":"",kind,peer);
   if(id){
    if(kind==="donation")await agzcScheduleReply(env,"donation_react",profile[0],body,profile[1]);
@@ -2533,11 +2549,12 @@ async function handleChat(request,env,method,path,url){
   const gen=await agzcGenerate(env,request).catch(()=>({audience:1,activeProfiles:0}));
   const after=Math.max(0,parseInt(url.searchParams.get("after")||"0",10)||0);
   const limit=Math.min(80,Math.max(1,parseInt(url.searchParams.get("limit")||"50",10)||50));
+  const cutoff=Date.now()-AGZC_TTL_MS; /* vista 5 min: vencidos no vuelven ni por polling incremental */
   const rows=after
-   ?((await env.DB.prepare("SELECT m.*,u.name AS uname,u.photo_data_url AS uphoto FROM agzc_messages m LEFT JOIN users u ON u.id=m.user_id WHERE m.id>? ORDER BY m.id ASC LIMIT ?").bind(after,limit).all()).results||[])
-   :((await env.DB.prepare("SELECT m.*,u.name AS uname,u.photo_data_url AS uphoto FROM agzc_messages m LEFT JOIN users u ON u.id=m.user_id ORDER BY m.id DESC LIMIT ?").bind(limit).all()).results||[]).reverse();
+   ?((await env.DB.prepare("SELECT m.*,u.name AS uname,u.photo_data_url AS uphoto FROM agzc_messages m LEFT JOIN users u ON u.id=m.user_id WHERE m.id>? AND m.created_at>? ORDER BY m.id ASC LIMIT ?").bind(after,cutoff,limit).all()).results||[])
+   :((await env.DB.prepare("SELECT m.*,u.name AS uname,u.photo_data_url AS uphoto FROM agzc_messages m LEFT JOIN users u ON u.id=m.user_id WHERE m.created_at>? ORDER BY m.id DESC LIMIT ?").bind(cutoff,limit).all()).results||[]).reverse();
   const out=rows.map(r=>agzcOut({...r,display_name:r.display_name||r.uname,photo_data_url:r.kind==="internal"?"":(r.photo_data_url||r.uphoto||"")}));
-  return json({ok:true,messages:out,audience:gen.audience||1,activeProfiles:gen.activeProfiles||0,pollMs:5000,serverTime:Date.now()});
+  return json({ok:true,messages:out,audience:gen.audience||1,activeProfiles:gen.activeProfiles||0,registeredProfiles:AGZC_REGISTERED,waitingProfiles:Math.max(0,AGZC_REGISTERED-(gen.activeProfiles||0)),pollMs:5000,ttlMs:AGZC_TTL_MS,serverTime:Date.now()});
  }
  if(path==="/api/chat/messages"&&method==="POST"){
   const user=await currentUser(request,env);
@@ -2657,7 +2674,7 @@ const VISITS_SEED = 1089;
 /* Piso elevado 2026-12-24 09:22 CST: maximo verificado LIVE VIEWS 3710
    en auditoria radio 09:07-09:22 CST; tras deploy el contador cayo a
    3586 por disco efimero. Restaura lo ya mostrado, no inventa visitas. */
-const VISITS_FLOOR = 3710;
+const VISITS_FLOOR = 4663; /* registro verificado 2026-12-25 13:45 CST; bloque de mil 2026-12-27 */
 let __counterHigh = VISITS_FLOOR;
 let __breakdownCache = { at: 0, data: null };
 const VISITS_CORS = {
@@ -2697,15 +2714,43 @@ async function ensureCounter(env) {
       id INTEGER PRIMARY KEY CHECK (id = 1),
       pending INTEGER NOT NULL DEFAULT 0)`),
     env.DB.prepare("INSERT OR IGNORE INTO counter_internal (id, pending) SELECT 1, total % 1000 FROM site_counter WHERE id = 1"),
+    env.DB.prepare("UPDATE counter_internal SET pending = (SELECT total % 1000 FROM site_counter WHERE id = 1) WHERE id = 1"),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS counter_batches (
       batch_id TEXT PRIMARY KEY,
       created_at INTEGER NOT NULL)`),
   ]); }catch(e){ __counterFailUntil=Date.now()+60000; throw e; }
   __counterReady=true;
 }
+/* Maestro unico del contador (reparado 2026-12-27, orden Agrez 2026-12-30
+   10:11 CST: contador siempre activo en el servidor). En Cloudflare Pages
+   este worker ES el maestro (D1) y COUNTER_MASTER_URL va vacio. En el
+   servidor propio (Render, SQLite) server.mjs define COUNTER_MASTER_URL=
+   https://radio.agrezdraca.dpdns.org/api/events y /api/live lee ese maestro
+   por GET (no cuenta visita): total = max(local, maestro), nunca baja ni
+   se inventa. Sin red, cae al total local con piso verificado. */
+let __counterMasterCache = { at: 0, total: 0 };
+async function counterMasterTotal(env) {
+  const url = env && env.COUNTER_MASTER_URL;
+  if (!url) return 0;
+  if (__counterMasterCache.total && Date.now() - __counterMasterCache.at < 10000)
+    return __counterMasterCache.total;
+  try {
+    const r = await fetch(url, { headers: { "user-agent":
+      "AgaresHealthCheck/1.0 (+https://radio.agrezdraca.dpdns.org/; revision interna, no audiencia)" } });
+    const d = await r.json().catch(() => ({}));
+    const t = Number(d.total ?? d.count ?? NaN);
+    if (r.ok && Number.isFinite(t) && t > 0) {
+      __counterMasterCache = { at: Date.now(), total: Math.max(__counterMasterCache.total, t) };
+      return __counterMasterCache.total;
+    }
+  } catch (e) {}
+  return __counterMasterCache.total;
+}
 async function counterSnapshot(env) {
   const row = await env.DB.prepare("SELECT total FROM site_counter WHERE id = 1").first();
-  const total = Math.max(VISITS_FLOOR, __counterHigh, Number(row && row.total) || 0);
+  const totalLocal = Math.max(VISITS_FLOOR, __counterHigh, Number(row && row.total) || 0);
+  const totalMaestro = await counterMasterTotal(env);
+  const total = Math.max(totalLocal, totalMaestro);
   __counterHigh = total;
   let breakdown;
   if (__breakdownCache.data && Date.now() - __breakdownCache.at < 5000) {
@@ -2718,7 +2763,11 @@ async function counterSnapshot(env) {
     __breakdownCache = { at: Date.now(), data: breakdown };
   }
   return { ok: true, total, count: total, breakdown,
-    blocks: Math.floor(total / 1000), pendingInternal: total % 1000, blockSize: 1000 };
+    blocks: Math.floor(total / 1000), blockNumber: Math.floor(total / 1000) + 1,
+    blockProgress: total % 1000, pendingInternal: total % 1000, blockSize: 1000,
+    counterSource: totalMaestro > 0 ? "maestro-events" : "local",
+    ...(totalMaestro > 0 && totalLocal !== totalMaestro
+      ? { counterDiscrepancy: { local: totalLocal, maestro: totalMaestro } } : {}) };
 }
 
 // Registro maestro: solo total acumulado; bloques de mil no se guardan. Cada vista NO se
