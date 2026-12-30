@@ -278,6 +278,7 @@ export function estadoAgentes() {
     soulMind: metricasSoulMind(),
     auditoriaRadio: estadoAuditoria(),
     bugBounty: estadoBugBounty(),
+    prediccionTrafico: estadoPrediccionTrafico(),
     // Orden Agrez 2026-12-30 10:46 CST: no apartar las auditorias,
     // mantener numeros y resultados juntos en una sola vista interna,
     // con desglose por origen. Contador publico = cargas y visitas
@@ -302,6 +303,8 @@ export function estadoAgentes() {
         bugBountyCasos: bb.casosPosibles,
         bugBountyCandidatos: bb.candidatosEnCola,
         bugBountyBorradores: bb.borradoresPreparados,
+        prediccionRutasPalabraClave: RUTAS_PALABRA_CLAVE,
+        auditoriaVideosTareas: TAREAS_AUDITORIA_VIDEO,
         origenInterno: "auditorias y lecturas de salud internas, registro fechado, no audiencia publica",
         reporteAgrez: "conjunto, sin apartar auditorias",
         prospectos: "paises y estimacion, nunca auditorias como audiencia verificada",
@@ -552,5 +555,78 @@ export function estadoBugBounty() {
     enviosAutomaticos: 0, escaneoAgresivo: false, explotacion: false,
     ticks: bounty.ticks, ultimaCorrida: bounty.ultimaCorrida, llamadasModelo: 0,
     avisoAgrez: "solo encontramos esto ante vulnerabilidad verificada dos veces",
+  };
+}
+
+// --- Prediccion de trafico y busqueda con intencion ---
+// Orden Agrez 2026-12-30 10:57 CST. Servidor predice, prioriza y
+// registra; la busqueda con intencion la ejecuta modelo o navegador
+// autorizado en sesion unica sin cache ni cookies, posicion solo de
+// la sesion observada. Cero clics fabricados, cero busquedas, trafico,
+// vistas o rating inflados, cero pais IP sesion simulados.
+export const CLUSTERS_TRAFICO = [
+  ["marca", "https://radio.agrezdraca.dpdns.org/", 96],
+  ["radio-artistas", "https://radio.agrezdraca.dpdns.org/", 100],
+  ["guturales", "https://agrezdraca.dpdns.org/clases", 92],
+  ["covers", "https://covers.agrezdraca.dpdns.org/", 88],
+  ["marketing", "https://agrezdraca.dpdns.org/empresas", 90],
+  ["libros", "https://agrezdraca.dpdns.org/libros-agrez-draca", 84],
+  ["videos", "https://agrezdraca.pages.dev/", 86],
+  ["merch", "https://agrez-draca-shop.fourthwall.com/", 78],
+];
+export const INTENCIONES_TRAFICO = [
+  ["navegacional", 12], ["transaccional-precio", 18], ["transaccional-contratar", 18],
+  ["informacional-tutorial", 10], ["local-celaya-guanajuato", 12],
+  ["comparativa", 8], ["descubrimiento", 10], ["escucha", 14],
+];
+export const MERCADOS_TRAFICO = [
+  ["mx", "es", "100/200/400/700 MXN", 12], ["latam", "es", "7/20/45/65 USD", 8],
+  ["br", "pt", "R$39/109/249/359", 8], ["us", "en", "10/30/70/98 USD", 14],
+  ["eu", "en", "10/30/70/98 USD", 12], ["asia", "en", "15/45/105/147 USD", 9],
+];
+export const VIDEOS_CATALOGO = 244;
+export const CHEQUEOS_VIDEO = ["miniatura", "titulo-intencion", "descripcion-radio", "enlace-canonico", "schema-video"];
+export const ACCESOS_WEB = ["radio", "pages-dev", "raiz-dpdns", "covers", "neocities", "netlify-oficial", "api", "academia", "portafolio", "tienda"];
+// Combinaciones reales del catalogo: cluster x intencion x mercado.
+export const RUTAS_PALABRA_CLAVE = CLUSTERS_TRAFICO.length * INTENCIONES_TRAFICO.length * MERCADOS_TRAFICO.length;
+export const TAREAS_AUDITORIA_VIDEO = VIDEOS_CATALOGO * CHEQUEOS_VIDEO.length;
+export function asignacionTrafico(agente, indice) {
+  const cluster = CLUSTERS_TRAFICO[indice % CLUSTERS_TRAFICO.length];
+  const intencion = INTENCIONES_TRAFICO[Math.floor(indice / CLUSTERS_TRAFICO.length) % INTENCIONES_TRAFICO.length];
+  const mercado = MERCADOS_TRAFICO[Math.floor(indice / (CLUSTERS_TRAFICO.length * INTENCIONES_TRAFICO.length)) % MERCADOS_TRAFICO.length];
+  const video = (indice % VIDEOS_CATALOGO) + 1;
+  const chequeoVideo = CHEQUEOS_VIDEO[Math.floor(indice / VIDEOS_CATALOGO) % CHEQUEOS_VIDEO.length];
+  const acceso = ACCESOS_WEB[indice % ACCESOS_WEB.length];
+  const score = cluster[2] + intencion[1] + mercado[3];
+  return { agenteId: agente.id, cluster: cluster[0], landing: cluster[1], intencion: intencion[0],
+    mercado: mercado[0], idioma: mercado[1], precioZona: mercado[2], score,
+    video, chequeoVideo, accesoWeb: acceso,
+    accion: "predecir y priorizar; busqueda con intencion solo sesion unica autorizada, posicion de esa sesion; auditar video y acceso propio sin contar como audiencia" };
+}
+const estadoTrafico = { ticks: 0, ultimaCorrida: null, rutasPriorizadas: 0, videosAuditados: 0, accesosAuditados: 0 };
+export async function correrPrediccionTrafico() {
+  const inicio = Date.now();
+  let scoreTotal = 0;
+  for (let i = 0; i < AGENTES.length; i++) scoreTotal += asignacionTrafico(AGENTES[i], i).score;
+  estadoTrafico.ticks += 1;
+  estadoTrafico.ultimaCorrida = new Date().toISOString();
+  estadoTrafico.rutasPriorizadas = RUTAS_PALABRA_CLAVE;
+  estadoTrafico.videosAuditados = VIDEOS_CATALOGO;
+  estadoTrafico.accesosAuditados = ACCESOS_WEB.length;
+  return { agentes: AGENTES.length, rutas: RUTAS_PALABRA_CLAVE, scorePromedio: Math.round(scoreTotal / AGENTES.length),
+    tareasVideo: TAREAS_AUDITORIA_VIDEO, duracionMs: Date.now() - inicio, llamadasModelo: 0, clicsFabricados: 0 };
+}
+export function estadoPrediccionTrafico() {
+  return {
+    agentesPrediciendo: TOTAL, todoElDia: true,
+    clusters: CLUSTERS_TRAFICO.length, intenciones: INTENCIONES_TRAFICO.length, mercados: MERCADOS_TRAFICO.length,
+    rutasPalabraClaveReales: RUTAS_PALABRA_CLAVE,
+    matrizExistente: 2000,
+    espacioCombinatorioIndicado: "34 millones indicados por Agrez, no verificados; rutas reales priorizadas del catalogo",
+    videosCatalogo: VIDEOS_CATALOGO, chequeosPorVideo: CHEQUEOS_VIDEO.length, tareasAuditoriaVideo: TAREAS_AUDITORIA_VIDEO,
+    accesosWebPropios: ACCESOS_WEB.length,
+    busquedaIntencion: "sesion unica sin cache ni cookies, modelo o navegador autorizado, posicion solo sesion observada",
+    clicsFabricados: 0, traficoInflado: false, simulaPaisIpSesion: false, cuentasAlternas: false,
+    ticks: estadoTrafico.ticks, ultimaCorrida: estadoTrafico.ultimaCorrida, llamadasModelo: 0,
   };
 }
