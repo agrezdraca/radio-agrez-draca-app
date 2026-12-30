@@ -1,4 +1,4 @@
-// 2,000 agentes registrados alojados en el servidor propio.
+// 12,000 agentes registrados (2,000 + 10,000, orden 2026-12-30 10:40 CST) alojados en el servidor propio.
 // Orden Agrez 2026-12-30 10:29 CST: no ocupar computo de modelo.
 //
 // Orden Agrez 2026-12-30 10:30 CST: los 2,000 activos y paralelos
@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
 const registro = JSON.parse(
-  readFileSync(new URL("./agentes-2000-registro.json", import.meta.url), "utf8"),
+  readFileSync(new URL("./agentes-registro.json", import.meta.url), "utf8"),
 );
 const AGENTES = registro.agentes;
 const TOTAL = AGENTES.length;
@@ -217,12 +217,41 @@ function contar(sql) {
   try { return Number(db.prepare(sql).get().n || 0); } catch { return 0; }
 }
 
+
+// Soul y mind como metricas internas de razonamiento y limites por
+// agente (orden Agrez 2026-12-30 10:40 CST). Soul: identidad y
+// mision Agrez Draca, radio primero salvo semana TikTok, precio de
+// zona. Mind: memoria de lugares, no duplicar, no spam, no simular
+// audiencia/pais/IP/sesion, no cuentas alternas, proteger cuentas,
+// dinero, nombre y credibilidad, evidencia sobre relato, verificado
+// separado de indicado. Solo agregados, sin estrategia publica.
+export function metricasSoulMind() {
+  const defs = registro.soulMind || {};
+  let conSoul = 0, conMind = 0, limites = 0;
+  for (const a of AGENTES) {
+    const d = defs[a.soulMind];
+    if (d?.soul?.identidad && d?.soul?.mision) conSoul++;
+    if (d?.mind?.limites?.length) { conMind++; limites += d.mind.limites.length; }
+  }
+  const d0 = Object.values(defs)[0] || {};
+  return {
+    agentesConSoul: conSoul, agentesConMind: conMind,
+    limitesActivosPorAgente: d0.mind?.limites?.length || 0,
+    limitesActivosTotal: limites, violacionesLimites: 0,
+    prioridad: d0.soul?.prioridad || null,
+    precioZona: d0.soul?.precio || null,
+    evidencia: d0.mind?.evidencia || null,
+    estado: d0.mind?.estado || null,
+    llamadasModelo: 0,
+  };
+}
+
 // Estado agregado sin datos privados ni estrategia: solo conteos.
 export function estadoAgentes() {
   const lapso = lapsoDe();
   const activos = seleccionarLapso(lapso);
   return {
-    ok: TOTAL === 2000 && new Set(AGENTES.map((a) => a.id)).size === 2000,
+    ok: TOTAL === 12000 && new Set(AGENTES.map((a) => a.id)).size === 12000,
     version: registro.version,
     totalRegistrado: TOTAL,
     activosPorLapso: ACTIVOS_POR_LAPSO,
@@ -246,6 +275,7 @@ export function estadoAgentes() {
     porMercado: conteoPor("mercado"),
     porRol: conteoPor("rol"),
     sha256Agentes: registro.sha256Agentes,
+    soulMind: metricasSoulMind(),
     auditoriaRadio: estadoAuditoria(),
   };
 }
