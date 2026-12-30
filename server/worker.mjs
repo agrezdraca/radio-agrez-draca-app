@@ -2811,12 +2811,33 @@ async function ensureCounter(env) {
   ]); }catch(e){ __counterFailUntil=Date.now()+60000; throw e; }
   __counterReady=true;
 }
+let __counterMasterCache = { at: 0, data: null };
+async function counterMaster(env) {
+  const url = env && env.COUNTER_MASTER_URL;
+  if (!url) return null;
+  if (__counterMasterCache.data && Date.now() - __counterMasterCache.at < 1000) return __counterMasterCache.data;
+  try {
+    const r = await fetch(url, { cache: "no-store", headers: { accept: "application/json" } });
+    if (!r.ok) return __counterMasterCache.data;
+    const d = await r.json();
+    if (d && Number.isFinite(Number(d.total))) {
+      __counterMasterCache = { at: Date.now(), data: d };
+      __counterHigh = Math.max(__counterHigh, Number(d.total) || 0);
+      try { await env.DB.prepare("UPDATE site_counter SET total = ? WHERE id = 1 AND total < ?").bind(__counterHigh, __counterHigh).run(); } catch (e) {}
+      return d;
+    }
+  } catch (e) {}
+  return __counterMasterCache.data;
+}
 async function counterSnapshot(env) {
+  const master = await counterMaster(env);
   const row = await env.DB.prepare("SELECT total FROM site_counter WHERE id = 1").first();
-  const total = Math.max(VISITS_FLOOR, __counterHigh, Number(row && row.total) || 0);
+  const total = Math.max(VISITS_FLOOR, __counterHigh, Number(row && row.total) || 0, Number(master && master.total) || 0);
   __counterHigh = total;
   let breakdown;
-  if (__breakdownCache.data && Date.now() - __breakdownCache.at < 5000) {
+  if (master && master.breakdown && Number(master.total) >= total) {
+    breakdown = master.breakdown;
+  } else if (__breakdownCache.data && Date.now() - __breakdownCache.at < 5000) {
     breakdown = __breakdownCache.data;
   } else {
     const rows = await env.DB.prepare("SELECT key, total FROM counter_breakdown").all();
@@ -2919,6 +2940,22 @@ async function handleCounterEvent(request, env, method) {
   try {
     await ensureCounter(env);
     if (method === "GET") return json({ ...(await counterSnapshot(env)), serverNowMs: Date.now() }, 200, VISITS_CORS);
+    if (env.COUNTER_MASTER_URL) {
+      /* Render no es maestro: reenvia la carga real al maestro unico
+         Pages+D1 con su mismo batchId/eventId (duplicado exacto no suma)
+         y devuelve su total. Si el maestro falla, 503: el cliente
+         conserva su lote, nunca se cuenta en base local partida. */
+      const raw = await request.text();
+      const r = await fetch(env.COUNTER_MASTER_URL, { method: "POST", cache: "no-store",
+        headers: { "content-type": "text/plain;charset=UTF-8", accept: "application/json" }, body: raw });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d) return json({ ok: false, code: "counter_unavailable", retryAfterSec: 60 }, 503, { ...VISITS_CORS, "retry-after": "60" });
+      __counterMasterCache = { at: Date.now(), data: d };
+      __counterHigh = Math.max(__counterHigh, Number(d.total) || 0);
+      return json({ ...d, total: __counterHigh, count: __counterHigh,
+        blocks: Math.floor(__counterHigh / 1000), blockNumber: Math.floor(__counterHigh / 1000) + 1,
+        blockProgress: __counterHigh % 1000, pendingInternal: __counterHigh % 1000, blockSize: 1000 }, 200, VISITS_CORS);
+    }
     let body = {};
     try { body = await request.json(); } catch (e) {}
     if (body.aggregate && typeof body.aggregate === "object") {
